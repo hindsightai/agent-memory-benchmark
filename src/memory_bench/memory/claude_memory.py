@@ -1,0 +1,32 @@
+"""Claude Code's own memory, as an AMB arm. Agent-side: the memory is files the agent
+writes in its container (or the conversation it keeps), so there is nothing to ingest or
+retrieve here — the mode that runs the agent picks the arm by provider name. Used by the
+`clbench` mode (see `modes/clbench.py`)."""
+from .base import MemoryProvider
+from ..models import Document
+
+
+class _AgentSideMemory(MemoryProvider):
+    kind = "local"
+    provider = "claude-code"
+    link = "https://code.claude.com/docs/en/memory"
+    concurrency = 3
+
+    def ingest(self, documents: list[Document]) -> None:
+        pass
+
+    def retrieve(self, query: str, k: int = 10, user_id: str | None = None,
+                 query_timestamp: str | None = None) -> tuple[list[Document], dict | None]:
+        return [], None
+
+
+class ClaudeStockProvider(_AgentSideMemory):
+    name = "claude-stock"
+    variant = "stock"
+    description = "Claude Code as shipped: auto memory on, told each result, nothing added to the prompt."
+
+
+class ClaudeStockHindsightProvider(_AgentSideMemory):
+    name = "claude-stock-hindsight"
+    variant = "stock+hindsight-plugin"
+    description = "claude-stock plus the Hindsight coding-agents plugin, installed as a user installs it."

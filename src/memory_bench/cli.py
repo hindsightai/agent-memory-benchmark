@@ -12,7 +12,7 @@ from rich.table import Table
 load_dotenv(dotenv_path=Path(__file__).parents[2] / ".env", override=True)
 
 from .dataset import REGISTRY as DATASET_REGISTRY, get_dataset
-from .llm import REGISTRY as LLM_REGISTRY, get_llm, get_answer_llm
+from .llm import REGISTRY as LLM_REGISTRY, get_llm
 from .memory import REGISTRY as MEMORY_REGISTRY, get_memory_provider
 from .modes import REGISTRY as MODE_REGISTRY, get_mode
 from .runner import EvalRunner
@@ -54,7 +54,7 @@ def run(
     description: str = typer.Option(None, "--description", "-d", help="Optional description for this run (stored in the result JSON)"),
 ) -> None:
     """Run an evaluation on a single split (optionally filtered to a category)."""
-    no_llm = mode == "retrieval"  # search only: no answer model, no judge, no LLM key needed
+    no_llm = mode in ("retrieval", "clbench")  # search only, or an agent scored by its environment: no answer model, no judge, no LLM key needed
     if not no_llm:
         _resolve_gemini_key()
 

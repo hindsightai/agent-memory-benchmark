@@ -227,6 +227,16 @@ class EvalRunner:
                     answer_result.context = raw["memory_context"]
                 coding_trajectory = raw.get("trajectory")
                 coding_git_history = raw.get("git_history")
+            elif task_type == "clbench":
+                # One CL-Bench rollout, scored by its environment: the score is its mean
+                # per-instance reward; "correct" only marks a rollout that cleared half of it.
+                raw = answer_result.raw_response or {}
+                score = float(raw["score"])
+                correct = score >= 0.5
+                judge_reason = f"score={score:.4f} accuracy={raw.get('accuracy')}"
+                q.meta.update({f"clb_{k}": raw.get(k) for k in
+                               ("accuracy", "queries_per_correct", "stages", "cost_usd", "wall_s",
+                                "instances", "upstream_sha", "trace")})
             elif task_type == "retrieval":
                 # Belief-ID-scored datasets (PrecisionMemBench): the retrieved document
                 # set IS the answer — no LLM, no judge, and an empty result can be a
@@ -366,7 +376,7 @@ class EvalRunner:
                         ingested_docs=ingested_docs_count,
                         score_type=dataset.score_type,
                         description=description, answer_llm=mode.llm_id,
-                        judge_llm=(None if dataset.task_type in ("coding", "retrieval") else self._get_judge(dataset)._llm.model_id),
+                        judge_llm=(None if dataset.task_type in ("coding", "retrieval", "clbench") else self._get_judge(dataset)._llm.model_id),
                         results=done,
                     ))
 
@@ -471,7 +481,7 @@ class EvalRunner:
             score_type=dataset.score_type,
             description=description,
             answer_llm=mode.llm_id,
-            judge_llm=(None if dataset.task_type in ("coding", "retrieval") else self._get_judge(dataset)._llm.model_id),
+            judge_llm=(None if dataset.task_type in ("coding", "retrieval", "clbench") else self._get_judge(dataset)._llm.model_id),
             results=results,
         )
         # Final save truncates to THIS run's query set: without it, a later smaller run (e.g. -q 6)

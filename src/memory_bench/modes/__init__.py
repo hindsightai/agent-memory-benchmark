@@ -3,6 +3,7 @@ from .rag import RAGMode
 from .agentic_rag import AgenticRAGMode
 from .agent import AgentMode
 from .coding import CodingMode
+from .clbench import CLBenchMode
 from .retrieval import RetrievalMode
 from ..llm.base import LLM
 
@@ -11,6 +12,7 @@ REGISTRY: dict[str, type[ResponseMode]] = {
     "agentic-rag": AgenticRAGMode,
     "agent": AgentMode,
     "coding": CodingMode,
+    "clbench": CLBenchMode,
     "retrieval": RetrievalMode,
 }
 

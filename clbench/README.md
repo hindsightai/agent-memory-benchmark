@@ -9,7 +9,7 @@ nothing to ingest beforehand and no answer to judge — CL-Bench's environment s
 CL-Bench owns the tasks, environments and scoring. AMB adds only:
 
 - `systems/` — the arms, as CL-Bench systems (all CL-Bench's Claude Code agent, CLI in Docker)
-- `schedules/` — extra schedules (`multi_group_30`, `smoke_3`)
+- `schedules/` — extra schedules (`multi_group_30`, `multi_group_15`, `smoke_3` for a 3-question check)
 - `harness/run.py` — keeps a checkout at the commit in `UPSTREAM`, links the two above into
   it, runs one rollout and reduces its trace to a summary
 

@@ -4,6 +4,7 @@ from .agentic_rag import AgenticRAGMode
 from .agent import AgentMode
 from .coding import CodingMode
 from .clbench import CLBenchMode
+from .dolphinbench import DolphinBenchMode
 from .hermes import HermesMode
 from .retrieval import RetrievalMode
 from ..llm.base import LLM
@@ -14,6 +15,7 @@ REGISTRY: dict[str, type[ResponseMode]] = {
     "agent": AgentMode,
     "coding": CodingMode,
     "clbench": CLBenchMode,
+    "dolphinbench": DolphinBenchMode,
     "hermes": HermesMode,
     "retrieval": RetrievalMode,
 }

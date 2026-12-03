@@ -30,3 +30,10 @@ class ClaudeStockHindsightProvider(_AgentSideMemory):
     name = "claude-stock-hindsight"
     variant = "stock+hindsight-plugin"
     description = "claude-stock plus the Hindsight coding-agents plugin, installed as a user installs it."
+
+class HermesHindsightProvider(_AgentSideMemory):
+    name = "hermes-hindsight"
+    provider = "hermes"
+    link = "https://hindsight.ai/sdks/integrations/hermes"
+    variant = "stock-plugin"
+    description = "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench)."

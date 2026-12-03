@@ -13,13 +13,14 @@ from .ogham import OghamMemoryProvider
 from .supermemory import SupermemoryMemoryProvider
 from .none import NoMemoryProvider
 from .hscoding import HsCodingProvider
-from .claude_memory import ClaudeStockHindsightProvider, ClaudeStockProvider
+from .claude_memory import ClaudeStockHindsightProvider, ClaudeStockProvider, HermesHindsightProvider
 
 REGISTRY: dict[str, type[MemoryProvider]] = {
     "vanilla": NoMemoryProvider,
     "hindsight-coding": HsCodingProvider,
     "claude-stock": ClaudeStockProvider,
     "claude-stock-hindsight": ClaudeStockHindsightProvider,
+    "hermes-hindsight": HermesHindsightProvider,
     "bm25": BM25MemoryProvider,
     "cognee": CogneeMemoryProvider,
     "hindsight": HindsightMemoryProvider,

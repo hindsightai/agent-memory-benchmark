@@ -54,7 +54,7 @@ def run(
     description: str = typer.Option(None, "--description", "-d", help="Optional description for this run (stored in the result JSON)"),
 ) -> None:
     """Run an evaluation on a single split (optionally filtered to a category)."""
-    no_llm = mode in ("retrieval", "clbench")  # search only, or an agent scored by its environment: no answer model, no judge, no LLM key needed
+    no_llm = mode in ("retrieval", "clbench", "dolphinbench")  # search only, or an agent scored by its environment: no answer model, no judge, no LLM key needed
     if not no_llm:
         _resolve_gemini_key()
 

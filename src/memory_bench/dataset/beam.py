@@ -433,6 +433,10 @@ class BEAMDataset(Dataset):
         # Judged with gemini-3.5-flash by default (more reliable rubric scoring than
         # 2.5-flash-lite). The judge moves the score, so a comparison across runs has to
         # pin it: OMB_JUDGE_MODEL scores a run with the judge an earlier one used.
+        # OMB_JUDGE_LLM=openai grades with OpenAI (default gpt-4o, the judge other BEAM reports use).
+        if os.environ.get("OMB_JUDGE_LLM") == "openai":
+            from ..llm.openai import OpenAILLM
+            return OpenAILLM(os.environ.get("OMB_JUDGE_MODEL") or "gpt-4o")
         from ..llm.gemini import GeminiLLM
         return GeminiLLM(os.environ.get("OMB_JUDGE_MODEL") or "gemini-3.5-flash")
 

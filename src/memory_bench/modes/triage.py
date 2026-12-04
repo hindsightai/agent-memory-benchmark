@@ -114,7 +114,7 @@ class _Hermes:
             f"model:\n  default: {self.model}\n  provider: anthropic\n"
             f"tools:\n  tool_search:\n    defer: {json.dumps(DEFER)}\n"
             f"memory:\n  memory_enabled: {mem}\n  user_profile_enabled: {mem}\n"
-            + ("  provider: hindsight\nlogging:\n  level: DEBUG\n" if self.hindsight is not None else "")
+            + ("  provider: hindsight\nlogging:\n  level: DEBUG\n  max_size_mb: 2000\n" if self.hindsight is not None else "")
             + f"agent:\n  system_prompt: {json.dumps(system)}\n"  # JSON is valid YAML
             "  api_max_retries: 8\n  retry_rate_limits_until_success: true\n")
         env_file = home / ".env"
@@ -185,7 +185,8 @@ class _Hermes:
         return log.stat().st_size if log.exists() else 0
 
     def auto_recalls(self, offset: int) -> int:
-        """The plugin's automatic recalls since `offset`, from its DEBUG lines in agent.log."""
+        """The plugin's automatic recalls since `offset`, from its DEBUG lines in agent.log (never
+        rotated: max_size_mb is set far above a stream's log; Hermes' default rotates at 5 MB)."""
         log = self.home / "logs" / "agent.log"
         if not log.exists():
             return 0

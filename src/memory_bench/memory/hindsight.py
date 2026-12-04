@@ -961,7 +961,7 @@ class HindsightMemoryProvider(_HindsightBase):
     provider = "hindsight"
     variant = "local"
     link = "https://hindsight.vectorize.io"
-    logo = "https://www.google.com/s2/favicons?sz=32&domain=hindsight.vectorize.io"
+    logo = "/img/hindsight.png"  # served by the viewer (ui/public)
     concurrency = 4
 
     def __init__(self):

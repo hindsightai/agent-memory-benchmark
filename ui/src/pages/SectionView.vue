@@ -6,9 +6,9 @@ import { fetchManifest, fetchExternalResults } from '../api.js'
 import { withAverageSplit, sectionOf, sectionInfo, headlineOf, metricValue, fmtMetric, better } from '../score.js'
 
 import Card from '@/components/ui/card.vue'
-import Badge from '@/components/ui/badge.vue'
 import BarChart from '@/components/ui/bar-chart.vue'
 import TopNav from '@/components/ui/top-nav.vue'
+import PageBand from '@/components/ui/page-band.vue'
 import UiTable from '@/components/ui/table.vue'
 import TableHeader from '@/components/ui/table-header.vue'
 import TableBody from '@/components/ui/table-body.vue'
@@ -163,14 +163,23 @@ const comparison = computed(() => {
     <TopNav :section="sectionKey" />
 
     <div v-if="!section" class="px-6 py-12 text-sm text-muted-foreground">Unknown section.</div>
-    <div v-else class="px-6 py-12 space-y-12">
-      <header class="max-w-3xl">
-        <h1 class="font-display text-3xl font-bold text-foreground tracking-tight mb-3">{{ section.label }}<span v-if="section.key !== 'knowledge'" class="text-muted-foreground font-normal"> agents</span></h1>
-        <p class="text-base text-muted-foreground leading-relaxed">{{ section.who }}</p>
-        <div class="flex flex-wrap gap-1.5 mt-4">
-          <span v-for="e in section.examples" :key="e" class="text-xs px-2 py-0.5 rounded bg-secondary text-muted-foreground">{{ e }}</span>
-        </div>
-      </header>
+    <template v-else>
+    <PageBand :title="section.key === 'knowledge' ? 'Knowledge' : `${section.label} agents`">
+      {{ section.who }}
+      <div class="flex flex-wrap justify-center gap-1.5 mt-5">
+        <span v-for="e in section.examples" :key="e" class="text-xs px-2.5 py-1 rounded border border-white/15 bg-white/5 text-stone-300">{{ e }}</span>
+      </div>
+    </PageBand>
+    <div class="max-w-[1120px] mx-auto px-6 py-12 space-y-12">
+      <!-- How this kind of agent uses memory (drawn in Giotto, exported to public/img/sections) -->
+      <figure>
+        <p class="eyebrow mb-2">How it works</p>
+        <img :src="`/img/sections/${section.key}.svg`" :alt="`How ${section.label.toLowerCase()} ${section.key === 'knowledge' ? 'search' : 'agents'} use memory`"
+             class="w-full h-auto rounded-md border border-border" />
+        <figcaption class="text-[15px] text-muted-foreground leading-relaxed mt-3 max-w-3xl">
+          <span class="font-semibold text-foreground">How AMB tests it.</span> {{ section.tests }}
+        </figcaption>
+      </figure>
 
       <div v-if="loading" class="text-muted-foreground text-sm animate-pulse">Loading…</div>
       <div v-else-if="error" class="text-destructive text-sm">{{ error }}</div>
@@ -178,22 +187,17 @@ const comparison = computed(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <Card v-for="ds in datasets" :key="ds.name"
                 @click="router.push(`/dataset/${encodeURIComponent(ds.name)}`)"
-                class="p-5 flex flex-col gap-4 cursor-pointer hover:border-primary/30 hover:bg-secondary/30 transition-colors">
-            <div class="flex items-start justify-between gap-2">
-              <h2 class="font-display font-semibold text-foreground text-base leading-tight">{{ ds.name }}</h2>
-              <Badge v-if="ds.info.task" :variant="ds.info.task === 'MCQ' ? 'mcq' : 'open'" class="shrink-0 mt-0.5">{{ ds.info.task }}</Badge>
+                class="p-5 flex flex-col gap-4 cursor-pointer hover:border-primary/40 transition-colors">
+            <div>
+              <p class="eyebrow mb-1.5">{{ ds.metric.label }}<template v-if="ds.headSplit"> · {{ ds.headSplit }}</template></p>
+              <h2 class="font-display font-bold text-foreground text-xl leading-snug tracking-tight">{{ ds.info.display_name ?? ds.name }}</h2>
             </div>
             <p class="text-sm text-muted-foreground leading-relaxed">{{ ds.info.description }}</p>
             <div v-if="ds.rows.length" class="mt-1">
-              <p class="text-sm font-display font-semibold uppercase tracking-wider text-muted-foreground/70 mb-2">
-                {{ ds.metric.label }}
-                <span class="normal-case tracking-normal font-normal">
-                  · {{ ds.metric.higher_is_better ? 'higher' : 'lower' }} is better<template v-if="ds.headSplit"> · {{ ds.headSplit }}</template>
-                </span>
-              </p>
+              <p class="text-xs text-muted-foreground mb-2">{{ ds.metric.higher_is_better ? 'Higher' : 'Lower' }} is better</p>
               <BarChart :rows="ds.rows" :max="ds.metric.unit === 'percent' || ds.metric.unit === 'score' ? 1 : null"
                         :lower-better="!ds.metric.higher_is_better"
-                        :format="v => fmtMetric(v, ds.metric)" variant="accuracy" label-width="w-24" />
+                        :format="v => fmtMetric(v, ds.metric)" label-width="w-24" />
             </div>
             <div class="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
               <span class="text-sm text-muted-foreground/80">
@@ -225,7 +229,7 @@ const comparison = computed(() => {
                   <TableHead class="border-b-0"></TableHead>
                   <TableHead v-for="g in comparison.groups" :key="g.dataset" :colspan="g.span"
                              class="text-center border-l border-border/50 border-b-0 text-foreground font-semibold">
-                    {{ g.dataset }}
+                    {{ catalog.datasets?.[g.dataset]?.display_name ?? g.dataset }}
                     <span class="block font-normal normal-case tracking-normal text-muted-foreground/70">{{ g.metric.label }}</span>
                   </TableHead>
                 </TableRow>
@@ -261,5 +265,6 @@ const comparison = computed(() => {
         </section>
       </template>
     </div>
+    </template>
   </div>
 </template>

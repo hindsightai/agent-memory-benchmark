@@ -18,16 +18,20 @@ export const isKnowledge = catalogDataset => catalogDataset?.section === 'knowle
 export const SECTIONS = [
   { key: 'interaction', label: 'Interaction',
     who: 'An agent talking with a person in real time. The person is waiting, so memory gets seconds at most. It usually runs on a mid-tier model, serves the same people again and again, and a wrong memory is said straight to them.',
-    examples: ['Customer support', 'Personal assistants', 'Voice agents', 'Companion apps'] },
+    examples: ['Customer support', 'Personal assistants', 'Voice agents', 'Companion apps'],
+    tests: 'Each question gets one memory search, an answer model replies, and an LLM judge grades the reply. Search time and context size are recorded too.' },
   { key: 'deep-work', label: 'Deep work',
     who: 'An agent given a hard task and the time to finish it. It runs for minutes to hours on a strong model, searches memory as often as it decides to, and can check what memory tells it. It runs a few times, so getting it right matters more than the cost of a run.',
-    examples: ['Coding agents', 'Research agents', 'Data analysis'] },
+    examples: ['Coding agents', 'Research agents', 'Data analysis'],
+    tests: 'A real coding agent fixes bugs whose obvious fix fails a hidden test. AMB counts the corrections it needs until the tests pass, plus cost and time per task, with and without memory.' },
   { key: 'background', label: 'Background',
     who: 'An agent nobody watches. It runs thousands of times on a cheap model and the same tasks keep coming back, so what it learns once pays off many times. A wrong memory repeats silently, at scale.',
-    examples: ['Ticket triage', 'Inbox sorting', 'Monitoring and alerts'] },
+    examples: ['Ticket triage', 'Inbox sorting', 'Monitoring and alerts'],
+    tests: 'In progress: a ticket-triage benchmark where a cheap model works through a long stream of tickets, scored on quality per dollar over the whole stream.' },
   { key: 'knowledge', label: 'Knowledge',
     who: 'Not an agent but the library many agents read from: documents, PDFs, images, video and email go into a knowledge bank and get searched. Only the search is scored, on the ranking that comes back, with no answer model and no judge.',
-    examples: ['Document search', 'Enterprise PDFs', 'Personal archives'] },
+    examples: ['Document search', 'Enterprise PDFs', 'Personal archives'],
+    tests: "A corpus goes into a knowledge bank, and each query's ranked results are scored against the dataset's own labels. No answer model, no judge." },
 ]
 
 // Section of a catalog dataset; each dataset declares it, older catalogs fall back by score type.
@@ -35,9 +39,8 @@ export const sectionOf = catalogDataset =>
   catalogDataset?.section ?? ((catalogDataset?.score_type ?? 'accuracy') !== 'accuracy' ? 'knowledge' : 'interaction')
 export const sectionInfo = key => SECTIONS.find(s => s.key === key)
 
-// What success means on a dataset, headline first; each dataset declares its own.
-const DEFAULT_METRIC = { key: 'accuracy', label: 'Accuracy', unit: 'percent', higher_is_better: true, per_task: false }
-export const metricsOf = catalogDataset => catalogDataset?.metrics?.length ? catalogDataset.metrics : [DEFAULT_METRIC]
+// What success means on a dataset, headline first. Each dataset declares its own; there is no default.
+export const metricsOf = catalogDataset => catalogDataset?.metrics ?? []
 export const headlineOf = catalogDataset => metricsOf(catalogDataset)[0]
 
 export function metricValue(entry, metric) {
@@ -52,11 +55,17 @@ export function fmtMetric(v, metric) {
   switch (metric.unit) {
     case 'percent': return (v * 100).toFixed(1) + '%'
     case 'score':   return (v * 100).toFixed(2)
+    case 'ratio':   return v.toFixed(3)
+    case 'ms':      return v >= 1000 ? (v / 1000).toFixed(1) + 's' : Math.round(v) + 'ms'
+    case 'tokens':  return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(v))
     case 'usd':     return '$' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2))
     case 'seconds': return v < 120 ? v.toFixed(0) + 's' : (v / 60).toFixed(1) + 'm'
     default:        return v.toFixed(2)
   }
 }
+
+// Units spread over orders of magnitude are drawn on a log axis.
+export const logUnit = metric => ['usd', 'seconds', 'ms', 'tokens'].includes(metric.unit)
 
 // a is better than b on this metric
 export const better = (a, b, metric) => metric.higher_is_better ? a > b : a < b

@@ -30,7 +30,7 @@ import math
 from collections.abc import Mapping, Sequence
 
 from . import knowledge_data as data
-from .base import Dataset
+from .base import SEARCH_TIME, Dataset, ranked_metric
 from ..models import Document, Query
 
 #: Hits asked of the search: the knowledge-bank API's ceiling. Several passages of one document
@@ -86,6 +86,7 @@ class KnowledgeDataset(Dataset):
     task_type = "retrieval"
     mode = "retrieval"
     score_type = "ndcg@10"
+    metrics = (ranked_metric(score_type), SEARCH_TIME)
     #: The split name the viewer shows the mean over all splits under (None: no cross-split number).
     average_split: str | None = None
     #: The result axis a query's group is shown under (ViDoRe: its query language), or None.
@@ -191,6 +192,7 @@ _VIDORE_NOTE = (
 
 class VidoreMarkdownDataset(KnowledgeDataset):
     name = "vidore-v3-markdown"
+    display_name = "ViDoRe V3 (page text)"
     description = "ViDoRe V3, 8 enterprise PDF tasks (EN + FR) as the page markdown the dataset ships, one text document per page; text-to-page search in 6 query languages."
     splits = list(data.VIDORE_TASKS)
     average_split = "average"
@@ -207,6 +209,7 @@ class VidoreMarkdownDataset(KnowledgeDataset):
 
 class VidorePdfDataset(KnowledgeDataset):
     name = "vidore-v3-pdf"
+    display_name = "ViDoRe V3 (PDF)"
     description = "ViDoRe V3, 8 enterprise PDF tasks as the raw source PDFs: the server reads and splits each file itself, and a hit on page n stands for that page."
     splits = list(data.VIDORE_TASKS)
     average_split = "average"
@@ -220,6 +223,7 @@ class VidorePdfDataset(KnowledgeDataset):
 
 class MiraclVisionDataset(KnowledgeDataset):
     name = "miracl-vision"
+    display_name = "MIRACL-Vision"
     description = "MIRACL-Vision: Wikipedia page images in 18 languages (338,734 images, 7,898 queries), each language searched on its own corpus. Images stored at up to 896 px."
     splits = list(data.MIRACL_VISION_LANGS)
     average_split = "average"
@@ -232,6 +236,7 @@ class MiraclVisionDataset(KnowledgeDataset):
 
 class VideoRetrievalDataset(KnowledgeDataset):
     name = "video-retrieval"
+    display_name = "Video Retrieval"
     description = "Text to video on MSR-VTT 1k-A test (1,000 clips), DiDeMo test (1,004 videos, paragraph queries) and YouCook2 val (3,179 recipe-step clips)."
     splits = ["msrvtt", "didemo", "youcook2"]
     average_split = "average"
@@ -246,6 +251,7 @@ class VideoRetrievalDataset(KnowledgeDataset):
 
 class BrowseCompPlusDataset(KnowledgeDataset):
     name = "browsecomp-plus"
+    display_name = "BrowseComp-Plus"
     description = "BrowseComp-Plus retriever track: a fixed corpus of 100,195 web pages and 830 research questions, scored on the official evidence or gold judgments."
     splits = ["evidence", "gold"]
     redact_query_text = True  # the dataset asks that its decrypted questions never be published
@@ -261,9 +267,11 @@ class BrowseCompPlusDataset(KnowledgeDataset):
 
 class AtmBenchRetrievalDataset(KnowledgeDataset):
     name = "atm-bench-retrieval"
+    display_name = "ATM-Bench"
     description = "ATM-Bench as search: 3,759 photos, 533 videos and 6,742 emails (four years of one person's data), 1,013 questions scored on their human-labelled evidence items."
     splits = ["atm-bench"]
     score_type = "recall@10"
+    metrics = (ranked_metric(score_type), SEARCH_TIME)
     scoring_note = "R@10: the share of a question's evidence items in the top 10 results. Each photo and video goes in as the raw file and as the benchmark's own text record (time, place, caption, OCR, tags); a hit on either counts as the item."
     links = [
         {"label": "Leaderboard", "url": "https://atmbench.github.io/leaderboard.html"},
@@ -309,9 +317,11 @@ def _overlap(a: Sequence[tuple[int, int]], b: Sequence[tuple[int, int]]) -> int:
 
 class LegalBenchRagDataset(KnowledgeDataset):
     name = "legalbench-rag"
+    display_name = "LegalBench-RAG"
     description = "LegalBench-RAG mini: 776 questions over 714 contracts (NDAs, M&A agreements, commercial contracts, privacy policies), scored on the exact characters lawyers marked."
     splits = ["mini"]
     score_type = "recall@5"
+    metrics = (ranked_metric(score_type), SEARCH_TIME)
     group_axis = "Set"
     #: The hits scored, and the text they may weigh in all: the search API's default budget.
     TOP = 5

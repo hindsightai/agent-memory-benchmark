@@ -30,7 +30,7 @@ from rich.console import Console
 from rich.table import Table
 
 from ._cache import dataset_cache_dir
-from .base import Dataset
+from .base import ACCURACY, CONTEXT_TOKENS, RECALL_TIME, Dataset
 from ..models import Document, Query
 
 SPLITS = ["32k", "128k", "1M"]
@@ -51,10 +51,12 @@ class PersonaMemDataset(Dataset):
     """
 
     name = "personamem"
+    display_name = "PersonaMem"
     published = True
     description = "Long-horizon personal preference tracking across conversation sessions."
     splits = SPLITS
     task_type = "mcq"
+    metrics = (ACCURACY, RECALL_TIME, CONTEXT_TOKENS)
     links = [
         {"label": "GitHub", "url": "https://github.com/bowen-upenn/PersonaMem"},
         {"label": "HuggingFace", "url": "https://huggingface.co/datasets/bowen-upenn/PersonaMem"},

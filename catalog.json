@@ -1,6 +1,7 @@
 {
   "datasets": {
     "beam": {
+      "display_name": "BEAM",
       "description": "Long-context memory benchmark: 100 conversations (100K\u201310M tokens), 2 000 questions across 10 memory ability categories.",
       "task": "LLM-judged",
       "splits": [
@@ -20,10 +21,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "lifebench": {
+      "display_name": "LifeBench",
       "description": "Long-horizon multi-source personalized memory benchmark across 10 users.",
       "task": "LLM-judged",
       "splits": [
@@ -40,10 +57,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "locomo": {
+      "display_name": "LoCoMo",
       "description": "Multi-session long-term conversations with 1,986 QA pairs.",
       "task": "LLM-judged",
       "splits": [
@@ -60,10 +93,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "locomo-fixed": {
+      "display_name": "LoCoMo (fixed)",
       "description": "LoComo without the questions its conversations cannot answer (gold answer absent from the conversation, gold contradicting it, or the question naming the wrong person).",
       "task": "LLM-judged",
       "splits": [
@@ -80,10 +129,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "longmemeval": {
+      "display_name": "LongMemEval",
       "description": "Long-term memory evaluation in LLM-based chat assistants.",
       "task": "LLM-judged",
       "splits": [
@@ -100,10 +165,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "personamem": {
+      "display_name": "PersonaMem",
       "description": "Long-horizon personal preference tracking across conversation sessions.",
       "task": "MCQ",
       "splits": [
@@ -122,10 +203,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "precisionmembench": {
+      "display_name": "PrecisionMemBench",
       "description": "Belief-level retrieval precision: 77 cases asserting exactly which memories must and must not surface.",
       "task": "ID-set scored",
       "splits": [
@@ -142,10 +239,26 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Recall time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        },
+        {
+          "key": "avg_context_tokens",
+          "label": "Context tokens",
+          "unit": "tokens",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "sdebench": {
+      "display_name": "SDE-Bench",
       "description": "Does memory help a coding agent? Bug-fix tasks whose obvious fix fails a hidden test.",
       "task": "Tests pass",
       "splits": [
@@ -164,10 +277,10 @@
           "per_task": true
         },
         {
-          "key": "solved",
-          "label": "Solved",
-          "unit": "percent",
-          "higher_is_better": true,
+          "key": "total_cost_usd",
+          "label": "Total cost / task",
+          "unit": "usd",
+          "higher_is_better": false,
           "per_task": true
         },
         {
@@ -183,10 +296,22 @@
           "unit": "seconds",
           "higher_is_better": false,
           "per_task": true
+        },
+        {
+          "key": "solved",
+          "label": "Solved",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": true
         }
+      ],
+      "compare_by": [
+        "agent",
+        "model"
       ]
     },
     "supportbench": {
+      "display_name": "SupportBench",
       "description": "Does a support agent use the product docs and each customer's history correctly? Real Nextcloud 32 manuals (837 PDF pages) plus per-customer support chats and approved exceptions.",
       "task": "LLM-judged",
       "splits": [
@@ -203,10 +328,19 @@
           "unit": "percent",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Answer time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
         }
-      ]
+      ],
+      "compare_by": []
     },
     "vidore-v3-markdown": {
+      "display_name": "ViDoRe V3 (page text)",
       "description": "ViDoRe V3, 8 enterprise PDF tasks (EN + FR) as the page markdown the dataset ships, one text document per page; text-to-page search in 6 query languages.",
       "task": "Search only",
       "splits": [
@@ -230,12 +364,21 @@
           "unit": "score",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Search time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
         }
       ],
+      "compare_by": [],
       "average_split": "average",
       "scoring_note": "nDCG@10 (trec_eval linear gain) over every query of all 6 query languages, against ViDoRe's page-level qrels. The average split is the mean over the 8 tasks, the number Mixedbread's table reports. Search only: no LLM, no reranker, no query rewriting."
     },
     "vidore-v3-pdf": {
+      "display_name": "ViDoRe V3 (PDF)",
       "description": "ViDoRe V3, 8 enterprise PDF tasks as the raw source PDFs: the server reads and splits each file itself, and a hit on page n stands for that page.",
       "task": "Search only",
       "splits": [
@@ -259,12 +402,21 @@
           "unit": "score",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Search time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
         }
       ],
+      "compare_by": [],
       "average_split": "average",
       "scoring_note": "nDCG@10 (trec_eval linear gain) over every query of all 6 query languages, against ViDoRe's page-level qrels. The average split is the mean over the 8 tasks, the number Mixedbread's table reports. Search only: no LLM, no reranker, no query rewriting. Harder than the markdown version: nobody parses the pages for the server."
     },
     "atm-bench-retrieval": {
+      "display_name": "ATM-Bench",
       "description": "ATM-Bench as search: 3,759 photos, 533 videos and 6,742 emails (four years of one person's data), 1,013 questions scored on their human-labelled evidence items.",
       "task": "Search only",
       "splits": [
@@ -281,11 +433,20 @@
           "unit": "score",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Search time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
         }
       ],
+      "compare_by": [],
       "scoring_note": "R@10: the share of a question's evidence items in the top 10 results. Each photo and video goes in as the raw file and as the benchmark's own text record (time, place, caption, OCR, tags); a hit on either counts as the item."
     },
     "legalbench-rag": {
+      "display_name": "LegalBench-RAG",
       "description": "LegalBench-RAG mini: 776 questions over 714 contracts (NDAs, M&A agreements, commercial contracts, privacy policies), scored on the exact characters lawyers marked.",
       "task": "Search only",
       "splits": [
@@ -302,8 +463,16 @@
           "unit": "score",
           "higher_is_better": true,
           "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Search time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
         }
       ],
+      "compare_by": [],
       "scoring_note": "Character recall@5, as legalbenchrag/run_benchmark.py computes it: the share of the marked characters that the top 5 results' text covers. The 4 sets weigh the same (194 questions each). The search runs at the API's default budget of 4,096 tokens, so the 5 results carry about as much text as 5 chunks of a typical RAG setup. Precision (the share of returned text that is marked) is in each query's metrics. Documents go in with neutral names. Search only: no LLM."
     }
   },
@@ -317,7 +486,7 @@
     },
     "hindsight": {
       "link": "https://github.com/vectorize-io/hindsight",
-      "logo": null,
+      "logo": "/img/hindsight.png",
       "variants": {
         "coding-plugin": {
           "key": "hscoding",

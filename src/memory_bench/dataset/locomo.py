@@ -32,7 +32,7 @@ from rich.console import Console
 from rich.table import Table
 
 from ._cache import dataset_cache_dir
-from .base import Dataset
+from .base import ACCURACY, CONTEXT_TOKENS, RECALL_TIME, Dataset
 from ..models import Document, Query
 
 _DATA_URL = (
@@ -72,10 +72,12 @@ class LoComoDataset(Dataset):
     """
 
     name = "locomo"
+    display_name = "LoCoMo"
     published = True
     description = "Multi-session long-term conversations with 1,986 QA pairs."
     splits = SPLITS
     task_type = "open"
+    metrics = (ACCURACY, RECALL_TIME, CONTEXT_TOKENS)
     isolation_unit = "conversation"
     links = [
         {"label": "GitHub", "url": "https://github.com/snap-research/locomo"},

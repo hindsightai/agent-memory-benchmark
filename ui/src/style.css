@@ -3,27 +3,27 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* ── Dark theme (always on) ── based on tweakcn ─────────────────────── */
-  --background:              oklch(0.2178 0 0);
-  --foreground:              oklch(0.9219 0 0);
-  --card:                    oklch(0.2435 0 0);
-  --card-foreground:         oklch(0.9219 0 0);
-  --popover:                 oklch(0.2435 0 0);
-  --popover-foreground:      oklch(0.9219 0 0);
-  --primary:                 oklch(0.6420 0.1691 38.5815);
-  --primary-foreground:      oklch(1.0000 0 0);
-  --secondary:               oklch(0.3743 0.0726 258.5213);
-  --secondary-foreground:    oklch(0.9219 0 0);
-  --muted:                   oklch(0.2850 0 0);
-  --muted-foreground:        oklch(0.7600 0 0);
-  --accent:                  oklch(0.3380 0.0589 267.5867);
-  --accent-foreground:       oklch(0.8823 0.0571 254.1284);
-  --destructive:             oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground:  oklch(1.0000 0 0);
-  --border:                  oklch(0.3900 0 0);
-  --input:                   oklch(0.3092 0 0);
-  --ring:                    oklch(0.6397 0.1720 36.4421);
-  --radius:                  0.5rem;
+  /* ── Light theme (only theme): white page, warm greys, AMB orange ───── */
+  --background:              #f5f5f4;   /* stone-100: the page, so white cards stand out */
+  --foreground:              #1c1917;   /* stone-900 */
+  --card:                    #ffffff;
+  --card-foreground:         #1c1917;
+  --popover:                 #ffffff;
+  --popover-foreground:      #1c1917;
+  --primary:                 #ea580c;   /* orange-600 */
+  --primary-foreground:      #ffffff;
+  --secondary:               #ecebe9;   /* tracks, pills, hovers */
+  --secondary-foreground:    #44403c;
+  --muted:                   #fafaf9;   /* stone-50: page header band, insets */
+  --muted-foreground:        #78716c;   /* stone-500 */
+  --accent:                  #fff7ed;   /* orange-50: active nav pill */
+  --accent-foreground:       #c2410c;
+  --destructive:             #dc2626;
+  --destructive-foreground:  #ffffff;
+  --border:                  #e2e0dd;
+  --input:                   #e7e5e4;
+  --ring:                    #ea580c;
+  --radius:                  0.375rem;
 }
 
 @theme inline {
@@ -49,9 +49,9 @@
   --color-ring:                   var(--ring);
 
   /* ── Status colors ───────────────────────────────────────────────────── */
-  --color-cg: #34d399;
-  --color-ca: #fbbf24;
-  --color-cr: #f87171;
+  --color-cg: #059669;
+  --color-ca: #b45309;
+  --color-cr: #dc2626;
 
   /* ── Fonts — keep project fonts ──────────────────────────────────────── */
   --font-sans:    'Inter', ui-sans-serif, system-ui;
@@ -87,6 +87,17 @@
   details > summary::-webkit-details-marker { display: none; }
 }
 
+/* ── Page header band: pale warm grey, centered title (home, section, benchmark pages) ── */
+/* dark warm band, the colour of the AMB logo's square, carries the brand at the top of every page */
+.page-band { background: #1c1917; color: #fafaf9; border-bottom: 1px solid #292524; }
+.page-band .page-title { color: #fafaf9; }
+.page-band .eyebrow { color: #fb923c; }
+.page-band-sub { color: #d6d3d1; }
+.page-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
+
+/* ── Eyebrow: small uppercase mono label above a card title ───────────── */
+.eyebrow { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+
 /* ── Gradient text ───────────────────────────────────────────────────── */
 .heading-gradient {
   background: linear-gradient(135deg, oklch(0.75 0.14 50), oklch(0.6420 0.1691 38.58));
@@ -97,18 +108,19 @@
 /* ── Navigation ──────────────────────────────────────────────────────── */
 .topnav {
   position: sticky; top: 0; z-index: 50;
-  background: color-mix(in oklch, var(--background) 85%, transparent);
+  background: color-mix(in oklch, #1c1917 94%, transparent);
+  color: #fafaf9;
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #292524;
 }
 
 /* ── Charts ──────────────────────────────────────────────────────────── */
-.chart-track { background: var(--secondary); border-radius: 4px; height: 1.2rem; position: relative; overflow: hidden; flex: 1; }
-.chart-bar-a { height: 100%; border-radius: 4px; background: linear-gradient(90deg, oklch(0.45 0.17 38), oklch(0.6420 0.1691 38.58)); transition: width 0.4s ease; }
-.chart-bar-r { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #059669, #34d399); transition: width 0.4s ease; }
-.chart-bar-t { height: 100%; border-radius: 4px; background: linear-gradient(90deg, oklch(0.50 0.12 38), oklch(0.72 0.10 55)); transition: width 0.4s ease; }
-.chart-val-out { font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif; font-size: 0.7rem; font-weight: 500; color: var(--muted-foreground); white-space: nowrap; min-width: 2.8rem; text-align: right; letter-spacing: -0.01em; }
-.chart-val-out.chart-winner { font-weight: 800; color: var(--primary); }
+/* thin bars: the leader in AMB orange → amber, everyone else warm grey */
+.chart-track { background: var(--secondary); border-radius: 2px; height: 0.85rem; position: relative; overflow: hidden; flex: 1; }
+.chart-bar { height: 100%; border-radius: 2px; background: #d6d3d1; transition: width 0.4s ease; }
+.chart-bar-lead { background: linear-gradient(90deg, #ea580c, #f59e0b); }
+.chart-val-out { font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
+.chart-val-out.chart-winner { font-weight: 600; color: var(--foreground); }
 
 /* ── Sidebar ─────────────────────────────────────────────────────────── */
 .sidebar { background: var(--card); border-right: 1px solid var(--border); }
@@ -121,8 +133,8 @@
 }
 
 /* ── Verdict ─────────────────────────────────────────────────────────── */
-.verdict-pass { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.2); color: #34d399; border-radius: var(--radius); padding: 0.75rem 1rem; }
-.verdict-fail { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: #f87171; border-radius: var(--radius); padding: 0.75rem 1rem; }
+.verdict-pass { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; border-radius: var(--radius); padding: 0.75rem 1rem; }
+.verdict-fail { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: var(--radius); padding: 0.75rem 1rem; }
 
 /* ── Code block ──────────────────────────────────────────────────────── */
 .code-block {
@@ -146,11 +158,11 @@
   border-radius: var(--radius-sm); padding: 0.05rem 0.3rem; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.traj-tool-mem { color: #c084fc !important; background: rgba(192,132,252,0.14) !important; }
+.traj-tool-mem { color: #7c3aed !important; background: #f5f3ff !important; }
 .traj-patch { flex-shrink: 0; width: 5rem; font-weight: 600; font-size: 0.66rem; white-space: nowrap;
   border-radius: var(--radius-sm); padding: 0.05rem 0.3rem; text-align: center; }
-.traj-patch-ok { color: #34d399; background: rgba(52,211,153,0.16); }
-.traj-patch-fail { color: #f87171; background: rgba(248,113,113,0.16); }
+.traj-patch-ok { color: #047857; background: #ecfdf5; }
+.traj-patch-fail { color: #b91c1c; background: #fef2f2; }
 .git-commit { list-style: none; }
 .git-sha { flex-shrink: 0; width: 4.8rem; color: var(--primary); opacity: 0.8; font-weight: 600; }
 .git-subject { flex: 1; min-width: 0; color: var(--foreground); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -200,8 +212,8 @@
   font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.72rem; line-height: 1.6;
 }
 .diff-line { padding: 0 1rem; white-space: pre; }
-.diff-add  { background: rgba(52,211,153,0.12); color: #34d399; }
-.diff-del  { background: rgba(248,113,113,0.12); color: #f87171; }
+.diff-add  { background: #ecfdf5; color: #047857; }
+.diff-del  { background: #fef2f2; color: #b91c1c; }
 .diff-hunk { color: var(--primary); opacity: 0.85; }
 .diff-meta { color: var(--muted-foreground); opacity: 0.6; }
 .diff-ctx  { color: var(--muted-foreground); }
@@ -227,5 +239,5 @@
 /* ── Scroll reveal ───────────────────────────────────────────────────── */
 .reveal-item { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
 .reveal-visible { opacity: 1; transform: translateY(0); }
-.turn-cache { color: #f5b301; opacity: 0.85; margin-left: 0.2rem; font-variant-numeric: tabular-nums; }
-.pill-cache { color: #f5b301; opacity: 0.9; }
+.turn-cache { color: #b45309; opacity: 0.85; margin-left: 0.2rem; font-variant-numeric: tabular-nums; }
+.pill-cache { color: #b45309; opacity: 0.9; }

@@ -61,6 +61,7 @@ def _host_noise_commits() -> list[tuple[str, str]]:
 
 class SdebenchDataset(Dataset):
     name = "sdebench"
+    display_name = "SDE-Bench"
     description = "Does memory help a coding agent? Bug-fix tasks whose obvious fix fails a hidden test."
     splits = ["boltons"]
     task_type = "coding"
@@ -68,10 +69,12 @@ class SdebenchDataset(Dataset):
     section = "deep-work"
     metrics = (
         Metric("interventions", "Corrections / task", unit="count", higher_is_better=False, per_task=True),
-        Metric("solved", "Solved", per_task=True),
+        Metric("total_cost_usd", "Total cost / task", unit="usd", higher_is_better=False, per_task=True),
         Metric("cost_usd", "Agent cost / task", unit="usd", higher_is_better=False, per_task=True),
         Metric("wall_s", "Time / task", unit="seconds", higher_is_better=False, per_task=True),
+        Metric("solved", "Solved", per_task=True),
     )
+    compare_by = ("agent", "model")
     isolation_unit = "task"   # every task is an independent project: per-task banks/stores
     published = False
     links = [{"label": "Dataset", "url": "https://github.com/vectorize-io/hindsight-datasets/tree/main/sdebench"}]

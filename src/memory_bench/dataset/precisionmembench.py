@@ -66,7 +66,7 @@ from rich.console import Console
 from rich.table import Table
 
 from ._cache import dataset_cache_dir
-from .base import Dataset
+from .base import ACCURACY, CONTEXT_TOKENS, RECALL_TIME, Dataset
 from ..models import Document, Query
 
 _COMMIT = "b95d6abb471c0d591c440172283dd74e7af000df"
@@ -204,10 +204,12 @@ class PrecisionMemBenchDataset(Dataset):
     """
 
     name = "precisionmembench"
+    display_name = "PrecisionMemBench"
     published = True
     description = "Belief-level retrieval precision: 77 cases asserting exactly which memories must and must not surface."
     splits = SPLITS
     task_type = "retrieval"
+    metrics = (ACCURACY, RECALL_TIME, CONTEXT_TOKENS)
     mode = "retrieval"
     isolation_unit = None  # per-user scoping is done by the provider's user_id filter
     links = [

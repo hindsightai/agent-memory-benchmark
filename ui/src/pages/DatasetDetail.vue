@@ -4,12 +4,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { fetchManifest, fetchSplitStats, fetchExternalResults, fetchDatasetInfo, fetchSplitCategoryBreakdown } from '../api.js'
 import { fmtTokens } from '../utils.js'
-import { scoreLabel, fmtScore, isKnowledge, withAverageSplit, sectionOf } from '../score.js'
+import { scoreLabel, fmtScore, isKnowledge, withAverageSplit, sectionOf, sectionInfo, metricsOf, metricValue, fmtMetric } from '../score.js'
 import Card from '@/components/ui/card.vue'
 import Badge from '@/components/ui/badge.vue'
 import BarChart from '@/components/ui/bar-chart.vue'
-import CodingScatter from '@/components/ui/coding-scatter.vue'
+import MetricScatter from '@/components/ui/metric-scatter.vue'
 import TopNav from '@/components/ui/top-nav.vue'
+import PageBand from '@/components/ui/page-band.vue'
 import UiTable from '@/components/ui/table.vue'
 import TableHeader from '@/components/ui/table-header.vue'
 import TableBody from '@/components/ui/table-body.vue'
@@ -47,6 +48,7 @@ const splitCatLoading     = ref({}) // { [split]: bool }
 // What this dataset's headline number is (Accuracy, NDCG@10, Recall@10) and whether it is a
 // knowledge-bank retrieval dataset (search only: no answer model, no judge, no context tokens).
 const catDs     = computed(() => catalog.value?.datasets?.[dataset.value])
+const displayName = computed(() => catDs.value?.display_name ?? dataset.value)
 const sectionKey = computed(() => catDs.value ? sectionOf(catDs.value) : null)
 // The other benchmarks of this section, to switch between them without going back up.
 const siblings = computed(() => Object.entries(catalog.value?.datasets ?? {})
@@ -151,15 +153,6 @@ function toggleSort(col, sortCol, sortDir) {
   else { sortCol.value = col; sortDir.value = col === 'memory' ? 'asc' : 'desc' }
 }
 
-function _chartData(items, key, sortAsc = false) {
-  const rows = items.filter(i => i[key] != null).map(item => {
-    const info = providerByKey.value[item.memory]
-    return { label: runLabel(item, items), logo: info?.logo ?? null, value: item[key] }
-  }).sort((a, b) => sortAsc ? a.value - b.value : b.value - a.value)
-  const max = rows.reduce((m, r) => Math.max(m, r.value), 0) || 1
-  return { rows, max }
-}
-
 function fmtSplitStats(s) {
   if (!s) return '…'
   const p = []
@@ -224,11 +217,6 @@ function runLabel(item, items) {
   return shared && item.run_name ? item.run_name : providerLabel(item)
 }
 
-// Agent mode: the provider answers by itself, so the timed call is the whole answer and the
-// "context" is just the answer text. Neither is a recall time or a context size.
-const fmtMs = v => v >= 1000 ? (v / 1000).toFixed(1) + 's' : Math.round(v) + 'ms'
-// ("agent" is the mode's old name, kept by results published before the rename)
-const allAgent = rows => rows.length > 0 && rows.every(r => r.mode === 'memory' || r.mode === 'agent')
 
 // Every Hindsight setup (local, http, cloud, coding plugin) is shown as plain "hindsight".
 const familyLabel = memory => memory.startsWith('hindsight') ? 'hindsight' : providerByKey.value[memory]?.family ?? memory
@@ -245,9 +233,6 @@ const sortExt   = items => sortItems(items, extSortCol.value, extSortDir.value)
 const toggleLocalSort = col => toggleSort(col, localSortCol, localSortDir)
 const toggleExtSort   = col => toggleSort(col, extSortCol, extSortDir)
 // Knowledge datasets chart the published numbers next to ours, starred as on the home page.
-const chartAccuracy = local => _chartData(local, 'accuracy')
-const chartRecall   = local => _chartData(local, 'avg_retrieve_time_ms', true)
-const chartTokens   = local => _chartData(local, 'avg_context_tokens', true)
 // coding datasets (sdebench) report agent metrics (interventions/cost/turns/tokens), not QA metrics
 const isCoding = rows => rows.length > 0 && rows.every(r => r.coding)
 // Memory arms: no memory, Hindsight, Hindsight with a decision model (runs record whether the
@@ -307,14 +292,63 @@ function codingHeadToHead(local) {
 }
 const openArms = ref({})
 const toggleArm = k => { openArms.value = { ...openArms.value, [k]: !openArms.value[k] } }
-// Scatter: one group per agent+model+task set that has a no-memory baseline; x = total cost.
-const CODING_METRIC_KEYS = ['interventions', 'agent_cost', 'total_cost', 'wall_s']
-function codingGroups(local) {
-  return codingHeadToHead(local).filter(g => g.comparable).map(g => ({
-    label: `${g.agent} · ${g.model ?? '?'} · ${g.tasks}`, agent: g.agent, model: g.model, tasks: g.tasks,
-    arms: g.rows.map(r => ({ arm: r.arm, key: r.key, llm: r.memoryLlm, runs: r.runs.length,
-                             metrics: Object.fromEntries(CODING_METRIC_KEYS.map(k => [k, r[k]])) })),
-  }))
+// ── Charts from the benchmark's own metrics ──────────────────────────────
+// One point per setup: runs of the same setup (`name-1`, `name-2`, …) in the same like-for-like group
+// (the dataset's compare_by fields, e.g. agent + model) are averaged. No-memory points are the baseline.
+const metrics   = computed(() => metricsOf(catDs.value))
+const compareBy = computed(() => catDs.value?.compare_by ?? [])
+const HARNESS = {
+  'claude-code': { logo: '/img/harness/claude-code.png' },
+  codex:         { logo: '/img/harness/codex.svg' },
+  opencode:      { logo: '/img/harness/opencode.png' },
+}
+const isBaseline = item => item.memory === 'none' || item.memory === 'vanilla'
+// labels stay short enough for a half-width chart: no provider prefixes, no model size suffixes
+const shortName = v => String(v).replace(/^google\//, '').replace(/^claude-(?!code)/, '').replace(/-\d+b-a\d+b$/, '')
+function metricPoints(local) {
+  const by = compareBy.value
+  const groups = {}
+  for (const item of local) {
+    const group = by.map(f => item[f] ?? '?').join(' · ')
+    // grouped: one point per arm (no memory, or a memory family on its own model), however its
+    // runs were named; ungrouped: one point per setup, repeats (`name-1`, `name-2`) averaged
+    const key = by.length
+      ? [group, isBaseline(item) ? 'none' : familyLabel(item.memory), item.memory_llm ?? ''].join('|')
+      : [item.memory, (item.run_name ?? item.memory).replace(/-\d+$/, '')].join('|')
+    ;(groups[key] ??= { key, group, items: [] }).items.push(item)
+  }
+  return Object.values(groups).map(({ key, group, items }) => {
+    const first = items[0]
+    const memory = isBaseline(first) ? 'no memory' : familyLabel(first.memory) + (first.memory_llm ? ' · ' + shortName(first.memory_llm) : '')
+    const harness = HARNESS[first.agent]
+    // the agent's logo already names it on the point
+    const groupText = by.filter(f => !(f === 'agent' && harness)).map(f => shortName(first[f] ?? '?')).join(' · ')
+    return {
+      key, group, baseline: isBaseline(first), runs: items.length,
+      label: by.length ? [groupText, memory].filter(Boolean).join(' · ') : runLabel(first, local),
+      logo: harness?.logo ?? providerByKey.value[first.memory]?.logo ?? null,
+      values: metrics.value.map(m => {
+        const vs = items.map(i => metricValue(i, m))
+        return vs.some(v => v == null) ? null : vs.reduce((x, y) => x + y, 0) / vs.length
+      }),
+    }
+  })
+}
+// Bars for one metric, best first. Only for datasets without like-for-like groups: across groups
+// (different agents, models) a single bar ranking would compare unlike things.
+function metricBars(local, i) {
+  const m = metrics.value[i]
+  return metricPoints(local).filter(p => p.values[i] != null)
+    .map(p => ({ label: p.label, logo: p.logo, value: p.values[i] }))
+    .sort((a, b) => m.higher_is_better ? b.value - a.value : a.value - b.value)
+}
+const boundedUnit = m => ['percent', 'score', 'ratio'].includes(m.unit)
+// [y, x] for every pair of metrics, the one listed first on y (so the headline is y in all its pairs)
+const metricPairs = computed(() => metrics.value.flatMap((_, y) => metrics.value.map((_, x) => [y, x]).filter(([, x]) => x > y)))
+// A pair is charted only when at least two setups have both numbers: one dot compares nothing.
+const chartPairs = local => {
+  const pts = metricPoints(local)
+  return metricPairs.value.filter(([y, x]) => pts.filter(p => p.values[y] != null && p.values[x] != null).length > 1)
 }
 const sortIcon = (col, active, dir) => active === col ? (dir === 'asc' ? ' ↑' : ' ↓') : ''
 const getViewMode = split => splitViewMode.value[split] ?? 'overall'
@@ -405,34 +439,29 @@ function hasCategoryData(local, split) {
 <template>
   <div class="min-h-screen bg-background">
 
-    <TopNav :section="sectionKey" :crumbs="[{ label: dataset }]" />
-    <div v-if="siblings.length > 1" class="px-6 pt-4 flex flex-wrap gap-1.5">
-      <button v-for="n in siblings" :key="n" @click="router.push(`/dataset/${encodeURIComponent(n)}`)"
-              class="text-sm px-3 py-1 rounded-full border transition-colors"
-              :class="n === dataset ? 'border-primary/50 text-foreground bg-secondary' : 'border-border text-muted-foreground hover:text-foreground'">
-        {{ n }}
-      </button>
+    <TopNav :section="sectionKey" :crumbs="[{ label: displayName }]" />
+    <PageBand :eyebrow="[sectionInfo(sectionKey)?.label, catDs?.task].filter(Boolean).join(' · ')" :title="displayName">
+      {{ catDs?.description }}
+      <div v-if="datasetLinks.length" class="flex flex-wrap justify-center gap-2 mt-5">
+        <a v-for="link in datasetLinks" :key="link.label" :href="link.url" target="_blank" rel="noopener"
+           class="text-sm px-3 py-1 rounded border border-white/15 bg-white/5 text-stone-200 hover:border-orange-400/60 hover:text-orange-300 transition-colors" @click.stop>
+          {{ link.label }} ↗
+        </a>
+      </div>
+    </PageBand>
+
+    <!-- The other benchmarks of this section, one click away -->
+    <div v-if="siblings.length > 1" class="border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-6 py-2.5 flex flex-wrap gap-1">
+        <button v-for="n in siblings" :key="n" @click="router.push(`/dataset/${encodeURIComponent(n)}`)"
+                class="font-display text-sm font-semibold px-3 py-1.5 rounded-md transition-colors"
+                :class="n === dataset ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'">
+          {{ catalog.datasets?.[n]?.display_name ?? n }}
+        </button>
+      </div>
     </div>
 
-    <div class="px-6 py-8">
-
-      <div class="mb-10">
-        <div class="flex items-center gap-3 flex-wrap mb-2">
-          <h1 class="font-display text-2xl font-bold text-foreground tracking-tight">{{ dataset }}</h1>
-          <Badge v-if="!knowledge && catalog.datasets?.[dataset]?.task"
-                 :variant="catalog.datasets[dataset].task === 'MCQ' ? 'mcq' : 'open'">
-            {{ catalog.datasets[dataset].task === 'MCQ' ? 'Multiple Choice' : 'Open-ended' }}
-          </Badge>
-          <a v-for="link in datasetLinks" :key="link.label" :href="link.url" target="_blank" rel="noopener"
-             class="text-sm text-primary hover:text-primary/80 transition-colors border border-primary/30 rounded px-2 py-0.5" @click.stop>
-            {{ link.label }} ↗
-          </a>
-        </div>
-        <p v-if="catalog.datasets?.[dataset]?.description"
-           class="text-muted-foreground text-sm max-w-2xl leading-relaxed">
-          {{ catalog.datasets[dataset].description }}
-        </p>
-      </div>
+    <div class="max-w-[1120px] mx-auto px-6 py-10">
 
       <div v-if="loading" class="text-center mt-24"><p class="text-muted-foreground text-sm animate-pulse">Loading…</p></div>
       <div v-else-if="error" class="text-destructive text-sm mt-10">{{ error }}</div>
@@ -476,10 +505,24 @@ function hasCategoryData(local, split) {
           <!-- ── OVERALL VIEW ── -->
           <template v-if="getViewMode(split) === 'overall'">
 
-            <!-- Chart (coding datasets): corrections vs cost/time, vanilla → hindsight per agent -->
-            <Card v-if="isCoding(local) && codingGroups(local).length" class="p-4 mb-4">
-              <CodingScatter :groups="codingGroups(local)" />
-            </Card>
+            <!-- One bar chart per metric the benchmark declares -->
+            <div v-if="local.length && !compareBy.length" class="grid grid-cols-1 gap-3 mb-4" :class="metrics.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'">
+              <Card v-for="(m, i) in metrics" :key="m.key + m.label" class="p-4">
+                <p class="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground/85 mb-1">{{ m.label }}</p>
+                <p class="text-muted-foreground/70 text-sm mb-4">{{ m.higher_is_better ? 'higher' : 'lower' }} is better</p>
+                <BarChart :rows="metricBars(local, i)" :max="boundedUnit(m) ? 1 : null" label-width="w-48"
+                          :format="v => fmtMetric(v, m)"
+                          :lower-better="!m.higher_is_better" />
+              </Card>
+            </div>
+
+            <!-- Every pair of the benchmark's metrics, one chart each: 3 metrics → 3 charts -->
+            <div v-if="chartPairs(local).length" class="grid grid-cols-1 gap-3 mb-4"
+                 :class="chartPairs(local).length > 2 ? 'md:grid-cols-2 xl:grid-cols-3' : chartPairs(local).length === 2 ? 'md:grid-cols-2' : ''">
+              <Card v-for="[y, x] in chartPairs(local)" :key="y + '-' + x" class="p-4">
+                <MetricScatter :metrics="metrics" :points="metricPoints(local)" :y-idx="y" :x-idx="x" />
+              </Card>
+            </div>
 
             <!-- ── CODING dataset (sdebench): head-to-head per agent · model · task set ── -->
             <template v-if="isCoding(local)">
@@ -509,7 +552,7 @@ function hasCategoryData(local, split) {
                   <TableBody>
                     <template v-for="r in g.rows" :key="r.key">
                       <TableRow :clickable="true" @click="toggleArm(g.key + r.key)">
-                        <TableCell :primary="true">
+                        <TableCell :primary="true" class="whitespace-nowrap">
                           <span class="inline-block w-3 text-muted-foreground/70">{{ openArms[g.key + r.key] ? '▾' : '▸' }}</span>
                           <Badge :variant="r.arm === 'vanilla' ? 'secondary' : 'default'">{{ armLabel(r.arm) }}</Badge>
                           <span v-if="r.memoryLlm" class="ml-2 text-muted-foreground/85 text-xs font-mono">{{ r.memoryLlm }}</span>
@@ -548,30 +591,6 @@ function hasCategoryData(local, split) {
               <p class="text-muted-foreground/70 text-xs mb-4">Per task, mean over runs. Memory $: what the Hindsight server's own models (LLM + decision model) spent answering the agent; One-time load $: seeding the bank from the repo's history (each task has its own bank here, a real repo pays it once). "—" when a run predates that measurement. Percentages are vs. no memory.</p>
             </template>
 
-            <!-- Charts (QA datasets only) -->
-            <div v-if="local.length && !isCoding(local)" class="grid grid-cols-1 gap-3 mb-4" :class="allAgent(local) || knowledge ? 'md:grid-cols-2' : 'md:grid-cols-3'">
-              <Card class="p-4">
-                <p class="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground/85 mb-4">{{ sLabel }}</p>
-                <BarChart :rows="chartAccuracy(local).rows" :max="1" label-width="w-48"
-                          :format="v => fmtS(v)"
-                          variant="accuracy" />
-              </Card>
-              <Card v-if="local.length" class="p-4">
-                <p class="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground/85 mb-1">{{ allAgent(local) ? 'Answer time' : knowledge ? 'Search time' : 'Recall speed' }}</p>
-                <p class="text-muted-foreground/70 text-sm mb-4">lower is better</p>
-                <BarChart :rows="chartRecall(local).rows" label-width="w-48"
-                          :format="fmtMs"
-                          variant="recall" :lower-better="true" />
-              </Card>
-              <Card v-if="local.length && !allAgent(local) && !knowledge" class="p-4">
-                <p class="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground/85 mb-1">Context tokens</p>
-                <p class="text-muted-foreground/70 text-sm mb-4">lower is better</p>
-                <BarChart :rows="chartTokens(local).rows"
-                          :format="v => v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(v)"
-                          variant="tokens" :lower-better="true" />
-              </Card>
-            </div>
-
             <!-- Overall table (QA datasets only) -->
             <Card v-if="local.length && !isCoding(local)" class="overflow-hidden mb-4">
               <UiTable>
@@ -580,13 +599,11 @@ function hasCategoryData(local, split) {
                     <TableHead :sortable="true" @click="toggleLocalSort('memory')">Memory{{ sortIcon('memory', localSortCol, localSortDir) }}</TableHead>
                     <TableHead :sortable="true" :right="true" @click="toggleLocalSort('total_queries')">Queries{{ sortIcon('total_queries', localSortCol, localSortDir) }}</TableHead>
                     <TableHead :sortable="true" :right="true" @click="toggleLocalSort('correct')" :title="knowledge ? 'Queries with a relevant document in the top 10' : undefined">{{ knowledge ? 'Hit@10' : 'Correct' }}{{ sortIcon('correct', localSortCol, localSortDir) }}</TableHead>
-                    <TableHead :sortable="true" :right="true" @click="toggleLocalSort('accuracy')">{{ sLabel }}{{ sortIcon('accuracy', localSortCol, localSortDir) }}</TableHead>
+                    <TableHead v-for="m in metrics" :key="'h' + m.key" :sortable="true" :right="true" @click="toggleLocalSort(m.key)">{{ m.label }}{{ sortIcon(m.key, localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('mean_precision')">Precision{{ sortIcon('mean_precision', localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('mean_recall')">Recall{{ sortIcon('mean_recall', localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('active_passes')">Active{{ sortIcon('active_passes', localSortCol, localSortDir) }}</TableHead>
                     <TableHead :sortable="true" :right="true" @click="toggleLocalSort('ingest')">Ingest/doc{{ sortIcon('ingest', localSortCol, localSortDir) }}</TableHead>
-                    <TableHead :sortable="true" :right="true" @click="toggleLocalSort('avg_retrieve_time_ms')">{{ allAgent(local) ? 'Answer avg' : knowledge ? 'Search avg' : 'Recall avg' }}{{ sortIcon('avg_retrieve_time_ms', localSortCol, localSortDir) }}</TableHead>
-                    <TableHead v-if="!allAgent(local) && !knowledge" :sortable="true" :right="true" @click="toggleLocalSort('avg_context_tokens')">Ctx tokens{{ sortIcon('avg_context_tokens', localSortCol, localSortDir) }}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -605,15 +622,11 @@ function hasCategoryData(local, split) {
                     </TableCell>
                     <TableCell :right="true">{{ item.total_queries ?? '—' }}</TableCell>
                     <TableCell :right="true">{{ item.correct ?? '—' }}</TableCell>
-                    <TableCell :right="true" class="font-semibold">
-                      {{ fmtS(item.accuracy, item.score_type) }}
-                    </TableCell>
+                    <TableCell v-for="(m, i) in metrics" :key="'c' + m.key" :right="true" :class="i === 0 ? 'font-semibold' : ''">{{ fmtMetric(metricValue(item, m), m) }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.mean_precision != null ? item.mean_precision.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.mean_recall != null ? item.mean_recall.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.active_passes != null && item.active_total ? item.active_passes + '/' + item.active_total : '—' }}</TableCell>
                     <TableCell :right="true">{{ (item.ingestion_time_ms != null && item.ingested_docs) ? Math.round(item.ingestion_time_ms / item.ingested_docs) + 'ms' : '—' }}</TableCell>
-                    <TableCell :right="true">{{ item.avg_retrieve_time_ms != null ? fmtMs(item.avg_retrieve_time_ms) : '—' }}</TableCell>
-                    <TableCell v-if="!allAgent(local) && !knowledge" :right="true">{{ item.avg_context_tokens != null ? Math.round(item.avg_context_tokens).toLocaleString() : '—' }}</TableCell>
                     <TableCell :right="true" class="text-muted-foreground/70 text-sm">{{ item.path ? '→' : '' }}</TableCell>
                   </TableRow>
                 </TableBody>
@@ -636,8 +649,7 @@ function hasCategoryData(local, split) {
                   <Card v-for="{ cat, rows } in section.charts" :key="cat" class="p-4">
                     <p class="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground/85 mb-3">{{ cat }}</p>
                     <BarChart :rows="rows" :max="1"
-                              :format="v => fmtS(v)"
-                              variant="accuracy" />
+                              :format="v => fmtS(v)" />
                   </Card>
                 </div>
 

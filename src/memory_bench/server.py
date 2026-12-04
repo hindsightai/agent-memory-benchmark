@@ -75,6 +75,17 @@ _results_cache_mtime: dict[str, float] = {}
 _entry_cache: dict[str, tuple[float, dict]] = {}
 
 
+def _total_cost(entry: dict) -> float | None:
+    """Agent + memory bill of a coding run; no memory costs nothing, an unrecorded memory bill is unknown."""
+    if entry.get("cost_usd") is None:
+        return None
+    if entry.get("memory") in ("none", "vanilla"):
+        return entry["cost_usd"]
+    if entry.get("memory_query_usd") is None:
+        return None
+    return round(entry["cost_usd"] + entry["memory_query_usd"], 4)
+
+
 def _list_results(published_only: bool = False) -> list[dict]:
     import json as _json
 
@@ -212,6 +223,7 @@ def _list_results(published_only: bool = False) -> list[dict]:
                     "tokens_in": _toks(("input", "cache_read", "cache_write")),
                     "tokens_out": _toks(("output", "reasoning")),
                 })
+                entries[-1]["total_cost_usd"] = _total_cost(entries[-1])
             except Exception:
                 pass
         _entry_cache[str(f)] = (current_mtime[str(f)], entries[-1])
@@ -331,8 +343,11 @@ def _generate_catalog() -> dict:
             pass
 
     def _entry(cls) -> dict:
+        if not cls.metrics:
+            raise ValueError(f"dataset {cls.name!r} declares no metrics: list what success means there")
         ranked = cls.score_type != "accuracy"
         entry = {
+            "display_name": cls.display_name,
             "description": cls.description,
             "task": _task_label("ranked" if ranked else cls.task_type),
             "splits": cls.splits,
@@ -340,7 +355,8 @@ def _generate_catalog() -> dict:
             "mode": cls.mode,
             "section": cls.resolved_section(),
             "listed": cls.listed,
-            "metrics": [m.to_json() for m in cls.resolved_metrics()],
+            "metrics": [m.to_json() for m in cls.metrics],
+            "compare_by": list(cls.compare_by),
         }
         if ranked:
             if getattr(cls, "average_split", None):
@@ -380,6 +396,8 @@ def _generate_catalog() -> dict:
                     "logo": cls.logo,
                     "variants": {},
                 }
+            # the family's logo comes from whichever variant declares one, not only the first registered
+            providers[family]["logo"] = providers[family]["logo"] or cls.logo
             providers[family]["variants"][cls.variant] = {
                 "key": key,
                 "description": cls.description,

@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 
 from ..models import Document, Query
-from .base import Dataset
+from .base import Dataset, Metric
 
 PERSONAS = ["morgan", "alex", "riley"]
 _HARNESS = Path(__file__).resolve().parents[3] / "dolphinbench" / "harness" / "run.py"
@@ -35,9 +35,11 @@ def _tests_dir(persona: str) -> Path:
 
 class DolphinBenchDataset(Dataset):
     name = "dolphinbench"
+    display_name = "DolphinBench"
     description = "DolphinBench: does an assistant act on what it remembers? Graded on the app calls it makes."
     splits = PERSONAS
     task_type = "dolphinbench"
+    metrics = (Metric("accuracy", "Passed"),)
     mode = "dolphinbench"
     published = False
     links = [

@@ -18,7 +18,7 @@ The `clbench` mode runs it through `clbench/harness/run.py`; the memory provider
 import os
 import statistics
 
-from .base import Dataset
+from .base import Dataset, Metric
 from ..models import Document, Query
 
 SCHEDULES = {
@@ -32,9 +32,11 @@ SCHEDULES = {
 
 class CLBenchDataset(Dataset):
     name = "clbench"
+    display_name = "CL-Bench"
     description = "Continual Learning Bench: does memory make an agent better at a task over a run of instances?"
     splits = list(SCHEDULES)
     task_type = "clbench"
+    metrics = (Metric("accuracy", "Mean reward", unit="ratio"),)
     mode = "clbench"
     section = "deep-work"
     published = False

@@ -44,7 +44,7 @@ from functools import cache
 from pathlib import Path
 
 from ..models import Document, Query
-from .base import Dataset
+from .base import ACCURACY, ANSWER_TIME, Dataset
 
 _ROOT = Path(__file__).resolve().parents[3] / "datasets" / "supportbench"
 _SCENARIO = _ROOT / "supportbench.json"
@@ -100,12 +100,14 @@ def _messages(turns: list[list[str]]) -> list[dict[str, str]]:
 
 class SupportBenchDataset(Dataset):
     name = "supportbench"
+    display_name = "SupportBench"
     description = (
         "Does a support agent use the product docs and each customer's history correctly? Real Nextcloud 32 "
         "manuals (837 PDF pages) plus per-customer support chats and approved exceptions."
     )
     splits = ["nextcloud"]
     task_type = "open"
+    metrics = (ACCURACY, ANSWER_TIME)  # memory mode: the timed call is the whole answer
     mode = "memory"
     # No isolation unit: the manuals are shared by every customer, so the providers keep one store
     # and scope each customer by tag (see memory/hindsight_support.py).

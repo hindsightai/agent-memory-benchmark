@@ -435,7 +435,8 @@
     "turns": 896,
     "wall_s": 4893.0,
     "tokens_in": 31433379,
-    "tokens_out": 277621
+    "tokens_out": 277621,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-claude-2/coding/boltons.json",
@@ -474,7 +475,8 @@
     "turns": 832,
     "wall_s": 4368.0,
     "tokens_in": 29041651,
-    "tokens_out": 251341
+    "tokens_out": 251341,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-claude-3/coding/boltons.json",
@@ -513,7 +515,8 @@
     "turns": 868,
     "wall_s": 4479.0,
     "tokens_in": 29943843,
-    "tokens_out": 255704
+    "tokens_out": 255704,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-codex-1/coding/boltons.json",
@@ -552,7 +555,8 @@
     "turns": 1392,
     "wall_s": 2852.0,
     "tokens_in": 32507346,
-    "tokens_out": 465613
+    "tokens_out": 465613,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-codex-2/coding/boltons.json",
@@ -591,7 +595,8 @@
     "turns": 1450,
     "wall_s": 2910.0,
     "tokens_in": 34187227,
-    "tokens_out": 484686
+    "tokens_out": 484686,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-codex-3/coding/boltons.json",
@@ -630,7 +635,8 @@
     "turns": 1461,
     "wall_s": 3135.0,
     "tokens_in": 35254187,
-    "tokens_out": 567986
+    "tokens_out": 567986,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-claude-1/coding/boltons.json",
@@ -669,7 +675,8 @@
     "turns": 835,
     "wall_s": 5109.0,
     "tokens_in": 28852995,
-    "tokens_out": 252109
+    "tokens_out": 252109,
+    "total_cost_usd": 14.7438
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-claude-2/coding/boltons.json",
@@ -708,7 +715,8 @@
     "turns": 798,
     "wall_s": 4894.0,
     "tokens_in": 27432835,
-    "tokens_out": 227391
+    "tokens_out": 227391,
+    "total_cost_usd": 13.4389
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-claude-3/coding/boltons.json",
@@ -747,7 +755,8 @@
     "turns": 795,
     "wall_s": 5097.0,
     "tokens_in": 27132264,
-    "tokens_out": 237373
+    "tokens_out": 237373,
+    "total_cost_usd": 14.101
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-codex-1/coding/boltons.json",
@@ -786,7 +795,8 @@
     "turns": 990,
     "wall_s": 2596.0,
     "tokens_in": 26224905,
-    "tokens_out": 134847
+    "tokens_out": 134847,
+    "total_cost_usd": 12.1003
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-codex-2/coding/boltons.json",
@@ -825,7 +835,8 @@
     "turns": 972,
     "wall_s": 2309.0,
     "tokens_in": 26665977,
-    "tokens_out": 140038
+    "tokens_out": 140038,
+    "total_cost_usd": 12.1659
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-codex-3/coding/boltons.json",
@@ -864,7 +875,8 @@
     "turns": 929,
     "wall_s": 2178.0,
     "tokens_in": 23586829,
-    "tokens_out": 120934
+    "tokens_out": 120934,
+    "total_cost_usd": 10.7441
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-opencode-1/coding/boltons.json",
@@ -903,7 +915,8 @@
     "turns": 1555,
     "wall_s": 7165.0,
     "tokens_in": 44199670,
-    "tokens_out": 453716
+    "tokens_out": 453716,
+    "total_cost_usd": 18.1402
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-opencode-2/coding/boltons.json",
@@ -942,7 +955,8 @@
     "turns": 1591,
     "wall_s": 7355.0,
     "tokens_in": 47033670,
-    "tokens_out": 447296
+    "tokens_out": 447296,
+    "total_cost_usd": 18.813
   },
   {
     "path": "outputs/sdebench/hindsight-gemma-opencode-3/coding/boltons.json",
@@ -981,7 +995,8 @@
     "turns": 1579,
     "wall_s": 6783.0,
     "tokens_in": 45178204,
-    "tokens_out": 447349
+    "tokens_out": 447349,
+    "total_cost_usd": 18.0876
   },
   {
     "path": "outputs/sdebench/hindsight-opencode-1/coding/boltons.json",
@@ -1020,7 +1035,8 @@
     "turns": 2135,
     "wall_s": 10451.0,
     "tokens_in": 54775427,
-    "tokens_out": 840575
+    "tokens_out": 840575,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-opencode-2/coding/boltons.json",
@@ -1059,7 +1075,8 @@
     "turns": 2115,
     "wall_s": 9811.0,
     "tokens_in": 53326204,
-    "tokens_out": 797596
+    "tokens_out": 797596,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/hindsight-opencode-3/coding/boltons.json",
@@ -1098,7 +1115,8 @@
     "turns": 2298,
     "wall_s": 9622.0,
     "tokens_in": 62036828,
-    "tokens_out": 849154
+    "tokens_out": 849154,
+    "total_cost_usd": null
   },
   {
     "path": "outputs/sdebench/vanilla-claude-1/coding/boltons.json",
@@ -1137,7 +1155,8 @@
     "turns": 1015,
     "wall_s": 5367.0,
     "tokens_in": 36732480,
-    "tokens_out": 390756
+    "tokens_out": 390756,
+    "total_cost_usd": 27.29
   },
   {
     "path": "outputs/sdebench/vanilla-claude-2/coding/boltons.json",
@@ -1176,7 +1195,8 @@
     "turns": 971,
     "wall_s": 4905.0,
     "tokens_in": 34885807,
-    "tokens_out": 378763
+    "tokens_out": 378763,
+    "total_cost_usd": 26.33
   },
   {
     "path": "outputs/sdebench/vanilla-claude-3/coding/boltons.json",
@@ -1215,7 +1235,8 @@
     "turns": 982,
     "wall_s": 5219.0,
     "tokens_in": 35801538,
-    "tokens_out": 403470
+    "tokens_out": 403470,
+    "total_cost_usd": 27.75
   },
   {
     "path": "outputs/sdebench/vanilla-codex-1/coding/boltons.json",
@@ -1254,7 +1275,8 @@
     "turns": 1781,
     "wall_s": 3120.0,
     "tokens_in": 64473703,
-    "tokens_out": 1113034
+    "tokens_out": 1113034,
+    "total_cost_usd": 32.86
   },
   {
     "path": "outputs/sdebench/vanilla-codex-2/coding/boltons.json",
@@ -1293,7 +1315,8 @@
     "turns": 1867,
     "wall_s": 3279.0,
     "tokens_in": 74249355,
-    "tokens_out": 1282729
+    "tokens_out": 1282729,
+    "total_cost_usd": 37.65
   },
   {
     "path": "outputs/sdebench/vanilla-codex-3/coding/boltons.json",
@@ -1332,7 +1355,8 @@
     "turns": 1869,
     "wall_s": 3403.0,
     "tokens_in": 68638315,
-    "tokens_out": 1239311
+    "tokens_out": 1239311,
+    "total_cost_usd": 35.12
   },
   {
     "path": "outputs/sdebench/vanilla-opencode-1/coding/boltons.json",
@@ -1371,7 +1395,8 @@
     "turns": 2369,
     "wall_s": 11292.0,
     "tokens_in": 65435546,
-    "tokens_out": 1121445
+    "tokens_out": 1121445,
+    "total_cost_usd": 41.66
   },
   {
     "path": "outputs/sdebench/vanilla-opencode-2/coding/boltons.json",
@@ -1410,7 +1435,8 @@
     "turns": 2325,
     "wall_s": 9930.0,
     "tokens_in": 72344900,
-    "tokens_out": 1115870
+    "tokens_out": 1115870,
+    "total_cost_usd": 39.52
   },
   {
     "path": "outputs/sdebench/vanilla-opencode-3/coding/boltons.json",
@@ -1449,7 +1475,8 @@
     "turns": 2427,
     "wall_s": 10665.0,
     "tokens_in": 67479034,
-    "tokens_out": 1049086
+    "tokens_out": 1049086,
+    "total_cost_usd": 34.9
   },
   {
     "path": "outputs/supportbench/support-knowledge/agent/nextcloud.json",

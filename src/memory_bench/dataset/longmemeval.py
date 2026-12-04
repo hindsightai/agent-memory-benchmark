@@ -32,7 +32,7 @@ from rich.console import Console
 from rich.table import Table
 
 from ._cache import dataset_cache_dir
-from .base import Dataset
+from .base import ACCURACY, CONTEXT_TOKENS, RECALL_TIME, Dataset
 from ..models import Document, Query
 
 _DATA_URL = (
@@ -61,10 +61,12 @@ class LongMemEvalDataset(Dataset):
     """
 
     name = "longmemeval"
+    display_name = "LongMemEval"
     published = True
     description = "Long-term memory evaluation in LLM-based chat assistants."
     splits = SPLITS
     task_type = "open"
+    metrics = (ACCURACY, RECALL_TIME, CONTEXT_TOKENS)
     isolation_unit = "question"
     links = [
         {"label": "HuggingFace", "url": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned"},

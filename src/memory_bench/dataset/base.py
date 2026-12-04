@@ -43,7 +43,7 @@ class Metric:
     key: str
     """Field of the manifest entry holding the value."""
     label: str
-    unit: Literal["percent", "score", "usd", "seconds", "count"] = "percent"
+    unit: Literal["percent", "score", "ratio", "usd", "seconds", "ms", "tokens", "count"] = "percent"
     higher_is_better: bool = True
     per_task: bool = False
     """Divide the field by the entry's `tasks` (coding runs record totals over the task set)."""
@@ -52,8 +52,24 @@ class Metric:
         return asdict(self)
 
 
+# Building blocks benchmarks pick from; each benchmark still lists its own.
+ACCURACY = Metric("accuracy", "Accuracy")
+RECALL_TIME = Metric("avg_retrieve_time_ms", "Recall time", unit="ms", higher_is_better=False)
+ANSWER_TIME = Metric("avg_retrieve_time_ms", "Answer time", unit="ms", higher_is_better=False)
+SEARCH_TIME = Metric("avg_retrieve_time_ms", "Search time", unit="ms", higher_is_better=False)
+CONTEXT_TOKENS = Metric("avg_context_tokens", "Context tokens", unit="tokens", higher_is_better=False)
+
+
+def ranked_metric(score_type: str) -> Metric:
+    """The headline of a ranked-retrieval dataset, labelled like its leaderboard: "ndcg@10" -> NDCG@10."""
+    return Metric("accuracy", score_type.replace("ndcg", "NDCG").replace("recall", "Recall"), unit="score")
+
+
 class Dataset(ABC):
     name: str
+    display_name: str
+    """The benchmark's own name as its authors write it ("LoCoMo", "LongMemEval"): the heading
+    people look for. `name` is the id used in commands and URLs."""
     description: str
     splits: list[str]
     task_type: Literal["open", "mcq", "coding", "retrieval"] = "open"
@@ -72,8 +88,11 @@ class Dataset(ABC):
     """Which kind of agent this benchmark tests memory for; the viewer groups datasets by it and
     never ranks across sections. None: knowledge for ranked-retrieval datasets, else interaction."""
     metrics: tuple[Metric, ...] = ()
-    """What success means here, headline first. Empty: one metric, the `accuracy` field,
-    labelled by `score_type`."""
+    """What success means here, headline first. Required: every dataset lists its own (no default);
+    the viewer draws one chart per metric and a scatter of the headline against the others."""
+    compare_by: tuple[str, ...] = ()
+    """Manifest fields that split runs into like-for-like groups (sdebench: agent and model). In a
+    group, repeats of a setup (`name-1`, `name-2`) are averaged and the no-memory run is the baseline."""
     redact_query_text: bool = False
     """Leave the query text out of result files (BrowseComp-Plus asks that its decrypted
     questions never be published)."""
@@ -85,15 +104,6 @@ class Dataset(ABC):
     @classmethod
     def resolved_section(cls) -> Section:
         return cls.section or ("knowledge" if cls.score_type != "accuracy" else "interaction")
-
-    @classmethod
-    def resolved_metrics(cls) -> tuple[Metric, ...]:
-        if cls.metrics:
-            return cls.metrics
-        if cls.score_type == "accuracy":
-            return (Metric("accuracy", "Accuracy"),)
-        label = cls.score_type.replace("ndcg", "NDCG").replace("recall", "Recall")
-        return (Metric("accuracy", label, unit="score"),)
 
     def get_isolation_id(self, doc: Document) -> str | None:
         """Return the isolation unit ID for a document.

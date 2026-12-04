@@ -40,7 +40,7 @@ from rich.table import Table
 from scipy.stats import kendalltau
 
 from ._cache import dataset_cache_dir
-from .base import Dataset
+from .base import ACCURACY, CONTEXT_TOKENS, RECALL_TIME, Dataset
 from ..models import Document, Query, QueryResult
 from ..llm.base import LLM, Schema
 
@@ -98,6 +98,7 @@ class BEAMDataset(Dataset):
     """
 
     name = "beam"
+    display_name = "BEAM"
     published = True
     description = (
         "Long-context memory benchmark: 100 conversations (100K–10M tokens), "
@@ -105,6 +106,7 @@ class BEAMDataset(Dataset):
     )
     splits = SPLITS
     task_type = "open"
+    metrics = (ACCURACY, RECALL_TIME, CONTEXT_TOKENS)
     isolation_unit = "conversation"
     links = [
         {"label": "HuggingFace", "url": "https://huggingface.co/datasets/Mohammadta/BEAM"},

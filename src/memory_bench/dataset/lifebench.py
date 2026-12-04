@@ -42,7 +42,7 @@ from rich.console import Console
 from rich.table import Table
 
 from ._cache import dataset_cache_dir
-from .base import Dataset
+from .base import ACCURACY, CONTEXT_TOKENS, RECALL_TIME, Dataset
 from ..models import Document, Query
 
 _DATA_URL = (
@@ -78,10 +78,12 @@ class LifeBenchDataset(Dataset):
     """
 
     name = "lifebench"
+    display_name = "LifeBench"
     published = True
     description = "Long-horizon multi-source personalized memory benchmark across 10 users."
     splits = SPLITS
     task_type = "open"
+    metrics = (ACCURACY, RECALL_TIME, CONTEXT_TOKENS)
     isolation_unit = "user"
     links = [
         {"label": "Paper", "url": "https://arxiv.org/abs/2603.03781"},

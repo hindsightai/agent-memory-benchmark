@@ -7,6 +7,10 @@ what carries over between events.
                   and session_search on, no instruction added
   hermes-rawlog   one home for the stream, session_search over every past session, plus Hatchery's
                   "search before acting" instruction (as in the memory study)
+  hermes-hindsight one home for the stream with the official Hindsight plugin (the catalog copy in
+                  ~/.hermes/plugins/hindsight), as the memory study's hybrid arm sets it: auto-retain,
+                  recall on the current message, its tools. One new bank per stream, kept afterwards.
+                  After each event the run waits until the bank has saved it (not timed per ticket).
 
 Every set-up keeps one Hermes home for the whole stream (a new home costs ~75 s of start-up), with
 its gateway started before the clock runs. Each event is a new `hermes -z` session. A ticket's answer is graded at once; then its resolution
@@ -22,6 +26,8 @@ setups.py does).
 Env: HERMES_BIN (the pinned Hermes, e.g. ~/.cache/amb/dolphinbench-hermes/.venv/bin/hermes),
 TRIAGE_MODEL (claude-haiku-5-5), TRIAGE_REASONING (high), TRIAGE_TICKETS (stop after N tickets),
 TRIAGE_KEEP_HOMES (keep the homes to inspect; they hold the token in .env).
+hermes-hindsight: HINDSIGHT_HTTP_URL / HINDSIGHT_HTTP_KEY (the server), TRIAGE_PLUGIN_DIR (default
+~/.hermes/plugins/hindsight).
 """
 from __future__ import annotations
 
@@ -37,6 +43,8 @@ import time
 import uuid
 from pathlib import Path
 
+import httpx
+
 from ..dataset import triagebench as tb
 from ..memory.base import MemoryProvider
 from ..models import AnswerResult
@@ -47,7 +55,10 @@ ARMS = {
     "hermes-none": (False, ("memory",), False, False),
     "hermes-default": (True, ("memory", "session_search"), False, True),
     "hermes-rawlog": (False, ("memory", "session_search"), True, True),
+    "hermes-hindsight": (False, ("memory",), False, True),  # the plugin's tools come in `memory`
 }
+# the Hindsight plugin's config on top of server and bank (the memory study's amb_hermes_hybrid)
+HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}}
 # Hatchery's raw-log prompt (clavia-labs/agent-memory-benchmarks, sessions.ts), as the memory study
 # uses it, with "the user's apps" -> "the ticket queue" and "app tools" -> "answer format".
 RAWLOG_PROMPT = (
@@ -64,7 +75,7 @@ DEFER = ["computer_use", "image_generate", "todo_list", "process_manage", "cronj
          "read_window_below", "focus_pane"]
 # $ per 1M tokens, Anthropic list price (base tier, prompts under 100K tokens).
 PRICES = {"claude-haiku-5-5": {"input": 0.10, "cache_read": 0.01, "cache_write": 0.125, "output": 0.50}}
-MEMORY_TOOLS = ("memory", "session_search")
+MEMORY_TOOLS = ("memory", "session_search")  # plus every hindsight_* tool
 USAGE_KEYS = ("api_call_count", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")
 TIMEOUT_S = 600
 
@@ -86,6 +97,13 @@ class _Hermes:
         self.model, self.reasoning = model, reasoning
         self.bin = os.environ.get("HERMES_BIN", "hermes")
         self.home: Path | None = None
+        self.hindsight = HINDSIGHT.get(arm)
+        self.bank, self.hs = "", None
+        if self.hindsight is not None:
+            self.bank = f"triage-{arm}-{uuid.uuid4().hex[:8]}"
+            key = os.environ.get("HINDSIGHT_HTTP_KEY", "")
+            self.hs = httpx.Client(base_url=os.environ["HINDSIGHT_HTTP_URL"].rstrip("/"), timeout=60,
+                                   headers={"Authorization": f"Bearer {key}"} if key else {})
 
     def new_home(self) -> None:
         home = Path(tempfile.mkdtemp(prefix="amb-triage-"))
@@ -96,13 +114,25 @@ class _Hermes:
             f"model:\n  default: {self.model}\n  provider: anthropic\n"
             f"tools:\n  tool_search:\n    defer: {json.dumps(DEFER)}\n"
             f"memory:\n  memory_enabled: {mem}\n  user_profile_enabled: {mem}\n"
-            f"agent:\n  system_prompt: {json.dumps(system)}\n"  # JSON is valid YAML
+            + ("  provider: hindsight\nlogging:\n  level: DEBUG\n" if self.hindsight is not None else "")
+            + f"agent:\n  system_prompt: {json.dumps(system)}\n"  # JSON is valid YAML
             "  api_max_retries: 8\n  retry_rate_limits_until_success: true\n")
         env_file = home / ".env"
         env_file.write_text(f"CLAUDE_CODE_OAUTH_TOKEN={os.environ['CLAUDE_CODE_OAUTH_TOKEN']}\n")
         env_file.chmod(0o600)
+        if self.hindsight is not None:
+            plugin = Path(os.path.expanduser(os.environ.get("TRIAGE_PLUGIN_DIR", "~/.hermes/plugins/hindsight")))
+            shutil.copytree(plugin, home / "plugins" / "hindsight",
+                            ignore=shutil.ignore_patterns(".venv", "tests", "__pycache__", ".*_cache"))
+            (home / "hindsight").mkdir()
+            cfg = home / "hindsight" / "config.json"
+            cfg.write_text(json.dumps({"mode": "local_external", "api_url": str(self.hs.base_url),
+                                       "api_key": os.environ.get("HINDSIGHT_HTTP_KEY", ""),
+                                       "bank_id": self.bank, **self.hindsight}))
+            cfg.chmod(0o600)
         self.home = home
-        self._start_gateway()
+        # the first start of a plugin home builds its dependency environment: minutes, not seconds
+        self._start_gateway(timeout=1800 if self.hindsight is not None else 300)
 
     def _env(self) -> dict:
         return {**os.environ, "HERMES_HOME": str(self.home)}
@@ -148,7 +178,39 @@ class _Hermes:
                 + u["cache_write_tokens"] * p["cache_write"] + u["output_tokens"] * p["output"]) / 1e6
         names = [(tc.get("function") or {}).get("name", "") for (raw,) in calls for tc in json.loads(raw or "[]")]
         return {**u, "cost_usd": round(cost, 6), "tools": names,
-                "memory_calls": sum(n in MEMORY_TOOLS for n in names)}
+                "memory_calls": sum(n in MEMORY_TOOLS or n.startswith("hindsight_") for n in names)}
+
+    def log_size(self) -> int:
+        log = self.home / "logs" / "agent.log"
+        return log.stat().st_size if log.exists() else 0
+
+    def auto_recalls(self, offset: int) -> int:
+        """The plugin's automatic recalls since `offset`, from its DEBUG lines in agent.log."""
+        log = self.home / "logs" / "agent.log"
+        if not log.exists():
+            return 0
+        with open(log, "rb") as f:
+            f.seek(offset if offset <= log.stat().st_size else 0)
+            return f.read().decode(errors="replace").count("Recall: returned ")
+
+    def _ops(self, status: str = "") -> int:
+        # the operations list, not /stats: the server's stats can lag minutes behind
+        r = self.hs.get(f"/v1/default/banks/{self.bank}/operations",
+                        params={"limit": 1, **({"status": status} if status else {})})
+        return 0 if r.status_code == 404 else int(r.raise_for_status().json().get("total", 0))
+
+    def wait_bank(self, before: int, arrive_s: float = 120, timeout: float = 900) -> int:
+        """Wait until the bank has received this event's save and finished every operation on it;
+        returns the bank's operation count. A stream's tickets are minutes apart in real life."""
+        start = time.time()
+        while time.time() < start + timeout:
+            total = self._ops()
+            if total > before and not (self._ops("pending") or self._ops("processing")):
+                return total
+            if total <= before and time.time() > start + arrive_s:
+                raise RuntimeError(f"bank {self.bank}: nothing saved after {arrive_s}s")
+            time.sleep(2)
+        raise RuntimeError(f"bank {self.bank}: still busy after {timeout}s")
 
     def memory_files(self) -> dict:
         mem = self.home / "memories" if self.home else None
@@ -183,7 +245,8 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
     events = tb.stream(split)
     agent = _Hermes(arm, model, reasoning)
     rows: list[dict] = []
-    other = {"announcements": 0, "cost_usd": 0.0, "seconds": 0.0}
+    other = {"announcements": 0, "cost_usd": 0.0, "seconds": 0.0, "bank_wait_s": 0.0}
+    ops = 0
     t_start = time.perf_counter()
     try:
         for e in events:
@@ -199,7 +262,12 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
                 other["announcements"] += 1
                 other["seconds"] += time.perf_counter() - t0
                 other["cost_usd"] += agent.session_stats(sid)["cost_usd"]
+                if agent.hs is not None:
+                    t0 = time.perf_counter()
+                    ops = agent.wait_bank(ops)
+                    other["bank_wait_s"] += time.perf_counter() - t0
                 continue
+            log_at = agent.log_size()
             t0 = time.perf_counter()
             reply, sid = agent.turn(ticket_prompt(e))
             answer = tb.parse_answer(reply)
@@ -207,13 +275,20 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
                 reply, _ = agent.turn("Your reply was not a JSON object. Reply with only the JSON object, nothing else.", sid)
                 answer = tb.parse_answer(reply)
             seconds = time.perf_counter() - t0
+            recalls = agent.auto_recalls(log_at)  # the ticket turn's only, before the resolution's
             fields = tb.grade(e, answer, events)
             if agent.remembers:
                 agent.turn(tb.resolution(e) + "\n\nReply with: noted.", sid)
+            bank_wait = 0.0
+            if agent.hs is not None:
+                t1 = time.perf_counter()
+                ops = agent.wait_bank(ops)
+                bank_wait = time.perf_counter() - t1
             stats = agent.session_stats(sid)
             rows.append({"id": e["id"], "day": e["day"], "kind": e["kind"], "needs": e["needs"],
                          "answer": answer, "raw": None if answer else reply[-400:], "gold": e["gold"],
                          "fields": fields, "correct": all(fields.values()), "seconds": round(seconds, 2),
+                         "auto_recalls": recalls, "bank_wait_s": round(bank_wait, 1),
                          **{k: stats[k] for k in ("cost_usd", "memory_calls", "tools", *USAGE_KEYS)}})
         memory_files = agent.memory_files()
     finally:
@@ -223,7 +298,9 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
     return {"arm": arm, "split": split, "model": model, "reasoning": reasoning, "tickets": rows,
             "accuracy": round(acc, 4), "announcements": other["announcements"],
             "cost_usd": round(sum(r["cost_usd"] for r in rows) + other["cost_usd"], 4),
-            "wall_s": round(time.perf_counter() - t_start, 1), "memory_files": memory_files}
+            "wall_s": round(time.perf_counter() - t_start, 1), "memory_files": memory_files,
+            "bank": agent.bank or None, "bank_operations": ops,
+            "bank_wait_s": round(other["bank_wait_s"] + sum(r["bank_wait_s"] for r in rows), 1)}
 
 
 class TriageMode(ResponseMode):

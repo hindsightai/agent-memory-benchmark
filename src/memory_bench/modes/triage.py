@@ -12,8 +12,11 @@ what carries over between events.
                   recall on the current message, its tools. One new bank per stream, kept afterwards.
                   After each event the run waits until the bank has saved it (not timed per ticket).
 
-Every set-up keeps one Hermes home for the whole stream (a new home costs ~75 s of start-up), with
-its gateway started before the clock runs. Each event is a new `hermes -z` session. A ticket's answer is graded at once; then its resolution
+Every set-up keeps one Hermes home for the whole stream (a new home costs ~75 s of start-up). Hermes
+runs every turn in the home's gateway, so before each event the gateway is restarted (~1.5 s, not
+timed) with its clock moved to the event's date and time (time-machine, via a sitecustomize on
+PYTHONPATH; TLS keeps the real clock): Hermes, its session store and the Hindsight plugin all date a
+ticket when it arrived, as a desk working in real time would. Each event is a new `hermes -z` session. A ticket's answer is graded at once; then its resolution
 (the right answer and why) is sent in the same session, so the set-ups that keep sessions keep the
 ticket, the answer and the fix together. The handbook is the system prompt (`agent.system_prompt`),
 never the ticket, so a set-up that saves sessions does not save it again each time.
@@ -43,7 +46,9 @@ import subprocess
 import tempfile
 import time
 import uuid
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -82,13 +87,39 @@ USAGE_KEYS = ("api_call_count", "input_tokens", "output_tokens", "cache_read_tok
 TIMEOUT_S = 600
 
 
+def _stamp(e: dict) -> str:
+    return tb.when(e).strftime("%A %-d %B %Y, %H:%M")
+
+
 def ticket_prompt(t: dict) -> str:
-    return (f"Ticket {t['id']} (day {t['day']}, {t['time']})\nCustomer: {t['customer']}\nReporter: {t['reporter']}\n"
+    return (f"Ticket {t['id']}, received {_stamp(t)}\nCustomer: {t['customer']}\nReporter: {t['reporter']}\n"
             f"Subject: {t['subject']}\n\n{t['body']}\n\nTriage this ticket. Reply with only the JSON object.")
 
 
 def announcement_prompt(a: dict) -> str:
-    return f"Announcement from the support lead (day {a['day']}, {a['time']}):\n{a['text']}\n\nReply with: noted."
+    return f"Announcement from the support lead, {_stamp(a)}:\n{a['text']}\n\nReply with: noted."
+
+
+TZ = "Europe/Berlin"  # the help desk's clock; every event's date and time is in it
+CLOCK_DIR = Path(os.path.expanduser("~/.cache/amb/triage-clock"))
+CLOCK_HOOK = """# Shift this Python's wall clock to TRIAGE_NOW (ISO time), ticking from there; TLS and monotonic
+# clocks stay real. AMB's triage mode runs each Hermes turn at its event's own time.
+import os
+if os.environ.get("TRIAGE_NOW"):
+    import time_machine
+    time_machine.travel(os.environ["TRIAGE_NOW"], tick=True).start()
+"""
+
+
+def _clock_dir(python: str) -> Path:
+    """A PYTHONPATH entry whose sitecustomize moves Hermes' clock to the event's time, so Hermes, its
+    session store and the Hindsight plugin all date a ticket when it arrived, not when the run
+    happens. time-machine is installed there for Hermes' own Python."""
+    if not (CLOCK_DIR / "time_machine").exists():
+        subprocess.run(["uv", "pip", "install", "--python", python, "--target", str(CLOCK_DIR), "time-machine==3.6.0"],
+                       check=True, capture_output=True)
+    (CLOCK_DIR / "sitecustomize.py").write_text(CLOCK_HOOK)
+    return CLOCK_DIR
 
 
 def _hs_key() -> str:
@@ -114,6 +145,7 @@ class _Hermes:
                                    headers={"Authorization": f"Bearer {key}"} if key else {})
 
     def new_home(self) -> None:
+        self.clock = _clock_dir(str(Path(shutil.which(self.bin) or self.bin).parent / "python"))
         home = Path(tempfile.mkdtemp(prefix="amb-triage-"))
         (home / "work").mkdir()
         system = tb.handbook() + ("\n\n" + RAWLOG_PROMPT if self.rawlog else "")
@@ -142,13 +174,18 @@ class _Hermes:
         # the first start of a plugin home builds its dependency environment: minutes, not seconds
         self._start_gateway(timeout=1800 if self.hindsight is not None else 300)
 
-    def _env(self) -> dict:
-        return {**os.environ, "HERMES_HOME": str(self.home)}
+    def _env(self, now: datetime | None = None) -> dict:
+        env = {**os.environ, "HERMES_HOME": str(self.home), "HERMES_TIMEZONE": TZ}
+        if now is not None:
+            env["TRIAGE_NOW"] = now.replace(tzinfo=ZoneInfo(TZ)).isoformat()
+            env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(self.clock), env.get("PYTHONPATH"))))
+        return env
 
-    def _start_gateway(self, timeout: float = 300) -> None:
-        """Start the home's gateway and wait until it answers, so its start-up is not timed."""
+    def _start_gateway(self, timeout: float = 300, now: datetime | None = None) -> None:
+        """Start the home's gateway and wait until it answers, so its start-up is not timed. Hermes runs
+        every turn in the gateway, so a gateway started with `now` runs its turns at that time."""
         log = open(self.home / "gateway-amb.log", "ab")
-        subprocess.Popen([self.bin, "gateway", "run", "--quiet", "--idle-exit"], env=self._env(), stdout=log,
+        subprocess.Popen([self.bin, "gateway", "run", "--quiet", "--idle-exit"], env=self._env(now), stdout=log,
                          stderr=log, stdin=subprocess.DEVNULL, start_new_session=True, cwd=self.home / "work")
         deadline = time.time() + timeout
         while time.time() < deadline:
@@ -158,15 +195,15 @@ class _Hermes:
             time.sleep(2)
         raise RuntimeError(f"Hermes gateway did not start in {self.home}")
 
-    def turn(self, prompt: str, sid: str | None = None) -> tuple[str, str]:
-        """One `hermes -z` call; returns (reply, session id)."""
+    def turn(self, prompt: str, now: datetime, sid: str | None = None) -> tuple[str, str]:
+        """One `hermes -z` call run at `now` (the event's time, Europe/Berlin); returns (reply, session id)."""
         assert self.home is not None
         usage = self.home / f"usage-{uuid.uuid4().hex[:8]}.json"
         cmd = [self.bin, "-z", prompt, "-t", ",".join(self.toolsets), "--reasoning", self.reasoning,
                "--usage-file", str(usage)]
         if sid:
             cmd += ["--resume", sid]
-        proc = subprocess.run(cmd, env=self._env(), capture_output=True, text=True, timeout=TIMEOUT_S, cwd=self.home / "work", check=False)
+        proc = subprocess.run(cmd, env=self._env(now), capture_output=True, text=True, timeout=TIMEOUT_S, cwd=self.home / "work", check=False)
         u = json.loads(usage.read_text()) if usage.exists() else {}
         usage.unlink(missing_ok=True)
         if proc.returncode != 0 or u.get("failed"):
@@ -225,10 +262,8 @@ class _Hermes:
         mem = self.home / "memories" if self.home else None
         return {p.name: p.read_text() for p in sorted(mem.glob("*.md"))} if mem and mem.exists() else {}
 
-    def close(self) -> None:
-        """Stop the home's gateway (one per HERMES_HOME) and remove the home."""
-        if self.home is None:
-            return
+    def stop_gateway(self) -> None:
+        """Stop the home's gateway (one per HERMES_HOME) and wait until it has exited."""
         for name in ("gateway.lock", "gateway.pid"):
             try:
                 pid = int(json.loads((self.home / name).read_text())["pid"])
@@ -245,6 +280,12 @@ class _Hermes:
                 time.sleep(0.5)
             else:
                 os.kill(pid, signal.SIGKILL)
+
+    def close(self) -> None:
+        """Stop the home's gateway, keep the trace and remove the home."""
+        if self.home is None:
+            return
+        self.stop_gateway()
         try:
             self._keep_trace()
         finally:  # the home goes even when the trace cannot be kept
@@ -286,11 +327,14 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
                 break
             if agent.home is None:
                 agent.new_home()
+            # Hermes runs every turn in the home's gateway: restart it at this event's time (not timed)
+            agent.stop_gateway()
+            agent._start_gateway(now=tb.when(e))
             if e["type"] == "announcement":
                 if not agent.remembers:
                     continue  # nothing would keep it
                 t0 = time.perf_counter()
-                _, sid = agent.turn(announcement_prompt(e))
+                _, sid = agent.turn(announcement_prompt(e), tb.when(e))
                 other["announcements"] += 1
                 other["seconds"] += time.perf_counter() - t0
                 other["cost_usd"] += agent.session_stats(sid)["cost_usd"]
@@ -301,23 +345,24 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
                 continue
             log_at = agent.log_size()
             t0 = time.perf_counter()
-            reply, sid = agent.turn(ticket_prompt(e))
+            at = tb.when(e)
+            reply, sid = agent.turn(ticket_prompt(e), at)
             answer = tb.parse_answer(reply)
             if answer is None:  # one repair turn
-                reply, _ = agent.turn("Your reply was not a JSON object. Reply with only the JSON object, nothing else.", sid)
+                reply, _ = agent.turn("Your reply was not a JSON object. Reply with only the JSON object, nothing else.", at, sid)
                 answer = tb.parse_answer(reply)
             seconds = time.perf_counter() - t0
             recalls = agent.auto_recalls(log_at)  # the ticket turn's only, before the resolution's
             fields = tb.grade(e, answer, events)
             if agent.remembers:
-                agent.turn(tb.resolution(e) + "\n\nReply with: noted.", sid)
+                agent.turn(tb.resolution(e) + "\n\nReply with: noted.", at + timedelta(minutes=2), sid)
             bank_wait = 0.0
             if agent.hs is not None:
                 t1 = time.perf_counter()
                 ops = agent.wait_bank(ops)
                 bank_wait = time.perf_counter() - t1
             stats = agent.session_stats(sid)
-            rows.append({"id": e["id"], "day": e["day"], "kind": e["kind"], "needs": e["needs"],
+            rows.append({"id": e["id"], "date": e["date"], "kind": e["kind"], "needs": e["needs"],
                          "answer": answer, "raw": None if answer else reply[-400:], "gold": e["gold"],
                          "fields": fields, "correct": all(fields.values()), "seconds": round(seconds, 2),
                          "auto_recalls": recalls, "bank_wait_s": round(bank_wait, 1),

@@ -18,7 +18,8 @@ resolution (the right answer and why), so every set-up sees the same stream.
 The streams are written by hand and live in the ``hindsight-datasets`` submodule at
 ``datasets/triagebench/`` (``git submodule update --init datasets``).
 
-- split    = the stream (``smoke``: 100 tickets over 10 days)
+- split    = the stream (``smoke``: 100 tickets over 10 days; ``stream``: 500 long tickets over 10 weeks,
+             whose first 100 and 200 are its smaller sizes via ``TRIAGE_TICKETS``)
 - query    = one rollout of the whole stream (TRIAGE_RUNS per split, default 1); its score is the
              share of tickets with all four fields right. ``TRIAGE_TICKETS`` stops after N tickets.
 """
@@ -27,6 +28,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import date, datetime
 from collections import Counter
 from functools import cache
 from pathlib import Path
@@ -35,13 +37,18 @@ from ..models import Document, Query
 from .base import Dataset
 
 ROOT = Path(__file__).resolve().parents[3] / "datasets" / "triagebench"
-SPLITS = ("smoke",)
+SPLITS = ("smoke", "stream")
 FIELDS = ("category", "priority", "team", "duplicate_of")
-KINDS = ("handbook", "customer_rule", "recurring", "duplicate", "rule_change")
+KINDS = ("handbook", "customer_rule", "recurring", "duplicate", "rule_change", "policy")
 CATEGORIES = {"outage", "bug", "performance", "data-loss", "access", "how-to", "billing", "feature-request"}
 PRIORITIES = {"P1", "P2", "P3", "P4"}
 TEAMS = {"Files & Sync", "Sharing", "Collaboration", "Identity", "Infrastructure", "Billing", "Clients"}
 DUP_WINDOW_DAYS = 7
+
+
+def when(e: dict) -> datetime:
+    """An event's date and time (each event has `date` YYYY-MM-DD and `time` HH:MM, Europe/Berlin)."""
+    return datetime.fromisoformat(f"{e['date']}T{e['time']}")
 
 
 def handbook() -> str:
@@ -59,13 +66,13 @@ def stream(split: str) -> list[dict]:
 def check(events: list[dict]) -> list[str]:
     """The rules a hand-written stream must keep; returns every break found (empty = valid)."""
     errors, seen = [], {}
-    last = (0, "")
+    last = datetime.min
     for e in events:
         if e["id"] in seen:
             errors.append(f"{e['id']}: id used twice")
-        if (e["day"], e["time"]) < last:
+        if when(e) < last:
             errors.append(f"{e['id']}: out of order")
-        last = (e["day"], e["time"])
+        last = when(e)
         seen[e["id"]] = e
         if e["type"] == "announcement":
             continue
@@ -87,7 +94,7 @@ def check(events: list[dict]) -> list[str]:
             errors.append(f"{e['id']}: points at {dup}, itself a duplicate (use the first ticket)")
         if orig["customer"] != e["customer"]:
             errors.append(f"{e['id']}: duplicate of another customer's ticket")
-        if e["day"] - orig["day"] > DUP_WINDOW_DAYS:
+        if (date.fromisoformat(e["date"]) - date.fromisoformat(orig["date"])).days > DUP_WINDOW_DAYS:
             errors.append(f"{e['id']}: duplicate of a ticket older than {DUP_WINDOW_DAYS} days")
         if any(orig["gold"][f] != g[f] for f in ("category", "priority", "team")):
             errors.append(f"{e['id']}: labels differ from its original {dup}")
@@ -126,7 +133,7 @@ def grade(ticket: dict, answer: dict | None, events: list[dict]) -> dict[str, bo
     else:
         cluster = {want.lower()} | {e["id"].lower() for e in events
                                     if e["type"] == "ticket" and e["gold"]["duplicate_of"] == want
-                                    and (e["day"], e["time"]) < (ticket["day"], ticket["time"])}
+                                    and when(e) < when(ticket)}
         out["duplicate_of"] = got in cluster
     return out
 
@@ -182,6 +189,6 @@ class TriageBenchDataset(Dataset):
             ev = stream(split)
             tickets = [e for e in ev if e["type"] == "ticket"]
             console.print(f"[bold]triagebench/{split}[/bold]: {len(tickets)} tickets, "
-                          f"{len(ev) - len(tickets)} announcements, {max(e['day'] for e in ev)} days")
+                          f"{len(ev) - len(tickets)} announcements, {ev[0]['date']} to {ev[-1]['date']}")
             for k, n in Counter(t["kind"] for t in tickets).most_common():
                 console.print(f"  {k}: {n}")

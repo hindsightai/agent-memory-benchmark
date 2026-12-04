@@ -136,6 +136,7 @@ class _Hermes:
         self.model, self.reasoning = model, reasoning
         self.bin = os.environ.get("HERMES_BIN", "hermes")
         self.home: Path | None = None
+        self.gateway: subprocess.Popen | None = None
         self.hindsight = HINDSIGHT.get(arm)
         self.bank, self.hs = "", None
         if self.hindsight is not None:
@@ -185,7 +186,7 @@ class _Hermes:
         """Start the home's gateway and wait until it answers, so its start-up is not timed. Hermes runs
         every turn in the gateway, so a gateway started with `now` runs its turns at that time."""
         log = open(self.home / "gateway-amb.log", "ab")
-        subprocess.Popen([self.bin, "gateway", "run", "--quiet", "--idle-exit"], env=self._env(now), stdout=log,
+        self.gateway = subprocess.Popen([self.bin, "gateway", "run", "--quiet", "--idle-exit"], env=self._env(now), stdout=log,
                          stderr=log, stdin=subprocess.DEVNULL, start_new_session=True, cwd=self.home / "work")
         deadline = time.time() + timeout
         while time.time() < deadline:
@@ -263,23 +264,17 @@ class _Hermes:
         return {p.name: p.read_text() for p in sorted(mem.glob("*.md"))} if mem and mem.exists() else {}
 
     def stop_gateway(self) -> None:
-        """Stop the home's gateway (one per HERMES_HOME) and wait until it has exited."""
-        for name in ("gateway.lock", "gateway.pid"):
-            try:
-                pid = int(json.loads((self.home / name).read_text())["pid"])
-                os.kill(pid, signal.SIGTERM)
-            except (OSError, ValueError, KeyError, json.JSONDecodeError):
-                continue
-            # wait for it to exit: removing the home under a live gateway leaves files (and .env) behind
-            deadline = time.time() + 60
-            while time.time() < deadline:
-                try:
-                    os.kill(pid, 0)
-                except ProcessLookupError:
-                    break
-                time.sleep(0.5)
-            else:
-                os.kill(pid, signal.SIGKILL)
+        """Stop the gateway this run started (never a pid read from the home's lock files: with a
+        restart per event, a stale pid there can belong to any other process by then)."""
+        gw, self.gateway = self.gateway, None
+        if gw is None or gw.poll() is not None:
+            return
+        gw.terminate()
+        try:
+            gw.wait(60)
+        except subprocess.TimeoutExpired:
+            gw.kill()
+            gw.wait()
 
     def close(self) -> None:
         """Stop the home's gateway, keep the trace and remove the home."""

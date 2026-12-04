@@ -196,7 +196,7 @@ class _Hermes:
             time.sleep(2)
         raise RuntimeError(f"Hermes gateway did not start in {self.home}")
 
-    def turn(self, prompt: str, now: datetime, sid: str | None = None) -> tuple[str, str]:
+    def turn(self, prompt: str, now: datetime, sid: str | None = None, retried: bool = False) -> tuple[str, str]:
         """One `hermes -z` call run at `now` (the event's time, Europe/Berlin); returns (reply, session id)."""
         assert self.home is not None
         usage = self.home / f"usage-{uuid.uuid4().hex[:8]}.json"
@@ -207,6 +207,11 @@ class _Hermes:
         proc = subprocess.run(cmd, env=self._env(now), capture_output=True, text=True, timeout=TIMEOUT_S, cwd=self.home / "work", check=False)
         u = json.loads(usage.read_text()) if usage.exists() else {}
         usage.unlink(missing_ok=True)
+        if proc.returncode != 0 and "Gateway starting" in (proc.stderr + str(u.get("failure"))) and not retried:
+            # The gateway said it was up but did not take the turn: start it again and retry once.
+            self.stop_gateway()
+            self._start_gateway(now=now)
+            return self.turn(prompt, now, sid, retried=True)
         if proc.returncode != 0 or u.get("failed"):
             raise RuntimeError(f"hermes failed (exit {proc.returncode}): {(u.get('failure') or proc.stderr)[-600:]}")
         return proc.stdout.strip(), sid or u.get("session_id", "")

@@ -27,7 +27,8 @@ Env: HERMES_BIN (the pinned Hermes, e.g. ~/.cache/amb/dolphinbench-hermes/.venv/
 TRIAGE_MODEL (claude-haiku-5-5), TRIAGE_REASONING (high), TRIAGE_TICKETS (stop after N tickets),
 TRIAGE_KEEP_HOMES (keep the whole homes; they hold the token in .env), TRIAGE_TRACE_DIR (where each
 stream's trace is kept, default outputs/triage/traces: Hermes' state.db, logs and notes, no secrets).
-hermes-hindsight: HINDSIGHT_HTTP_URL / HINDSIGHT_HTTP_KEY (the server), TRIAGE_PLUGIN_DIR (default
+hermes-hindsight: HINDSIGHT_HTTP_URL (the server), HS_KEY_TRIAGE (a key used only by this benchmark,
+so the dashboard bills its server cost apart; falls back to HINDSIGHT_HTTP_KEY), TRIAGE_PLUGIN_DIR (default
 ~/.hermes/plugins/hindsight).
 """
 from __future__ import annotations
@@ -90,6 +91,10 @@ def announcement_prompt(a: dict) -> str:
     return f"Announcement from the support lead (day {a['day']}, {a['time']}):\n{a['text']}\n\nReply with: noted."
 
 
+def _hs_key() -> str:
+    return os.environ.get("HS_KEY_TRIAGE") or os.environ.get("HINDSIGHT_HTTP_KEY", "")
+
+
 class _Hermes:
     """One set-up's Hermes homes and turns."""
 
@@ -104,7 +109,7 @@ class _Hermes:
         self.bank, self.hs = "", None
         if self.hindsight is not None:
             self.bank = f"triage-{arm}-{uuid.uuid4().hex[:8]}"
-            key = os.environ.get("HINDSIGHT_HTTP_KEY", "")
+            key = self.key = _hs_key()
             self.hs = httpx.Client(base_url=os.environ["HINDSIGHT_HTTP_URL"].rstrip("/"), timeout=60,
                                    headers={"Authorization": f"Bearer {key}"} if key else {})
 
@@ -130,7 +135,7 @@ class _Hermes:
             (home / "hindsight").mkdir()
             cfg = home / "hindsight" / "config.json"
             cfg.write_text(json.dumps({"mode": "local_external", "api_url": str(self.hs.base_url),
-                                       "api_key": os.environ.get("HINDSIGHT_HTTP_KEY", ""),
+                                       "api_key": self.key,
                                        "bank_id": self.bank, **self.hindsight}))
             cfg.chmod(0o600)
         self.home = home
@@ -260,7 +265,7 @@ class _Hermes:
                 shutil.copytree(src, dest / name)
             elif src.exists():
                 shutil.copy2(src, dest / name)
-        secrets = [v.encode() for v in (os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"), os.environ.get("HINDSIGHT_HTTP_KEY")) if v]
+        secrets = [v.encode() for v in (os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"), os.environ.get("HINDSIGHT_HTTP_KEY"), _hs_key()) if v]
         leaked = [f for f in dest.rglob("*") if f.is_file() and any(x in f.read_bytes() for x in secrets)]
         if leaked:
             shutil.rmtree(dest)

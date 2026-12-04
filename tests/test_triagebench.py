@@ -39,3 +39,23 @@ def test_parse_answer():
     text = 'Thinking...\n{"category": "bug", "priority": "P2", "team": "Sharing", "duplicate_of": null}'
     assert tb.parse_answer(text)["team"] == "Sharing"
     assert tb.parse_answer("no json here") is None
+
+
+def test_trace_with_a_secret_is_not_kept(tmp_path, monkeypatch):
+    import pytest
+
+    from memory_bench.modes.triage import _Hermes
+
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "sk-secret-123")
+    monkeypatch.setenv("TRIAGE_TRACE_DIR", str(tmp_path / "traces"))
+    agent = _Hermes("hermes-none", "claude-haiku-5-5", "high")
+    agent.home = tmp_path / "home"
+    (agent.home / "logs").mkdir(parents=True)
+    (agent.home / "logs" / "agent.log").write_text("request ok\n")
+    (agent.home / ".env").write_text("CLAUDE_CODE_OAUTH_TOKEN=sk-secret-123\n")  # never copied
+    agent._keep_trace()
+    assert (agent.trace / "logs" / "agent.log").exists() and not (agent.trace / ".env").exists()
+    (agent.home / "logs" / "agent.log").write_text("Authorization: Bearer sk-secret-123\n")
+    with pytest.raises(RuntimeError, match="secret"):
+        agent._keep_trace()
+    assert len(list((tmp_path / "traces").iterdir())) == 1  # the leaking copy was removed

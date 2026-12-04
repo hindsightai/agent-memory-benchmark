@@ -246,7 +246,7 @@ class EvalRunner:
                 judge_reason = f"accuracy={score:.4f} tickets={len(raw.get('tickets') or [])}"
                 q.meta.update({f"trg_{k}": raw.get(k) for k in
                                ("tickets", "cost_usd", "wall_s", "announcements", "memory_files", "model", "reasoning",
-                                "bank", "bank_operations", "bank_wait_s")})
+                                "bank", "bank_operations", "bank_wait_s", "trace")})
             elif task_type == "dolphinbench":
                 # Graded by DolphinBench's own checks on the app calls. A test whose exact checks
                 # pass but that also has judge checks is undecided (passed=None) until those are graded.

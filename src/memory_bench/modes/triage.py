@@ -25,7 +25,8 @@ setups.py does).
 
 Env: HERMES_BIN (the pinned Hermes, e.g. ~/.cache/amb/dolphinbench-hermes/.venv/bin/hermes),
 TRIAGE_MODEL (claude-haiku-5-5), TRIAGE_REASONING (high), TRIAGE_TICKETS (stop after N tickets),
-TRIAGE_KEEP_HOMES (keep the homes to inspect; they hold the token in .env).
+TRIAGE_KEEP_HOMES (keep the whole homes; they hold the token in .env), TRIAGE_TRACE_DIR (where each
+stream's trace is kept, default outputs/triage/traces: Hermes' state.db, logs and notes, no secrets).
 hermes-hindsight: HINDSIGHT_HTTP_URL / HINDSIGHT_HTTP_KEY (the server), TRIAGE_PLUGIN_DIR (default
 ~/.hermes/plugins/hindsight).
 """
@@ -93,7 +94,9 @@ class _Hermes:
     """One set-up's Hermes homes and turns."""
 
     def __init__(self, arm: str, model: str, reasoning: str):
+        self.arm = arm
         self.builtin, self.toolsets, self.rawlog, self.remembers = ARMS[arm]
+        self.trace: Path | None = None
         self.model, self.reasoning = model, reasoning
         self.bin = os.environ.get("HERMES_BIN", "hermes")
         self.home: Path | None = None
@@ -237,9 +240,32 @@ class _Hermes:
                 time.sleep(0.5)
             else:
                 os.kill(pid, signal.SIGKILL)
-        if not os.environ.get("TRIAGE_KEEP_HOMES"):
-            shutil.rmtree(self.home, ignore_errors=True)
-        self.home = None
+        try:
+            self._keep_trace()
+        finally:  # the home goes even when the trace cannot be kept
+            if not os.environ.get("TRIAGE_KEEP_HOMES"):
+                shutil.rmtree(self.home, ignore_errors=True)
+            self.home = None
+
+    def _keep_trace(self) -> None:
+        """Copy what shows how each ticket was decided (sessions with their tool calls, the agent log
+        with every model request, the notes) out of the home; never .env, auth.json or the plugin's
+        config.json, which hold the secrets. A copy that still contains a secret is removed."""
+        dest = Path(os.environ.get("TRIAGE_TRACE_DIR", "outputs/triage/traces")) / \
+            f"{self.arm}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
+        dest.mkdir(parents=True)
+        for name in ("state.db", "config.yaml", "logs", "memories", "sessions"):
+            src = self.home / name
+            if src.is_dir():
+                shutil.copytree(src, dest / name)
+            elif src.exists():
+                shutil.copy2(src, dest / name)
+        secrets = [v.encode() for v in (os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"), os.environ.get("HINDSIGHT_HTTP_KEY")) if v]
+        leaked = [f for f in dest.rglob("*") if f.is_file() and any(x in f.read_bytes() for x in secrets)]
+        if leaked:
+            shutil.rmtree(dest)
+            raise RuntimeError(f"trace not kept: a secret is in {[str(f.relative_to(dest)) for f in leaked]}")
+        self.trace = dest
 
 
 def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reasoning: str) -> dict:
@@ -300,7 +326,7 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
             "accuracy": round(acc, 4), "announcements": other["announcements"],
             "cost_usd": round(sum(r["cost_usd"] for r in rows) + other["cost_usd"], 4),
             "wall_s": round(time.perf_counter() - t_start, 1), "memory_files": memory_files,
-            "bank": agent.bank or None, "bank_operations": ops,
+            "bank": agent.bank or None, "trace": str(agent.trace) if agent.trace else None, "bank_operations": ops,
             "bank_wait_s": round(other["bank_wait_s"] + sum(r["bank_wait_s"] for r in rows), 1)}
 
 

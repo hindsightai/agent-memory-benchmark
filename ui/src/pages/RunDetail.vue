@@ -125,7 +125,7 @@ const headerTitle = computed(() => {
   if (!data.value) return '—'
   const d = data.value
   const mem = d.run_name && d.run_name !== d.memory_provider ? `${d.memory_provider} (${d.run_name})` : d.memory_provider
-  return `${d.dataset ? d.dataset + ' · ' : ''}${d.split || d.domain || '—'} · ${mem} · ${d.mode}`
+  return `${d.dataset ? d.dataset + ' · ' : ''}${d.split || d.domain || '—'} · ${mem}`
 })
 
 const summary = computed(() => {
@@ -312,7 +312,7 @@ function toggleCat(axis, cat) {
     <TopNav :crumbs="data ? [
       { label: data.dataset, to: `/dataset/${encodeURIComponent(data.dataset)}` },
       { label: data.split || data.domain, to: data.dataset && (data.split || data.domain) ? `/dataset/${encodeURIComponent(data.dataset)}/${encodeURIComponent(data.split || data.domain)}` : undefined },
-      { label: data.memory_provider + (data.mode ? ' · ' + data.mode : '') },
+      { label: data.memory_provider },
     ] : []" />
     <!-- Sidebar -->
     <div class="flex flex-1 overflow-hidden">

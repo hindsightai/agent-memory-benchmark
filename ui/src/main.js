@@ -4,6 +4,7 @@ import { createHead } from '@unhead/vue/client'
 import './style.css'
 import DatasetList   from './pages/DatasetList.vue'
 import DatasetDetail from './pages/DatasetDetail.vue'
+import SectionView   from './pages/SectionView.vue'
 import SplitDetail   from './pages/SplitDetail.vue'
 import RunDetail     from './pages/RunDetail.vue'
 import QueryView     from './pages/QueryView.vue'
@@ -11,8 +12,10 @@ import DocumentView  from './pages/DocumentView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior: () => ({ top: 0 }),
   routes: [
     { path: '/',                                    component: DatasetList },
+    { path: '/s/:section',                          component: SectionView },
     { path: '/dataset/:name',                       component: DatasetDetail },
     { path: '/dataset/:name/:split',                component: SplitDetail },
     { path: '/dataset/:name/:split/queries',        component: QueryView },

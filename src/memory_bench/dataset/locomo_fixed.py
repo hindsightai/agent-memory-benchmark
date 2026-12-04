@@ -31,6 +31,7 @@ def load_exclusions() -> dict[str, str]:
 
 class LoComoFixedDataset(LoComoDataset):
     name = "locomo-fixed"
+    listed = False  # a reference set for testing answer models: its page opens by link, the home page leaves it out
     published = True
     description = (
         "LoComo without the questions its conversations cannot answer "

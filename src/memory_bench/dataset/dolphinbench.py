@@ -38,6 +38,7 @@ class DolphinBenchDataset(Dataset):
     description = "DolphinBench: does an assistant act on what it remembers? Graded on the app calls it makes."
     splits = PERSONAS
     task_type = "dolphinbench"
+    mode = "dolphinbench"
     published = False
     links = [
         {"label": "Code", "url": "https://github.com/mem0ai/dolphinbench"},

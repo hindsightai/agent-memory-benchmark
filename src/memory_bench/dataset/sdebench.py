@@ -21,7 +21,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from .base import Dataset
+from .base import Dataset, Metric
 from ..models import Document, Query
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -64,6 +64,14 @@ class SdebenchDataset(Dataset):
     description = "Does memory help a coding agent? Bug-fix tasks whose obvious fix fails a hidden test."
     splits = ["boltons"]
     task_type = "coding"
+    mode = "coding"
+    section = "deep-work"
+    metrics = (
+        Metric("interventions", "Corrections / task", unit="count", higher_is_better=False, per_task=True),
+        Metric("solved", "Solved", per_task=True),
+        Metric("cost_usd", "Agent cost / task", unit="usd", higher_is_better=False, per_task=True),
+        Metric("wall_s", "Time / task", unit="seconds", higher_is_better=False, per_task=True),
+    )
     isolation_unit = "task"   # every task is an independent project: per-task banks/stores
     published = False
     links = [{"label": "Dataset", "url": "https://github.com/vectorize-io/hindsight-datasets/tree/main/sdebench"}]

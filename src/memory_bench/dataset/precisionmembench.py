@@ -208,6 +208,7 @@ class PrecisionMemBenchDataset(Dataset):
     description = "Belief-level retrieval precision: 77 cases asserting exactly which memories must and must not surface."
     splits = SPLITS
     task_type = "retrieval"
+    mode = "retrieval"
     isolation_unit = None  # per-user scoping is done by the provider's user_id filter
     links = [
         {"label": "Paper", "url": "https://arxiv.org/abs/2605.11325"},

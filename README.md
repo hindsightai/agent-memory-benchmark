@@ -25,17 +25,17 @@ The only credible benchmark result is one you can reproduce yourself. AMB publis
 
 Retrieval time is tracked separately from generation; ingestion time is also recorded.
 
-One dataset breaks this shape on purpose. **PrecisionMemBench** ([upstream](https://github.com/tenurehq/precisionmembench)) asserts, per case, exactly which memories must and must not come back — noise is a hard failure, not an invisible cost — so it runs with `--mode retrieval`: no answer LLM, no judge, and the score is the fraction of cases whose returned belief-ID set satisfies every assertion.
+One dataset breaks this shape on purpose. **PrecisionMemBench** ([upstream](https://github.com/tenurehq/precisionmembench)) asserts, per case, exactly which memories must and must not come back — noise is a hard failure, not an invisible cost — so it answers in `retrieval` mode: no answer LLM, no judge, and the score is the fraction of cases whose returned belief-ID set satisfies every assertion.
 
 ```bash
-uv run amb run --dataset precisionmembench --split single-turn --memory hindsight-cloud --mode retrieval
+uv run amb run --dataset precisionmembench --split single-turn --memory hindsight-cloud
 ```
 
 **Knowledge** datasets (ViDoRe V3 as markdown or PDFs, MIRACL-Vision, video, BrowseComp-Plus, ATM-Bench) are search only too: a corpus goes into a Hindsight knowledge bank and each query's ranking is scored with the leaderboard's own metric, NDCG@10 or Recall@10 (the dataset's `score_type`, which the viewer shows instead of "accuracy"). Corpora are cached in `~/.cache/hindsight/knowledge-evals`; `--query-limit` cuts queries, never the corpus.
 
 ```bash
 HINDSIGHT_KNOWLEDGE_URL=http://localhost:8888 HINDSIGHT_KNOWLEDGE_KEY=... \
-  uv run amb run --dataset vidore-v3-markdown --split hr --memory hindsight-knowledge --mode retrieval
+  uv run amb run --dataset vidore-v3-markdown --split hr --memory hindsight-knowledge
 ```
 
 ## Setup
@@ -49,7 +49,7 @@ cp .env.example .env   # or just create .env with:
 ## Usage
 
 ```bash
-# List available datasets, memory providers, and modes
+# List available datasets (each with its one answering mode) and memory providers
 uv run amb providers
 
 # List domains for a dataset

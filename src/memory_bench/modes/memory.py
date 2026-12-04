@@ -6,8 +6,9 @@ from ..memory.base import MemoryProvider
 from ..models import AnswerResult
 
 
-class AgentMode(ResponseMode):
-    name = "agent"
+class MemoryMode(ResponseMode):
+    """The memory system answers by itself (Hindsight: reflect). Older results call this mode "agent"."""
+    name = "memory"
     description = "Bypasses the benchmark retrieval pipeline entirely — calls the provider's own native direct_answer() for providers that have built-in agentic answering."
 
     def answer(self, query: str, memory: MemoryProvider, task_type: str = "open", user_id: str | None = None, meta: dict | None = None) -> AnswerResult:
@@ -28,4 +29,4 @@ class AgentMode(ResponseMode):
         )
 
     def answer_from_context(self, query: str, context: str, task_type: str = "open") -> AnswerResult:
-        raise NotImplementedError("agent mode does not support --skip-retrieval")
+        raise NotImplementedError("memory mode does not support --skip-retrieval")

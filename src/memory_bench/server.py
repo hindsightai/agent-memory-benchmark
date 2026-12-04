@@ -317,10 +317,9 @@ async def _prewarm_caches():
 def _generate_catalog() -> dict:
     from .dataset import REGISTRY as DS_REGISTRY
     from .memory import REGISTRY as MEM_REGISTRY
-    from .modes import REGISTRY as MODE_REGISTRY
 
     def _task_label(task_type: str) -> str:
-        return {"mcq": "MCQ", "retrieval": "ID-set scored", "ranked": "Search only"}.get(task_type, "LLM-judged")
+        return {"mcq": "MCQ", "retrieval": "ID-set scored", "ranked": "Search only", "coding": "Tests pass"}.get(task_type, "LLM-judged")
 
     import json as _json
     ext_path = _root / "external_results.json"
@@ -338,9 +337,12 @@ def _generate_catalog() -> dict:
             "task": _task_label("ranked" if ranked else cls.task_type),
             "splits": cls.splits,
             "score_type": cls.score_type,
+            "mode": cls.mode,
+            "section": cls.resolved_section(),
+            "listed": cls.listed,
+            "metrics": [m.to_json() for m in cls.resolved_metrics()],
         }
-        if ranked:  # knowledge-bank retrieval: its own section of the viewer
-            entry["section"] = "knowledge"
+        if ranked:
             if getattr(cls, "average_split", None):
                 entry["average_split"] = cls.average_split
             if getattr(cls, "scoring_note", None):
@@ -383,11 +385,7 @@ def _generate_catalog() -> dict:
                 "description": cls.description,
                 "kind": cls.kind,
             }
-    modes = {
-        name: {"description": cls.description}
-        for name, cls in MODE_REGISTRY.items()
-    }
-    return {"datasets": datasets, "providers": providers, "modes": modes}
+    return {"datasets": datasets, "providers": providers}
 
 
 @app.get("/api/catalog")

@@ -35,7 +35,7 @@ for arm in ${ARMS:-memory knowledge linked}; do
   for i in $(seq "${START:-1}" "${RUNS:-3}"); do
     name="support-$arm-${TARGET:-local}-$i"
     echo "== $name"
-    uv run amb run --dataset supportbench --split nextcloud --mode agent \
+    uv run amb run --dataset supportbench --split nextcloud \
       --memory "hindsight-support-$arm" --name "$name" ${EXTRA:-} > "logs/$name.log" 2>&1 \
       || { echo "!! $name failed, see logs/$name.log"; continue; }
     grep -E "Accuracy|accuracy" "logs/$name.log" | tail -2 || true

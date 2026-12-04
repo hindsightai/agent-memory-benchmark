@@ -9,7 +9,19 @@
         "1m",
         "10m"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "rag",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "lifebench": {
       "description": "Long-horizon multi-source personalized memory benchmark across 10 users.",
@@ -17,7 +29,19 @@
       "splits": [
         "en"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "rag",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "locomo": {
       "description": "Multi-session long-term conversations with 1,986 QA pairs.",
@@ -25,7 +49,19 @@
       "splits": [
         "locomo10"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "rag",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "locomo-fixed": {
       "description": "LoComo without the questions its conversations cannot answer (gold answer absent from the conversation, gold contradicting it, or the question naming the wrong person).",
@@ -33,7 +69,19 @@
       "splits": [
         "locomo10"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "rag",
+      "section": "interaction",
+      "listed": false,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "longmemeval": {
       "description": "Long-term memory evaluation in LLM-based chat assistants.",
@@ -41,7 +89,19 @@
       "splits": [
         "s"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "rag",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "personamem": {
       "description": "Long-horizon personal preference tracking across conversation sessions.",
@@ -51,7 +111,19 @@
         "128k",
         "1M"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "rag",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "precisionmembench": {
       "description": "Belief-level retrieval precision: 77 cases asserting exactly which memories must and must not surface.",
@@ -59,15 +131,60 @@
       "splits": [
         "single-turn"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "retrieval",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "sdebench": {
       "description": "Does memory help a coding agent? Bug-fix tasks whose obvious fix fails a hidden test.",
-      "task": "LLM-judged",
+      "task": "Tests pass",
       "splits": [
         "boltons"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "coding",
+      "section": "deep-work",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "interventions",
+          "label": "Corrections / task",
+          "unit": "count",
+          "higher_is_better": false,
+          "per_task": true
+        },
+        {
+          "key": "solved",
+          "label": "Solved",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": true
+        },
+        {
+          "key": "cost_usd",
+          "label": "Agent cost / task",
+          "unit": "usd",
+          "higher_is_better": false,
+          "per_task": true
+        },
+        {
+          "key": "wall_s",
+          "label": "Time / task",
+          "unit": "seconds",
+          "higher_is_better": false,
+          "per_task": true
+        }
+      ]
     },
     "supportbench": {
       "description": "Does a support agent use the product docs and each customer's history correctly? Real Nextcloud 32 manuals (837 PDF pages) plus per-customer support chats and approved exceptions.",
@@ -75,7 +192,19 @@
       "splits": [
         "nextcloud"
       ],
-      "score_type": "accuracy"
+      "score_type": "accuracy",
+      "mode": "memory",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Accuracy",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ]
     },
     "vidore-v3-markdown": {
       "description": "ViDoRe V3, 8 enterprise PDF tasks (EN + FR) as the page markdown the dataset ships, one text document per page; text-to-page search in 6 query languages.",
@@ -91,7 +220,18 @@
         "industrial"
       ],
       "score_type": "ndcg@10",
+      "mode": "retrieval",
       "section": "knowledge",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "NDCG@10",
+          "unit": "score",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
       "average_split": "average",
       "scoring_note": "nDCG@10 (trec_eval linear gain) over every query of all 6 query languages, against ViDoRe's page-level qrels. The average split is the mean over the 8 tasks, the number Mixedbread's table reports. Search only: no LLM, no reranker, no query rewriting."
     },
@@ -109,7 +249,18 @@
         "industrial"
       ],
       "score_type": "ndcg@10",
+      "mode": "retrieval",
       "section": "knowledge",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "NDCG@10",
+          "unit": "score",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
       "average_split": "average",
       "scoring_note": "nDCG@10 (trec_eval linear gain) over every query of all 6 query languages, against ViDoRe's page-level qrels. The average split is the mean over the 8 tasks, the number Mixedbread's table reports. Search only: no LLM, no reranker, no query rewriting. Harder than the markdown version: nobody parses the pages for the server."
     },
@@ -120,7 +271,18 @@
         "atm-bench"
       ],
       "score_type": "recall@10",
+      "mode": "retrieval",
       "section": "knowledge",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Recall@10",
+          "unit": "score",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
       "scoring_note": "R@10: the share of a question's evidence items in the top 10 results. Each photo and video goes in as the raw file and as the benchmark's own text record (time, place, caption, OCR, tags); a hit on either counts as the item."
     },
     "legalbench-rag": {
@@ -130,7 +292,18 @@
         "mini"
       ],
       "score_type": "recall@5",
+      "mode": "retrieval",
       "section": "knowledge",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Recall@5",
+          "unit": "score",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
       "scoring_note": "Character recall@5, as legalbenchrag/run_benchmark.py computes it: the share of the marked characters that the top 5 results' text covers. The 4 sets weigh the same (194 questions each). The search runs at the API's default budget of 4,096 tokens, so the 5 results carry about as much text as 5 chunks of a typical RAG setup. Precision (the share of returned text that is marked) is in each query's metrics. Documents go in with neutral names. Search only: no LLM."
     }
   },
@@ -185,6 +358,33 @@
           "key": "hindsight-support-linked",
           "description": "supportbench arm: chats in a memory bank, manuals and approved exceptions in a linked knowledge bank; reflect answers.",
           "kind": "cloud"
+        }
+      }
+    },
+    "claude-code": {
+      "link": "https://code.claude.com/docs/en/memory",
+      "logo": null,
+      "variants": {
+        "stock": {
+          "key": "claude-stock",
+          "description": "Claude Code as shipped: auto memory on, told each result, nothing added to the prompt.",
+          "kind": "local"
+        },
+        "stock+hindsight-plugin": {
+          "key": "claude-stock-hindsight",
+          "description": "claude-stock plus the Hindsight coding-agents plugin, installed as a user installs it.",
+          "kind": "local"
+        }
+      }
+    },
+    "hermes": {
+      "link": "https://hindsight.ai/sdks/integrations/hermes",
+      "logo": null,
+      "variants": {
+        "stock-plugin": {
+          "key": "hermes-hindsight",
+          "description": "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench).",
+          "kind": "local"
         }
       }
     },
@@ -256,23 +456,6 @@
       "kind": "cloud",
       "link": "https://supermemory.ai",
       "logo": "https://www.google.com/s2/favicons?sz=32&domain=supermemory.ai"
-    }
-  },
-  "modes": {
-    "rag": {
-      "description": "Default. Provider retrieves top-k documents; they are injected into an LLM prompt as context. Supports both MCQ and open-ended questions."
-    },
-    "agentic-rag": {
-      "description": "The LLM acts as an agent with a recall tool and can make multiple retrieval calls with different queries before finalising its answer."
-    },
-    "agent": {
-      "description": "Bypasses the benchmark retrieval pipeline entirely \u2014 calls the provider's own native direct_answer() for providers that have built-in agentic answering."
-    },
-    "coding": {
-      "description": "Build the task repo, run a coding agent with test-feedback interventions, grade by pytest."
-    },
-    "retrieval": {
-      "description": "No LLM. Returns the provider's retrieved memories verbatim; the dataset scores the returned ID set."
     }
   }
 }

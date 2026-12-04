@@ -14,7 +14,7 @@ load_dotenv(dotenv_path=Path(__file__).parents[2] / ".env", override=True)
 from .dataset import REGISTRY as DATASET_REGISTRY, get_dataset
 from .llm import REGISTRY as LLM_REGISTRY, get_llm
 from .memory import REGISTRY as MEMORY_REGISTRY, get_memory_provider
-from .modes import REGISTRY as MODE_REGISTRY, get_mode
+from .modes import get_mode
 from .runner import EvalRunner
 
 
@@ -35,7 +35,6 @@ def run(
     split: str = typer.Option(..., "--split", "-s"),
     dataset: str = typer.Option("tempo", "--dataset", help=f"Dataset. Available: {', '.join(DATASET_REGISTRY)}"),
     memory: str = typer.Option("bm25", "--memory", "-m", help=f"Memory provider. Available: {', '.join(MEMORY_REGISTRY)}"),
-    mode: str = typer.Option("rag", "--mode", help=f"Response mode. Available: {', '.join(MODE_REGISTRY)}"),
     llm: str = typer.Option("gemini", "--llm", help=f"LLM for answer generation. Available: {', '.join(LLM_REGISTRY)}"),
     category: str = typer.Option(None, "--category", "-c", help="Category filter(s), comma-separated (e.g. 'a,b,c'). With --query-limit, runs N queries per category."),
     query_limit: int = typer.Option(None, "--query-limit", "-q", help="Max queries to evaluate. When combined with multiple --category values, applies per category."),
@@ -54,11 +53,11 @@ def run(
     description: str = typer.Option(None, "--description", "-d", help="Optional description for this run (stored in the result JSON)"),
 ) -> None:
     """Run an evaluation on a single split (optionally filtered to a category)."""
+    ds = get_dataset(dataset)
+    mode = ds.mode  # each benchmark has one way of answering
     no_llm = mode in ("retrieval", "clbench", "dolphinbench")  # search only, or an agent scored by its environment: no answer model, no judge, no LLM key needed
     if not no_llm:
         _resolve_gemini_key()
-
-    ds = get_dataset(dataset)
 
     if split not in ds.splits:
         typer.echo(f"Error: unknown split '{split}'. Available: {', '.join(ds.splits)}", err=True)
@@ -125,10 +124,9 @@ def splits(
 
 @app.command()
 def providers() -> None:
-    """List all available memory providers and response modes."""
-    console.print("[bold]Datasets:[/bold]",         ", ".join(DATASET_REGISTRY))
+    """List all datasets (with the one mode each is answered in) and memory providers."""
+    console.print("[bold]Datasets:[/bold]",         ", ".join(f"{n} ({c.mode})" for n, c in DATASET_REGISTRY.items()))
     console.print("[bold]Memory providers:[/bold]", ", ".join(MEMORY_REGISTRY))
-    console.print("[bold]Response modes:[/bold]",   ", ".join(MODE_REGISTRY))
 
 
 @app.command("publish-results")

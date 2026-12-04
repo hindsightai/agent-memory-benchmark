@@ -35,6 +35,8 @@ class CLBenchDataset(Dataset):
     description = "Continual Learning Bench: does memory make an agent better at a task over a run of instances?"
     splits = list(SCHEDULES)
     task_type = "clbench"
+    mode = "clbench"
+    section = "deep-work"
     published = False
     links = [
         {"label": "Paper", "url": "https://arxiv.org/abs/2606.05661"},

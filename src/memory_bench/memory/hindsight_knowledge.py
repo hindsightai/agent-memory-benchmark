@@ -1,7 +1,7 @@
 """Hindsight knowledge banks over plain HTTP: files and text written into a bank, then search.
 
 No LLM anywhere: the only model is the server's knowledge embedder. Used with
-``--mode retrieval`` on the knowledge datasets (dataset/knowledge.py).
+the knowledge datasets, which answer in ``retrieval`` mode (dataset/knowledge.py).
 
 Configuration:
   HINDSIGHT_KNOWLEDGE_URL   server base URL (default http://localhost:8888)
@@ -34,7 +34,7 @@ Published runs (one run each, not averaged over repeats):
   in a fresh server. The markdown banks were ingested by 80bd005fc; the PDF banks by
   hindsight main fdae5ed70, whose ingest is the same (the commits between change no PDF, image or
   video ingest), and searched on 80bd005fc. Every bank was checked complete (all ready, none failed):
-    uv run amb run --dataset <ds> --split <split> --memory hindsight-knowledge --mode retrieval \
+    uv run amb run --dataset <ds> --split <split> --memory hindsight-knowledge \
       --skip-answer                                         (ingest)
     uv run amb run ... --skip-ingestion --category <english|french>   (search; none for ATM-Bench)
   french for finance_fr, energy and physics, english for the other ViDoRe subsets.
@@ -45,7 +45,7 @@ Published runs (one run each, not averaged over repeats):
   ``hindsight-no-filenames`` uploads each contract under a neutral name, the default;
   ``hindsight-filenames`` sets AMB_LEGALBENCH_NAMES=original to keep the corpus file names, as a
   user would upload them. Each run ingests in a fresh server, then searches:
-    uv run amb run --dataset legalbench-rag --split mini --memory hindsight-knowledge --mode retrieval
+    uv run amb run --dataset legalbench-rag --split mini --memory hindsight-knowledge
 
   One run each: the reranker varies between runs (the same LegalBench-RAG bank and code: 90.6 and
   93.4 recall@5), so a difference of a point or two on one subset is within that.

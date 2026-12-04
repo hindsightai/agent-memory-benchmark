@@ -1,7 +1,7 @@
 """Knowledge-bank retrieval: public corpora with published retriever leaderboards, scored on
 the ranking a search returns. Search only, no answer LLM and no judge.
 
-Run with ``--mode retrieval`` against a provider that writes files and text into a knowledge
+Answered in ``retrieval`` mode (no answer model) against a provider that writes files and text into a knowledge
 bank (``hindsight-knowledge``):
 
 | dataset                | splits                         | score (``score_type``)        |
@@ -84,6 +84,7 @@ class KnowledgeDataset(Dataset):
     """A ranked-retrieval corpus per split. Subclasses name the splits and the loader."""
 
     task_type = "retrieval"
+    mode = "retrieval"
     score_type = "ndcg@10"
     #: The split name the viewer shows the mean over all splits under (None: no cross-split number).
     average_split: str | None = None

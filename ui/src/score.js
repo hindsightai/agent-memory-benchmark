@@ -13,6 +13,54 @@ export const fmtScore = (v, type) =>
 
 export const isKnowledge = catalogDataset => catalogDataset?.section === 'knowledge'
 
+// The leaderboard's four sections: the kind of agent a benchmark tests memory for. Scores are
+// never compared across sections; each benchmark declares its own metrics.
+export const SECTIONS = [
+  { key: 'interaction', label: 'Interaction',
+    who: 'An agent talking with a person in real time. The person is waiting, so memory gets seconds at most. It usually runs on a mid-tier model, serves the same people again and again, and a wrong memory is said straight to them.',
+    examples: ['Customer support', 'Personal assistants', 'Voice agents', 'Companion apps'] },
+  { key: 'deep-work', label: 'Deep work',
+    who: 'An agent given a hard task and the time to finish it. It runs for minutes to hours on a strong model, searches memory as often as it decides to, and can check what memory tells it. It runs a few times, so getting it right matters more than the cost of a run.',
+    examples: ['Coding agents', 'Research agents', 'Data analysis'] },
+  { key: 'background', label: 'Background',
+    who: 'An agent nobody watches. It runs thousands of times on a cheap model and the same tasks keep coming back, so what it learns once pays off many times. A wrong memory repeats silently, at scale.',
+    examples: ['Ticket triage', 'Inbox sorting', 'Monitoring and alerts'] },
+  { key: 'knowledge', label: 'Knowledge',
+    who: 'Not an agent but the library many agents read from: documents, PDFs, images, video and email go into a knowledge bank and get searched. Only the search is scored, on the ranking that comes back, with no answer model and no judge.',
+    examples: ['Document search', 'Enterprise PDFs', 'Personal archives'] },
+]
+
+// Section of a catalog dataset; each dataset declares it, older catalogs fall back by score type.
+export const sectionOf = catalogDataset =>
+  catalogDataset?.section ?? ((catalogDataset?.score_type ?? 'accuracy') !== 'accuracy' ? 'knowledge' : 'interaction')
+export const sectionInfo = key => SECTIONS.find(s => s.key === key)
+
+// What success means on a dataset, headline first; each dataset declares its own.
+const DEFAULT_METRIC = { key: 'accuracy', label: 'Accuracy', unit: 'percent', higher_is_better: true, per_task: false }
+export const metricsOf = catalogDataset => catalogDataset?.metrics?.length ? catalogDataset.metrics : [DEFAULT_METRIC]
+export const headlineOf = catalogDataset => metricsOf(catalogDataset)[0]
+
+export function metricValue(entry, metric) {
+  const v = entry?.[metric.key]
+  if (v == null) return null
+  if (!metric.per_task) return v
+  return entry.tasks ? v / entry.tasks : null
+}
+
+export function fmtMetric(v, metric) {
+  if (v == null) return '—'
+  switch (metric.unit) {
+    case 'percent': return (v * 100).toFixed(1) + '%'
+    case 'score':   return (v * 100).toFixed(2)
+    case 'usd':     return '$' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2))
+    case 'seconds': return v < 120 ? v.toFixed(0) + 's' : (v / 60).toFixed(1) + 'm'
+    default:        return v.toFixed(2)
+  }
+}
+
+// a is better than b on this metric
+export const better = (a, b, metric) => metric.higher_is_better ? a > b : a < b
+
 // Leaderboards that publish one number over several splits (ViDoRe's 8 tasks, MIRACL's 18
 // languages) compare to the mean over the splits. Add that mean as the dataset's average split,
 // one row per run that covers every split; a run missing a split gets no average.

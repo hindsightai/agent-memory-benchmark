@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from dataclasses import asdict, dataclass
 from typing import Literal
 
 from ..models import Document, Query
@@ -33,6 +34,24 @@ user's specific documented experiences, not the one that merely fits their gener
 """
 
 
+Section = Literal["interaction", "deep-work", "background", "knowledge"]
+
+
+@dataclass(frozen=True)
+class Metric:
+    """One number a benchmark is judged on, read from a run's results-manifest entry."""
+    key: str
+    """Field of the manifest entry holding the value."""
+    label: str
+    unit: Literal["percent", "score", "usd", "seconds", "count"] = "percent"
+    higher_is_better: bool = True
+    per_task: bool = False
+    """Divide the field by the entry's `tasks` (coding runs record totals over the task set)."""
+
+    def to_json(self) -> dict:
+        return asdict(self)
+
+
 class Dataset(ABC):
     name: str
     description: str
@@ -45,6 +64,16 @@ class Dataset(ABC):
     """What the headline number (`accuracy` in a result file) is. "accuracy" for judged and
     MCQ datasets; ranked-retrieval datasets name their metric, e.g. "ndcg@10" or "recall@10",
     and the viewer labels every number with it instead of calling it accuracy."""
+    mode: str = "rag"
+    """The one way this benchmark is answered (a key of `modes.REGISTRY`); every run uses it."""
+    listed: bool = True
+    """Shown on the home and section pages. False keeps a dataset reachable by its own page only."""
+    section: Section | None = None
+    """Which kind of agent this benchmark tests memory for; the viewer groups datasets by it and
+    never ranks across sections. None: knowledge for ranked-retrieval datasets, else interaction."""
+    metrics: tuple[Metric, ...] = ()
+    """What success means here, headline first. Empty: one metric, the `accuracy` field,
+    labelled by `score_type`."""
     redact_query_text: bool = False
     """Leave the query text out of result files (BrowseComp-Plus asks that its decrypted
     questions never be published)."""
@@ -52,6 +81,19 @@ class Dataset(ABC):
     """Semantic name of the storage isolation unit, e.g. 'episode' or 'session'.
     When set, memory providers may create separate storage per unit (e.g. one bank
     per episode). None means no meaningful isolation boundary exists."""
+
+    @classmethod
+    def resolved_section(cls) -> Section:
+        return cls.section or ("knowledge" if cls.score_type != "accuracy" else "interaction")
+
+    @classmethod
+    def resolved_metrics(cls) -> tuple[Metric, ...]:
+        if cls.metrics:
+            return cls.metrics
+        if cls.score_type == "accuracy":
+            return (Metric("accuracy", "Accuracy"),)
+        label = cls.score_type.replace("ndcg", "NDCG").replace("recall", "Recall")
+        return (Metric("accuracy", label, unit="score"),)
 
     def get_isolation_id(self, doc: Document) -> str | None:
         """Return the isolation unit ID for a document.

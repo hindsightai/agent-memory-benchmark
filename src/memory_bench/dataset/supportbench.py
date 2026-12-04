@@ -106,6 +106,7 @@ class SupportBenchDataset(Dataset):
     )
     splits = ["nextcloud"]
     task_type = "open"
+    mode = "memory"
     # No isolation unit: the manuals are shared by every customer, so the providers keep one store
     # and scope each customer by tag (see memory/hindsight_support.py).
     isolation_unit = None

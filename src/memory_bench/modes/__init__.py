@@ -1,22 +1,18 @@
 from .base import ResponseMode
 from .rag import RAGMode
-from .agentic_rag import AgenticRAGMode
-from .agent import AgentMode
+from .memory import MemoryMode
 from .coding import CodingMode
 from .clbench import CLBenchMode
 from .dolphinbench import DolphinBenchMode
-from .hermes import HermesMode
 from .retrieval import RetrievalMode
 from ..llm.base import LLM
 
 REGISTRY: dict[str, type[ResponseMode]] = {
     "rag": RAGMode,
-    "agentic-rag": AgenticRAGMode,
-    "agent": AgentMode,
+    "memory": MemoryMode,
     "coding": CodingMode,
     "clbench": CLBenchMode,
     "dolphinbench": DolphinBenchMode,
-    "hermes": HermesMode,
     "retrieval": RetrievalMode,
 }
 

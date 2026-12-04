@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { fetchManifest, fetchSplitStats, fetchExternalResults, fetchDatasetInfo, fetchSplitCategoryBreakdown } from '../api.js'
 import { fmtTokens } from '../utils.js'
-import { scoreLabel, fmtScore, isKnowledge, withAverageSplit } from '../score.js'
+import { scoreLabel, fmtScore, isKnowledge, withAverageSplit, sectionOf } from '../score.js'
 import Card from '@/components/ui/card.vue'
 import Badge from '@/components/ui/badge.vue'
 import BarChart from '@/components/ui/bar-chart.vue'
@@ -47,6 +47,10 @@ const splitCatLoading     = ref({}) // { [split]: bool }
 // What this dataset's headline number is (Accuracy, NDCG@10, Recall@10) and whether it is a
 // knowledge-bank retrieval dataset (search only: no answer model, no judge, no context tokens).
 const catDs     = computed(() => catalog.value?.datasets?.[dataset.value])
+const sectionKey = computed(() => catDs.value ? sectionOf(catDs.value) : null)
+// The other benchmarks of this section, to switch between them without going back up.
+const siblings = computed(() => Object.entries(catalog.value?.datasets ?? {})
+  .filter(([name, d]) => sectionOf(d) === sectionKey.value && (d.listed !== false || name === dataset.value)).map(([name]) => name))
 const scoreType = computed(() => catDs.value?.score_type ?? 'accuracy')
 const knowledge = computed(() => isKnowledge(catDs.value))
 const sLabel    = computed(() => scoreLabel(scoreType.value))
@@ -144,7 +148,7 @@ function sortItems(items, col, dir) {
 }
 function toggleSort(col, sortCol, sortDir) {
   if (sortCol.value === col) sortDir.value = sortDir.value === 'asc' ? 'desc' : 'asc'
-  else { sortCol.value = col; sortDir.value = col === 'memory' || col === 'mode' ? 'asc' : 'desc' }
+  else { sortCol.value = col; sortDir.value = col === 'memory' ? 'asc' : 'desc' }
 }
 
 function _chartData(items, key, sortAsc = false) {
@@ -223,7 +227,8 @@ function runLabel(item, items) {
 // Agent mode: the provider answers by itself, so the timed call is the whole answer and the
 // "context" is just the answer text. Neither is a recall time or a context size.
 const fmtMs = v => v >= 1000 ? (v / 1000).toFixed(1) + 's' : Math.round(v) + 'ms'
-const allAgent = rows => rows.length > 0 && rows.every(r => r.mode === 'agent')
+// ("agent" is the mode's old name, kept by results published before the rename)
+const allAgent = rows => rows.length > 0 && rows.every(r => r.mode === 'memory' || r.mode === 'agent')
 
 // Every Hindsight setup (local, http, cloud, coding plugin) is shown as plain "hindsight".
 const familyLabel = memory => memory.startsWith('hindsight') ? 'hindsight' : providerByKey.value[memory]?.family ?? memory
@@ -400,7 +405,14 @@ function hasCategoryData(local, split) {
 <template>
   <div class="min-h-screen bg-background">
 
-    <TopNav :crumbs="[{ label: dataset }]" />
+    <TopNav :section="sectionKey" :crumbs="[{ label: dataset }]" />
+    <div v-if="siblings.length > 1" class="px-6 pt-4 flex flex-wrap gap-1.5">
+      <button v-for="n in siblings" :key="n" @click="router.push(`/dataset/${encodeURIComponent(n)}`)"
+              class="text-sm px-3 py-1 rounded-full border transition-colors"
+              :class="n === dataset ? 'border-primary/50 text-foreground bg-secondary' : 'border-border text-muted-foreground hover:text-foreground'">
+        {{ n }}
+      </button>
+    </div>
 
     <div class="px-6 py-8">
 
@@ -566,7 +578,6 @@ function hasCategoryData(local, split) {
                 <TableHeader>
                   <TableRow>
                     <TableHead :sortable="true" @click="toggleLocalSort('memory')">Memory{{ sortIcon('memory', localSortCol, localSortDir) }}</TableHead>
-                    <TableHead :sortable="true" @click="toggleLocalSort('mode')">Mode{{ sortIcon('mode', localSortCol, localSortDir) }}</TableHead>
                     <TableHead :sortable="true" :right="true" @click="toggleLocalSort('total_queries')">Queries{{ sortIcon('total_queries', localSortCol, localSortDir) }}</TableHead>
                     <TableHead :sortable="true" :right="true" @click="toggleLocalSort('correct')" :title="knowledge ? 'Queries with a relevant document in the top 10' : undefined">{{ knowledge ? 'Hit@10' : 'Correct' }}{{ sortIcon('correct', localSortCol, localSortDir) }}</TableHead>
                     <TableHead :sortable="true" :right="true" @click="toggleLocalSort('accuracy')">{{ sLabel }}{{ sortIcon('accuracy', localSortCol, localSortDir) }}</TableHead>
@@ -592,7 +603,6 @@ function hasCategoryData(local, split) {
                         <Badge v-if="item.average_of" variant="secondary">mean of {{ item.average_of }} splits</Badge>
                       </div>
                     </TableCell>
-                    <TableCell>{{ item.mode }}</TableCell>
                     <TableCell :right="true">{{ item.total_queries ?? '—' }}</TableCell>
                     <TableCell :right="true">{{ item.correct ?? '—' }}</TableCell>
                     <TableCell :right="true" class="font-semibold">
@@ -637,7 +647,6 @@ function hasCategoryData(local, split) {
                     <TableHeader>
                       <TableRow>
                         <TableHead>Provider</TableHead>
-                        <TableHead>Mode</TableHead>
                         <TableHead v-for="cat in section.cats" :key="cat" :right="true">{{ cat }}</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -652,7 +661,6 @@ function hasCategoryData(local, split) {
                             <Badge v-if="row.run_name && row.run_name !== row.memory" variant="default">{{ row.run_name }}</Badge>
                           </div>
                         </TableCell>
-                        <TableCell>{{ row.mode }}</TableCell>
                         <TableCell v-for="cat in section.cats" :key="cat" :right="true"
                                    class="font-semibold tabular-nums">
                           {{ fmtS(row.cats[cat]) }}

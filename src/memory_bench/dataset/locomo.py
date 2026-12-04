@@ -51,7 +51,7 @@ _CATEGORY_NAMES = {
 _SKIP_CATEGORIES = {5}  # adversarial — excluded from benchmark
 
 # The answer rules of the RAG prompt. Shared so a provider that answers by itself (Hindsight's
-# reflect, in agent mode) answers under the same rules as the answer model does in RAG mode.
+# reflect, in memory mode) answers under the same rules as the answer model does in RAG mode.
 ANSWER_RULES = """# INSTRUCTIONS:
 1. Carefully analyze all provided memories
 2. Pay special attention to the timestamps to determine the answer

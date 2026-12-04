@@ -72,7 +72,7 @@ class MemoryProvider(ABC):
         """Directly answer the query using the memory system (e.g. reflect).
         Returns (answer, context_text, raw_response).
         Only implement for providers that support native agentic answering."""
-        raise NotImplementedError(f"{self.name} does not support agent mode (direct_answer)")
+        raise NotImplementedError(f"{self.name} does not support memory mode (direct_answer)")
 
     async def async_direct_answer(self, query: str, user_id: str | None = None, query_timestamp: str | None = None) -> tuple[str, str, dict | None]:
         """Async version of direct_answer. Default wraps sync version in a thread."""

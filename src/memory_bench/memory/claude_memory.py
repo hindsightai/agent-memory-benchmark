@@ -37,3 +37,25 @@ class HermesHindsightProvider(_AgentSideMemory):
     link = "https://hindsight.ai/sdks/integrations/hermes"
     variant = "stock-plugin"
     description = "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench)."
+
+
+# Hermes' memory set-ups for the `triage` mode (modes/triage.py), which runs the agent.
+class HermesNoneProvider(_AgentSideMemory):
+    name = "hermes-none"
+    provider = "hermes"
+    variant = "none"
+    description = "Hermes with no memory: a fresh home for every event."
+
+
+class HermesDefaultProvider(_AgentSideMemory):
+    name = "hermes-default"
+    provider = "hermes"
+    variant = "builtin"
+    description = "Hermes as shipped: built-in notes (MEMORY.md / USER.md) and session search."
+
+
+class HermesRawlogProvider(_AgentSideMemory):
+    name = "hermes-rawlog"
+    provider = "hermes"
+    variant = "rawlog"
+    description = "Hermes searching its raw past sessions, told to search before acting."

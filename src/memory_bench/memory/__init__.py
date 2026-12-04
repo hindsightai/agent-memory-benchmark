@@ -13,7 +13,8 @@ from .ogham import OghamMemoryProvider
 from .supermemory import SupermemoryMemoryProvider
 from .none import NoMemoryProvider
 from .hscoding import HsCodingProvider
-from .claude_memory import ClaudeStockHindsightProvider, ClaudeStockProvider, HermesHindsightProvider
+from .claude_memory import (ClaudeStockHindsightProvider, ClaudeStockProvider, HermesDefaultProvider, HermesHindsightProvider,
+                            HermesNoneProvider, HermesRawlogProvider)
 
 REGISTRY: dict[str, type[MemoryProvider]] = {
     "vanilla": NoMemoryProvider,
@@ -21,6 +22,9 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
     "claude-stock": ClaudeStockProvider,
     "claude-stock-hindsight": ClaudeStockHindsightProvider,
     "hermes-hindsight": HermesHindsightProvider,
+    "hermes-none": HermesNoneProvider,
+    "hermes-default": HermesDefaultProvider,
+    "hermes-rawlog": HermesRawlogProvider,
     "bm25": BM25MemoryProvider,
     "cognee": CogneeMemoryProvider,
     "hindsight": HindsightMemoryProvider,

@@ -27,7 +27,7 @@ the Claude subscription (CLAUDE_CODE_OAUTH_TOKEN, written to the home's .env, as
 setups.py does).
 
 Env: HERMES_BIN (the pinned Hermes, e.g. ~/.cache/amb/dolphinbench-hermes/.venv/bin/hermes),
-TRIAGE_MODEL (claude-haiku-5-5), TRIAGE_REASONING (high), TRIAGE_TICKETS (stop after N tickets),
+TRIAGE_MODEL (claude-haiku-5-5), TRIAGE_REASONING (high), TRIAGE_TICKETS (stop after N tickets), TRIAGE_BANK_WAIT (idle | background),
 TRIAGE_KEEP_HOMES (keep the whole homes; they hold the token in .env), TRIAGE_TRACE_DIR (where each
 stream's trace is kept, default outputs/triage/traces: Hermes' state.db, logs and notes, no secrets).
 hermes-hindsight: HINDSIGHT_HTTP_URL (the server), HS_KEY_TRIAGE (a key used only by this benchmark,
@@ -321,6 +321,10 @@ class _Hermes:
 
 def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reasoning: str) -> dict:
     events = tb.stream(split)
+    # TRIAGE_BANK_WAIT=idle (default): before the next event, wait until the bank has stored and
+    # consolidated this one. =background: don't wait, as in real use (real tickets are minutes apart);
+    # each ticket records how many bank operations were still running when it started.
+    background = os.environ.get("TRIAGE_BANK_WAIT", "idle") == "background"
     agent = _Hermes(arm, model, reasoning)
     rows: list[dict] = []
     other = {"announcements": 0, "cost_usd": 0.0, "seconds": 0.0, "bank_wait_s": 0.0}
@@ -343,11 +347,12 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
                 other["announcements"] += 1
                 other["seconds"] += time.perf_counter() - t0
                 other["cost_usd"] += agent.session_stats(sid)["cost_usd"]
-                if agent.hs is not None:
+                if agent.hs is not None and not background:
                     t0 = time.perf_counter()
                     ops = agent.wait_bank(ops)
                     other["bank_wait_s"] += time.perf_counter() - t0
                 continue
+            busy = (agent._ops("pending") + agent._ops("processing")) if agent.hs is not None and background else None
             log_at = agent.log_size()
             t0 = time.perf_counter()
             at = tb.when(e)
@@ -362,7 +367,7 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
             if agent.remembers:
                 agent.turn(tb.resolution(e) + "\n\nReply with: noted.", at + timedelta(minutes=2), sid)
             bank_wait = 0.0
-            if agent.hs is not None:
+            if agent.hs is not None and not background:
                 t1 = time.perf_counter()
                 ops = agent.wait_bank(ops)
                 bank_wait = time.perf_counter() - t1
@@ -370,8 +375,10 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
             rows.append({"id": e["id"], "date": e["date"], "kind": e["kind"], "needs": e["needs"],
                          "answer": answer, "raw": None if answer else reply[-400:], "gold": e["gold"],
                          "fields": fields, "correct": all(fields.values()), "seconds": round(seconds, 2),
-                         "auto_recalls": recalls, "bank_wait_s": round(bank_wait, 1),
+                         "auto_recalls": recalls, "bank_wait_s": round(bank_wait, 1), "bank_busy_at_start": busy,
                          **{k: stats[k] for k in ("cost_usd", "memory_calls", "tools", *USAGE_KEYS)}})
+        if agent.hs is not None and background:
+            ops = agent.wait_bank(ops)  # let the last saves land, so the bank's final state is complete
         memory_files = agent.memory_files()
     finally:
         agent.close()

@@ -84,21 +84,16 @@ BANK_CONFIG = {"hermes-hindsight-tuned": {
         "Do not extract the agent's first answer, whether it was right, or that it was corrected. Do not extract "
         "the customer's story: who else is affected by name, what they tried, file names, greetings, signatures."),
     "observations_mission": (
-        "This bank is a help desk's memory. Observations are its standing rules; record what a fact TEACHES:\n"
-        "- A resolution teaches a rule: write the rule, naming its subject and its reason, without the ticket "
-        "(e.g. 'Acme's tickets are one priority level more urgent because Acme is on the premium plan since "
-        "3 March'; 'Calls that drop after a minute are caused by the call relay and handled by the network team').\n"
-        "- Write a rule as how to decide, never as one ticket's outcome: a plan or contract changes priority "
-        "relative to the handbook ('one level more urgent', 'never below P2'), it never makes all of a "
-        "customer's tickets one fixed priority. One ticket's category, priority and team are not an "
-        "observation; only the rule behind them is.\n"
-        "- A ticket itself is recorded only as one short sentence: '<customer> reported <problem> on <date> "
-        "(<ticket id>)', so a repeat within a week can be found.\n"
-        "- Keep subjects apart: never merge rules about different customers, problems or teams.\n"
-        "- When a rule changes, the observation says what holds now and from which date, and keeps the earlier "
-        "rule as history.\n"
-        "- The agent's own answers and their corrections are not rules and not history: record only the "
-        "correct rule, never what the agent answered first."),
+        "This bank is a help desk's memory. Observations hold two things, each naming its subject:\n"
+        "1. Rules the support lead STATES, in an announcement or as the reason in a resolution: a customer's "
+        "plan or contract and what it changes, a customer's own arrangement, the cause of a recurring problem "
+        "and the team that fixes it, a team change, a policy. Copy the rule as stated with its dates. Never "
+        "infer or generalise a rule from one ticket's category, priority or team.\n"
+        "2. Each ticket, as one sentence: '<ticket id> (<customer>, <date>): <problem in a few words> -> "
+        "<category>, <priority>, <team>, because <the reason as the support lead gave it>'.\n"
+        "Keep subjects apart: never merge rules about different customers, problems or teams. When a stated "
+        "rule changes, the observation says what holds now and from which date, and keeps the earlier rule as "
+        "history. The agent's own first answers are never recorded, not even as history."),
 }}
 # Hatchery's raw-log prompt (clavia-labs/agent-memory-benchmarks, sessions.ts), as the memory study
 # uses it, with "the user's apps" -> "the ticket queue" and "app tools" -> "answer format".

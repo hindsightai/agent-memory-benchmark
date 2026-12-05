@@ -39,6 +39,13 @@ class HermesHindsightProvider(_AgentSideMemory):
     description = "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench)."
 
 
+class HermesHindsightTunedProvider(_AgentSideMemory):
+    name = "hermes-hindsight-tuned"
+    provider = "hermes"
+    variant = "stock-plugin+missions"
+    description = "hermes-hindsight with the bank's retain and observations missions set for a help desk."
+
+
 # Hermes' memory set-ups for the `triage` mode (modes/triage.py), which runs the agent.
 class HermesNoneProvider(_AgentSideMemory):
     name = "hermes-none"

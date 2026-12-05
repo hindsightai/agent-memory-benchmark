@@ -63,9 +63,35 @@ ARMS = {
     "hermes-default": (True, ("memory", "session_search"), False, True),
     "hermes-rawlog": (False, ("memory", "session_search"), True, True),
     "hermes-hindsight": (False, ("memory",), False, True),  # the plugin's tools come in `memory`
+    "hermes-hindsight-tuned": (False, ("memory",), False, True),
 }
 # the Hindsight plugin's config on top of server and bank (the memory study's amb_hermes_hybrid)
-HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}}
+HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}, "hermes-hindsight-tuned": {"recall_sync": True}}
+# the bank's own settings, set before the stream starts: what to keep from each conversation and what
+# to learn across them, written for a help desk (no rule, customer or answer of this stream is in them)
+BANK_CONFIG = {"hermes-hindsight-tuned": {
+    "retain_mission": (
+        "This bank is the memory of a help-desk triage agent. Conversations are tickets: the ticket, the agent's "
+        "first answer, then the support lead's resolution with the right answer and why. Keep from each:\n"
+        "- the ticket id, its date, the customer's name and the problem in a few plain words (the symptoms);\n"
+        "- the resolution: category, priority, team, duplicate or not, TOGETHER WITH its reason in the same fact. "
+        "Say whether the reason holds only for this customer (their plan or contract, their own arrangement) or for "
+        "everyone (a cause behind a recurring problem and the team that fixes it, a team change, a policy);\n"
+        "- every rule stated by the support lead (in a resolution or an announcement) as its own fact, with the "
+        "date it starts or ends exactly as stated (day, not an invented time).\n"
+        "Ignore the agent's first answer when a resolution follows: it may be wrong, and never record that an "
+        "answer was 'overridden' or 'incorrect'. Ignore greetings, signatures, small talk and customer details "
+        "that do not decide category, priority, team or a duplicate."),
+    "observations_mission": (
+        "Observations are the help desk's standing rules, one per subject, each naming its subject:\n"
+        "- per customer: their plan or contract terms and special arrangements, and the dates they start or end;\n"
+        "- per recurring problem: how customers describe it, its cause, the team that fixes it, when it started "
+        "and if it was fixed, and what lookalike problems are NOT it;\n"
+        "- per team or policy change: what moves where, from which date.\n"
+        "When a newer rule replaces an older one, update the observation to say what holds now, from when, and "
+        "what held before. Never merge rules about different customers, problems or teams into one observation. "
+        "Do not make observations about single tickets or about the agent's own mistakes."),
+}}
 # Hatchery's raw-log prompt (clavia-labs/agent-memory-benchmarks, sessions.ts), as the memory study
 # uses it, with "the user's apps" -> "the ticket queue" and "app tools" -> "answer format".
 RAWLOG_PROMPT = (
@@ -144,6 +170,14 @@ class _Hermes:
             key = self.key = _hs_key()
             self.hs = httpx.Client(base_url=os.environ["HINDSIGHT_HTTP_URL"].rstrip("/"), timeout=60,
                                    headers={"Authorization": f"Bearer {key}"} if key else {})
+
+    def configure_bank(self) -> None:
+        """Set this set-up's bank settings (BANK_CONFIG) before anything is stored."""
+        updates = BANK_CONFIG.get(self.arm)
+        if self.hs is None or not updates:
+            return
+        self.hs.put(f"/v1/default/banks/{self.bank}", json={}).raise_for_status()
+        self.hs.patch(f"/v1/default/banks/{self.bank}/config", json={"updates": updates}).raise_for_status()
 
     def new_home(self) -> None:
         self.clock = _clock_dir(str(Path(shutil.which(self.bin) or self.bin).parent / "python"))
@@ -326,6 +360,7 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
     # each ticket records how many bank operations were still running when it started.
     background = os.environ.get("TRIAGE_BANK_WAIT", "idle") == "background"
     agent = _Hermes(arm, model, reasoning)
+    agent.configure_bank()
     rows: list[dict] = []
     other = {"announcements": 0, "cost_usd": 0.0, "seconds": 0.0, "bank_wait_s": 0.0}
     ops = 0

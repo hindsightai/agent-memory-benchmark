@@ -39,12 +39,12 @@ from .base import Dataset
 
 ROOT = Path(__file__).resolve().parents[3] / "datasets" / "triagebench"
 SIZES = (100, 500, 1000)  # the stream's sizes: each is the start of the next, so they draw one curve
-SPLITS = ("smoke", "stream", *(f"stream-{n}" for n in SIZES))
+SPLITS = ("smoke", *(f"{s}{x}" for s in ("stream", "hidden") for x in ("", *(f"-{n}" for n in SIZES))))
 FIELDS = ("category", "priority", "team", "duplicate_of")
-KINDS = ("handbook", "customer_rule", "recurring", "duplicate", "rule_change", "policy")
+KINDS = ("handbook", "customer_rule", "recurring", "duplicate", "rule_change", "policy", "hidden")
 CATEGORIES = {"outage", "bug", "performance", "data-loss", "access", "how-to", "billing", "feature-request"}
 PRIORITIES = {"P1", "P2", "P3", "P4"}
-TEAMS = {"Files & Sync", "Sharing", "Collaboration", "Identity", "Infrastructure", "Billing", "Clients"}
+TEAMS = {"Files & Sync", "Sharing", "Collaboration", "Identity", "Infrastructure", "Billing", "Clients", "Partner desk"}
 DUP_WINDOW_DAYS = 7
 
 
@@ -59,8 +59,9 @@ def handbook() -> str:
 
 @cache
 def stream(split: str) -> list[dict]:
-    if split.startswith("stream-"):  # the first N tickets of the stream, with the announcements before them
-        n, events, out = int(split.removeprefix("stream-")), stream("stream"), []
+    if split.startswith(("stream-", "hidden-")):  # the first N tickets, with the announcements before them
+        base, n = split.split("-")
+        n, events, out = int(n), stream(base), []
         for e in events:
             if sum(x["type"] == "ticket" for x in out) == n:
                 break

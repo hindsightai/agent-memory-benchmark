@@ -163,7 +163,8 @@ class _Hermes:
         env_file.chmod(0o600)
         if self.hindsight is not None:
             plugin = Path(os.path.expanduser(os.environ.get("TRIAGE_PLUGIN_DIR", "~/.hermes/plugins/hindsight")))
-            shutil.copytree(plugin, home / "plugins" / "hindsight",
+            # copy=fresh mtimes: macOS' nightly cleanup deletes files in $TMPDIR that look days old
+            shutil.copytree(plugin, home / "plugins" / "hindsight", copy_function=shutil.copy,
                             ignore=shutil.ignore_patterns(".venv", "tests", "__pycache__", ".*_cache"))
             (home / "hindsight").mkdir()
             cfg = home / "hindsight" / "config.json"

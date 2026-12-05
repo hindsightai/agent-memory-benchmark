@@ -70,27 +70,30 @@ HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}, "hermes-hindsight-tuned"
 # the bank's own settings, set before the stream starts: what to keep from each conversation and what
 # to learn across them, written for a help desk (no rule, customer or answer of this stream is in them)
 BANK_CONFIG = {"hermes-hindsight-tuned": {
+    "default_timezone": "Europe/Berlin",  # the help desk's own: tickets and announcements give Berlin times
     "retain_mission": (
         "This bank is the memory of a help-desk triage agent. Conversations are tickets: the ticket, the agent's "
-        "first answer, then the support lead's resolution with the right answer and why. Keep from each:\n"
-        "- the ticket id, its date, the customer's name and the problem in a few plain words (the symptoms);\n"
-        "- the resolution: category, priority, team, duplicate or not, TOGETHER WITH its reason in the same fact. "
-        "Say whether the reason holds only for this customer (their plan or contract, their own arrangement) or for "
-        "everyone (a cause behind a recurring problem and the team that fixes it, a team change, a policy);\n"
-        "- every rule stated by the support lead (in a resolution or an announcement) as its own fact, with the "
-        "date it starts or ends exactly as stated (day, not an invented time).\n"
-        "Ignore the agent's first answer when a resolution follows: it may be wrong, and never record that an "
-        "answer was 'overridden' or 'incorrect'. Ignore greetings, signatures, small talk and customer details "
-        "that do not decide category, priority, team or a duplicate."),
+        "first answer, then the support lead's resolution with the right answer and why. From each, extract few "
+        "facts:\n"
+        "- one fact for the ticket: its id, date, customer and the problem in a few plain words (the symptoms);\n"
+        "- one fact for the resolution: category, priority, team, duplicate or not, WITH its reason in the same "
+        "fact, saying whether the reason holds only for this customer (their plan, contract or own arrangement) "
+        "or for everyone (the cause of a recurring problem and the team that fixes it, a team change, a policy);\n"
+        "- one fact per rule the support lead states (in a resolution or an announcement), with the day it starts "
+        "or ends exactly as stated.\n"
+        "Do not extract the agent's first answer, whether it was right, or that it was corrected. Do not extract "
+        "the customer's story: who else is affected by name, what they tried, file names, greetings, signatures."),
     "observations_mission": (
-        "Observations are the help desk's standing rules, one per subject, each naming its subject:\n"
-        "- per customer: their plan or contract terms and special arrangements, and the dates they start or end;\n"
-        "- per recurring problem: how customers describe it, its cause, the team that fixes it, when it started "
-        "and if it was fixed, and what lookalike problems are NOT it;\n"
-        "- per team or policy change: what moves where, from which date.\n"
-        "When a newer rule replaces an older one, update the observation to say what holds now, from when, and "
-        "what held before. Never merge rules about different customers, problems or teams into one observation. "
-        "Do not make observations about single tickets or about the agent's own mistakes."),
+        "This bank is a help desk's memory. Observations are its standing rules; record what a fact TEACHES:\n"
+        "- A resolution teaches a rule: write the rule, naming its subject and its reason, without the ticket "
+        "(e.g. 'Acme's tickets are one priority level more urgent because Acme is on the premium plan since "
+        "3 March'; 'Calls that drop after a minute are caused by the call relay and handled by the network team').\n"
+        "- A ticket itself is recorded only as one short sentence: '<customer> reported <problem> on <date> "
+        "(<ticket id>)', so a repeat within a week can be found.\n"
+        "- Keep subjects apart: never merge rules about different customers, problems or teams.\n"
+        "- When a rule changes, the observation says what holds now and from which date, and keeps the earlier "
+        "rule as history.\n"
+        "- The agent's own answers and their corrections are not rules: record only the correct rule."),
 }}
 # Hatchery's raw-log prompt (clavia-labs/agent-memory-benchmarks, sessions.ts), as the memory study
 # uses it, with "the user's apps" -> "the ticket queue" and "app tools" -> "answer format".

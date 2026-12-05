@@ -248,8 +248,12 @@ class _Hermes:
 
     def _ops(self, status: str = "") -> int:
         # the operations list, not /stats: the server's stats can lag minutes behind
-        r = self.hs.get(f"/v1/default/banks/{self.bank}/operations",
-                        params={"limit": 1, **({"status": status} if status else {})})
+        for _ in range(20):  # a rate limit is the server asking to slow down, never a reason to stop the run
+            r = self.hs.get(f"/v1/default/banks/{self.bank}/operations",
+                            params={"limit": 1, **({"status": status} if status else {})})
+            if r.status_code != 429:
+                break
+            time.sleep(15)
         return 0 if r.status_code == 404 else int(r.raise_for_status().json().get("total", 0))
 
     def wait_bank(self, before: int, arrive_s: float = 120, timeout: float = 900) -> int:

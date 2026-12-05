@@ -18,8 +18,9 @@ resolution (the right answer and why), so every set-up sees the same stream.
 The streams are written by hand and live in the ``hindsight-datasets`` submodule at
 ``datasets/triagebench/`` (``git submodule update --init datasets``).
 
-- split    = the stream (``smoke``: 100 tickets over 10 days; ``stream``: 500 long tickets over 10 weeks,
-             whose first 100 and 200 are its smaller sizes via ``TRIAGE_TICKETS``)
+- split    = the stream (``smoke``: 100 tickets over 10 days; ``stream``: 1000 tickets over 20 weeks;
+             ``stream-100``, ``stream-500``, ``stream-1000``: its first N tickets, so each size contains the
+             smaller ones and the three draw one curve)
 - query    = one rollout of the whole stream (TRIAGE_RUNS per split, default 1); its score is the
              share of tickets with all four fields right. ``TRIAGE_TICKETS`` stops after N tickets.
 """
@@ -37,7 +38,8 @@ from ..models import Document, Query
 from .base import Dataset
 
 ROOT = Path(__file__).resolve().parents[3] / "datasets" / "triagebench"
-SPLITS = ("smoke", "stream")
+SIZES = (100, 500, 1000)  # the stream's sizes: each is the start of the next, so they draw one curve
+SPLITS = ("smoke", "stream", *(f"stream-{n}" for n in SIZES))
 FIELDS = ("category", "priority", "team", "duplicate_of")
 KINDS = ("handbook", "customer_rule", "recurring", "duplicate", "rule_change", "policy")
 CATEGORIES = {"outage", "bug", "performance", "data-loss", "access", "how-to", "billing", "feature-request"}
@@ -57,6 +59,13 @@ def handbook() -> str:
 
 @cache
 def stream(split: str) -> list[dict]:
+    if split.startswith("stream-"):  # the first N tickets of the stream, with the announcements before them
+        n, events, out = int(split.removeprefix("stream-")), stream("stream"), []
+        for e in events:
+            if sum(x["type"] == "ticket" for x in out) == n:
+                break
+            out.append(e)
+        return out
     path = ROOT / f"{split}.jsonl"
     if not path.exists():
         raise FileNotFoundError(f"{path} is missing: run `git submodule update --init datasets`")

@@ -84,16 +84,16 @@ BANK_CONFIG = {"hermes-hindsight-tuned": {
         "Do not extract the agent's first answer, whether it was right, or that it was corrected. Do not extract "
         "the customer's story: who else is affected by name, what they tried, file names, greetings, signatures."),
     "observations_mission": (
-        "This bank is a help desk's memory. Observations hold two things, each naming its subject:\n"
-        "1. Rules the support lead STATES, in an announcement or as the reason in a resolution: a customer's "
-        "plan or contract and what it changes, a customer's own arrangement, the cause of a recurring problem "
-        "and the team that fixes it, a team change, a policy. Copy the rule as stated with its dates. Never "
-        "infer or generalise a rule from one ticket's category, priority or team.\n"
-        "2. Each ticket, as one sentence: '<ticket id> (<customer>, <date>): <problem in a few words> -> "
-        "<category>, <priority>, <team>, because <the reason as the support lead gave it>'.\n"
-        "Keep subjects apart: never merge rules about different customers, problems or teams. When a stated "
-        "rule changes, the observation says what holds now and from which date, and keeps the earlier rule as "
-        "history. The agent's own first answers are never recorded, not even as history."),
+        "This bank is a help desk's memory. Its observations are the rules the support lead STATES, in an "
+        "announcement or as the reason in a resolution: a customer's plan or contract and what it changes, a "
+        "customer's own arrangement, the cause of a recurring problem and the team that fixes it, a team change, "
+        "a policy. One observation per rule, naming its subject, copied as stated with its dates. Never infer or "
+        "generalise a rule from one ticket's labels. Keep subjects apart: never merge rules about different "
+        "customers, problems or teams. When a stated rule changes, say what holds now and from which date, and "
+        "keep the earlier rule as history.\n"
+        "A fact about one ticket is kept as one short observation that copies the resolution fact's own words "
+        "(ticket id, customer, date, problem, labels, reason); take labels only from the support lead's "
+        "resolution, never from the agent's answer, and add a ticket only once."),
 }}
 # Hatchery's raw-log prompt (clavia-labs/agent-memory-benchmarks, sessions.ts), as the memory study
 # uses it, with "the user's apps" -> "the ticket queue" and "app tools" -> "answer format".

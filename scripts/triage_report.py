@@ -17,7 +17,9 @@ ONCE = {"DUP", "NOT_DUP"}  # every duplicate is new: no earlier resolution teach
 
 
 def rows(run: str, split: str) -> tuple[list[dict], dict]:
-    r = json.loads(Path(f"outputs/triagebench/{run}/triage/{split}.json").read_text())
+    files = sorted(Path(f"outputs/triagebench/{run}/triage").glob("*.json"))  # one split per run
+    path = Path(f"outputs/triagebench/{run}/triage/{split}.json")
+    r = json.loads((path if path.exists() else files[0]).read_text())
     meta = r["results"][0]["meta"]
     return meta["trg_tickets"], meta
 

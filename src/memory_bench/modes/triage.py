@@ -88,12 +88,17 @@ BANK_CONFIG = {"hermes-hindsight-tuned": {
         "- A resolution teaches a rule: write the rule, naming its subject and its reason, without the ticket "
         "(e.g. 'Acme's tickets are one priority level more urgent because Acme is on the premium plan since "
         "3 March'; 'Calls that drop after a minute are caused by the call relay and handled by the network team').\n"
+        "- Write a rule as how to decide, never as one ticket's outcome: a plan or contract changes priority "
+        "relative to the handbook ('one level more urgent', 'never below P2'), it never makes all of a "
+        "customer's tickets one fixed priority. One ticket's category, priority and team are not an "
+        "observation; only the rule behind them is.\n"
         "- A ticket itself is recorded only as one short sentence: '<customer> reported <problem> on <date> "
         "(<ticket id>)', so a repeat within a week can be found.\n"
         "- Keep subjects apart: never merge rules about different customers, problems or teams.\n"
         "- When a rule changes, the observation says what holds now and from which date, and keeps the earlier "
         "rule as history.\n"
-        "- The agent's own answers and their corrections are not rules: record only the correct rule."),
+        "- The agent's own answers and their corrections are not rules and not history: record only the "
+        "correct rule, never what the agent answered first."),
 }}
 # Hatchery's raw-log prompt (clavia-labs/agent-memory-benchmarks, sessions.ts), as the memory study
 # uses it, with "the user's apps" -> "the ticket queue" and "app tools" -> "answer format".

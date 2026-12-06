@@ -37,6 +37,7 @@ so the dashboard bills its server cost apart; falls back to HINDSIGHT_HTTP_KEY),
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import shutil
@@ -254,6 +255,14 @@ class _Hermes:
             raise RuntimeError(f"hermes failed (exit {proc.returncode}): {(u.get('failure') or proc.stderr)[-600:]}")
         return proc.stdout.strip(), sid or u.get("session_id", "")
 
+    def check_clock(self, sid: str, day: str) -> None:
+        """Fail the run if the turn ran on another day than the event's (a gateway on an old clock)."""
+        with contextlib.closing(sqlite3.connect(self.home / "state.db")) as db:
+            ts = db.execute("select min(timestamp) from messages where session_id=?", (sid,)).fetchone()[0]
+        ran = datetime.fromtimestamp(ts, ZoneInfo(TZ)).date().isoformat()
+        if ran != day:
+            raise RuntimeError(f"the turn ran on {ran}, not on the event's day {day}: a gateway with an old clock answered")
+
     def session_stats(self, sid: str) -> dict:
         """Tokens, priced cost and memory tool calls of one session, from Hermes' own store."""
         with sqlite3.connect(self.home / "state.db") as db:
@@ -314,14 +323,32 @@ class _Hermes:
         """Stop the gateway this run started (never a pid read from the home's lock files: with a
         restart per event, a stale pid there can belong to any other process by then)."""
         gw, self.gateway = self.gateway, None
-        if gw is None or gw.poll() is not None:
-            return
-        gw.terminate()
-        try:
-            gw.wait(60)
-        except subprocess.TimeoutExpired:
-            gw.kill()
-            gw.wait()
+        if gw is not None and gw.poll() is None:
+            gw.terminate()
+            try:
+                gw.wait(60)
+            except subprocess.TimeoutExpired:
+                gw.kill()
+                gw.wait()
+        # `hermes -z` starts a gateway of its own when it finds none (ours can idle-exit during a long
+        # bank wait), and that one keeps the clock of the event it started at: every later turn would run
+        # on that old date. Stop whatever still holds files in this home (only this run's processes do).
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            pids = self._home_pids()
+            for pid in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, sig)
+            for _ in range(30):
+                if not self._home_pids():
+                    return
+                time.sleep(1)
+
+    def _home_pids(self) -> set[int]:
+        if self.home is None:
+            return set()
+        r = subprocess.run(["lsof", "-t", "+d", str(self.home), "+d", str(self.home / "logs"), "+d", str(self.home / "work")],
+                           capture_output=True, text=True, check=False)
+        return {int(x) for x in r.stdout.split()} - {os.getpid()}
 
     def close(self) -> None:
         """Stop the home's gateway, keep the trace and remove the home."""
@@ -395,6 +422,7 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
             t0 = time.perf_counter()
             at = tb.when(e)
             reply, sid = agent.turn(ticket_prompt(e), at)
+            agent.check_clock(sid, e["date"])
             answer = tb.parse_answer(reply)
             if answer is None:  # one repair turn
                 reply, _ = agent.turn("Your reply was not a JSON object. Reply with only the JSON object, nothing else.", at, sid)

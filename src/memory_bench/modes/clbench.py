@@ -7,6 +7,8 @@ here: it only selects which CL-Bench system runs (see `clbench/systems/_amb`):
   claude-stock           -> amb_claude_stock            Claude Code as shipped, its auto memory on
   claude-stock-hindsight -> amb_claude_stock_hindsight  the same plus the Hindsight plugin
                                                          (HINDSIGHT_HTTP_URL / HINDSIGHT_HTTP_KEY)
+  hermes-none|rawlog|default|inject|hybrid -> amb_hermes_*  the Hermes agent with five memory
+                                                         set-ups (CLB_HERMES_MODEL, default gpt-6-luna)
 
 Env: CLB_MODEL (agent model, default the arms' claude-sonnet-4-6). Auth: ANTHROPIC_API_KEY,
 or CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`) to run on a Claude subscription.
@@ -29,6 +31,13 @@ ARMS = {
     "vanilla": "amb_stateless",
     "claude-stock": "amb_claude_stock",
     "claude-stock-hindsight": "amb_claude_stock_hindsight",
+    # Hermes' memory set-ups (clbench/systems/_amb/hermes.py); model: CLB_HERMES_MODEL
+    "hermes-none": "amb_hermes_none",
+    "hermes-rawlog": "amb_hermes_rawlog",
+    "hermes-default": "amb_hermes_default",
+    "hermes-inject": "amb_hermes_inject",
+    "hermes-hybrid": "amb_hermes_hybrid",
+    "hermes-rawlog-log": "amb_hermes_rawlog_log",  # Hatchery's published CL-Bench raw log
 }
 
 
@@ -38,9 +47,12 @@ class CLBenchMode(ResponseMode):
 
     def __init__(self) -> None:
         self._model = os.environ.get("CLB_MODEL")
+        self._hermes = False  # set once a Hermes arm runs; the label is read when results are saved
 
     @property
     def llm_id(self) -> str | None:
+        if self._hermes:
+            return f"hermes:{os.environ.get('CLB_HERMES_MODEL', 'gpt-6-luna')}:{os.environ.get('CLB_HERMES_REASONING', 'high')}"
         return f"claude-code:{self._model or 'claude-sonnet-4-6'}"
 
     def answer(self, query: str, memory: MemoryProvider, task_type: str = "clbench", user_id: str | None = None) -> AnswerResult:
@@ -55,11 +67,12 @@ class CLBenchMode(ResponseMode):
         system = ARMS.get(memory.name)
         if system is None:
             raise ValueError(f"clbench has no arm for memory provider '{memory.name}'. Available: {list(ARMS)}")
+        self._hermes = system.startswith("amb_hermes")
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
             out = Path(f.name)
         cmd = ["uv", "run", "python", str(_RUN_PY), "--system", system, "--task", meta["task"],
                "--schedule", meta["schedule"], "--run-index", str(meta["run_index"]), "--out", str(out)]
-        if self._model:
+        if self._model and not system.startswith("amb_hermes"):
             cmd += ["--model", self._model]
         # a rollout can crash before its first question (docker slow to start a container under
         # load); one crash would sink the whole run, so retry before giving up

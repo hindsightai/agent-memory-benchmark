@@ -58,8 +58,8 @@ class CLBenchDataset(Dataset):
                 gold_answers=[],
                 meta={"task": split, "schedule": schedule, "run_index": i, "category": schedule},
             )
-            for schedule in SCHEDULES[split]
-            if category in (None, schedule)
+            # a named category may also be one of the extra schedules (e.g. `smoke_3`, a check only)
+            for schedule in ([category] if category else SCHEDULES[split])
             for i in range(runs)
         ]
         return queries[:limit] if limit else queries

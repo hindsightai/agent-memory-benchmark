@@ -69,6 +69,8 @@ def _link(src: Path, dst: Path) -> None:
 
 def summarize(trace: dict, stages: list[int]) -> dict:
     outs = sorted(trace["instance_outcomes"], key=lambda o: o["instance_index"])
+    # what an arm measured per question itself (the Hermes arms: seconds, tokens, $, memory calls)
+    extra = {r["instance_index"]: r for r in ((trace.get("system_artifacts") or {}).get("per_question") or [])}
     if not outs:
         raise RuntimeError("the rollout produced no instance outcomes")
 
@@ -94,10 +96,31 @@ def summarize(trace: dict, stages: list[int]) -> dict:
         "wall_s": round(sum(o.get("latency_seconds") or 0 for o in outs), 1),
         "instances": [
             {"id": o["instance_id"], "reward": o["reward"], "correct": bool(o.get("success")),
-             "queries": o["metadata"].get("num_queries")}
+             "queries": o["metadata"].get("num_queries"),
+             **{k: v for k, v in extra.get(o["instance_index"], {}).items() if k not in ("instance_id", "instance_index")}}
             for o in outs
         ],
     }
+
+
+def bank_cost(bank: str) -> dict:
+    """What the Hindsight server spent writing the bank (retain, consolidation), priced like the
+    coding arms. Servers without LLM request logging (`llm_trace` off) answer 404: then it is unknown."""
+    import urllib.error
+    import urllib.request
+    from memory_bench.memory.hscoding import priced_usage
+
+    url, key = os.environ["HINDSIGHT_HTTP_URL"].rstrip("/"), os.environ.get("HINDSIGHT_HTTP_KEY", "")
+
+    def get(path: str) -> dict:
+        req = urllib.request.Request(f"{url}/v1/default/banks/{path}", headers={"Authorization": f"Bearer {key}"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+
+    try:
+        return priced_usage(get, bank)
+    except urllib.error.HTTPError as e:
+        return {"usd": None, "error": f"server reports no LLM usage for the bank (HTTP {e.code})"}
 
 
 def stage_sizes(checkout: Path, task: str, schedule: str) -> list[int]:
@@ -118,7 +141,7 @@ def main() -> int:
     checkout = ensure_checkout(a.task)
     group = f"amb-{a.system}-{a.run_index}-{uuid.uuid4().hex[:6]}"
     system_params = {"model": a.model} if a.model else {}
-    if v := os.environ.get("CLB_CLAUDE_VERSION"):  # the Claude Code CLI release (arms pin 2.1.335)
+    if (v := os.environ.get("CLB_CLAUDE_VERSION")) and not a.system.startswith("amb_hermes"):  # the Claude Code CLI release (arms pin 2.1.335)
         system_params["version"] = v
     task_params: dict = {"run_index": a.run_index}
     spec = json.loads((checkout / "src" / "tasks" / a.task / "schedules" / f"{a.schedule}.json").read_text())
@@ -132,11 +155,19 @@ def main() -> int:
        "--runs", "1", "--max-workers", "1", "--run-mode", "replicate",
        "--no-live-dashboard", "--run-group-id", group, cwd=checkout)
     trace_path = checkout / "results" / a.task / "traces" / group / "run_0000.json"
+    trace = json.loads(trace_path.read_text())
+    # an arm's own artifacts (e.g. the Hermes arms' per-question rows) are saved next to the trace
+    artifacts = trace_path.parent / "artifacts" / trace_path.stem / "artifacts.json"
+    if not trace.get("system_artifacts") and artifacts.exists():
+        trace["system_artifacts"] = json.loads(artifacts.read_text())
     result = {
         "system": a.system, "task": a.task, "schedule": a.schedule, "run_index": a.run_index,
         "upstream_sha": UPSTREAM_SHA, "trace": str(trace_path),
-        **summarize(json.loads(trace_path.read_text()), stage_sizes(checkout, a.task, a.schedule)),
+        **summarize(trace, stage_sizes(checkout, a.task, a.schedule)),
     }
+    if bank := (trace.get("system_artifacts") or {}).get("hindsight_bank"):
+        result["hindsight_bank"] = bank
+        result["memory_cost"] = bank_cost(bank)
     Path(a.out).write_text(json.dumps(result, indent=2))
     print(json.dumps({k: v for k, v in result.items() if k != "instances"}))
     return 0

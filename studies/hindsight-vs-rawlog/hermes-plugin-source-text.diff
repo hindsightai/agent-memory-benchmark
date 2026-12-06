@@ -1,0 +1,105 @@
+--- a/hermes-plugins/hindsight/__init__.py
++++ b/hermes-plugins/hindsight/__init__.py
+@@ -675,6 +675,17 @@
+     if event_time.tzinfo is None or event_time.utcoffset() is None:
+         event_time = event_time.astimezone()
+     return event_time.isoformat(timespec="seconds")
++
++
++def _chunk_text(chunk) -> str:
++    """A retained chunk as readable text: the plugin stores a turn as JSON messages; render them as lines."""
++    text = getattr(chunk, "text", "") or ""
++    try:
++        turns = json.loads(text)
++        msgs = [m for t in turns for m in (t if isinstance(t, list) else [t])]
++        return "\n".join(str(m.get("content", "")) for m in msgs if isinstance(m, dict)) or text
++    except (ValueError, TypeError, AttributeError):
++        return text
+ 
+ 
+ def _mint_document_id(session_id: str) -> str:
+@@ -1910,6 +1921,10 @@
+         # retain tool and the built-in memory mirror write task chatter into it, mostly duplicate reports
+         # the parent already retains (#6124). Unless retain_kanban opts it in (#6419), it writes nothing.
+         self._writes_disabled = context == "kanban" and not retain_kanban
++        # DolphinBench: tests only read the bank, as the benchmark's patch did for the bundled plugin.
++        if os.environ.get("DOLPHINBENCH_HINDSIGHT_READ_ONLY") == "1":
++            self._auto_retain = False
++            self._writes_disabled = True
+         # A curated bank may not want MEMORY.md/USER.md notes copied in, in any context (#6725).
+         self._mirror_builtin_memory = bool(cfg.get("mirror_builtin_memory", True))
+         self._retain_every_n_turns = max(1, _parse_int_setting(cfg.get("retain_every_n_turns"), 1))
+@@ -1960,6 +1975,12 @@
+         else:
+             self._recall_types = list([] if configured_types is None else configured_types) or ["observation"]
+         self._recall_min_scores = _normalize_min_scores(cfg.get("recall_min_scores"))
++        # Source text: with recall_chunk_tokens > 0, recall also returns the original conversation text the
++        # top memories came from (up to that many tokens), shown after the memories.
++        self._recall_chunk_tokens = int(cfg.get("recall_chunk_tokens") or 0)
++        # Anchor relative dates in the query ("last week") on the agent's own clock, not the server's.
++        self._recall_query_timestamp = bool(cfg.get("recall_query_timestamp", True))
++        self._last_recall_chunks: list = []
+         self._recall_prompt_preamble = cfg.get("recall_prompt_preamble", "")
+         self._recall_indicator = bool(cfg.get("recall_indicator", True))
+ 
+@@ -2150,6 +2171,10 @@
+             kwargs["types"] = self._recall_types
+         if self._recall_min_scores:
+             kwargs["min_scores"] = self._recall_min_scores
++        if self._recall_chunk_tokens:
++            kwargs.update(include_chunks=True, max_chunk_tokens=self._recall_chunk_tokens)
++        if self._recall_query_timestamp:
++            kwargs["query_timestamp"] = _hermes_now().isoformat(timespec="seconds")
+ 
+         async def _recall_all(client):
+             extra_timeout = float(self._timeout or _DEFAULT_TIMEOUT) * _EXTRA_BANK_TIMEOUT_SHARE
+@@ -2170,8 +2195,10 @@
+                 first = exc  # nothing retained to the primary yet; the extra banks still answer
+             return [first, *await asyncio.gather(*extras, return_exceptions=True)]
+ 
+-        results, seen = [], set()
++        results, seen, chunks = [], set(), {}
+         for bank_id, resp in zip(bank_ids, self._run_hindsight_operation(_recall_all)):
++            if not isinstance(resp, BaseException) and getattr(resp, "chunks", None):
++                chunks.update(resp.chunks)
+             is_extra = bank_id != bank_ids[0]
+             if isinstance(resp, BaseException):
+                 # A bank nothing was retained to answers 404: it has nothing to find, it is not down.
+@@ -2190,6 +2217,9 @@
+             kept = [r for r in bank_results if getattr(r, "text", None) not in seen]
+             results.extend(kept)
+             seen.update(text for r in kept if (text := getattr(r, "text", None)))
++        # the source texts, in the order of the memories that cite them
++        order = [cid for r in results if (cid := getattr(r, "chunk_id", None)) in chunks]
++        self._last_recall_chunks = [_chunk_text(chunks[cid]) for cid in dict.fromkeys(order)]
+         return results
+ 
+     def _reflect(self, query: str) -> str | None:
+@@ -2223,7 +2253,8 @@
+             results = self._recall(query)
+             logger.debug("Recall: returned %d results", len(results))
+             tz = _hermes_now().tzinfo
+-            return "\n".join(f"- {_format_memory(r, tz)}" for r in results if r.text), len(results)
++            text = "\n".join(f"- {_format_memory(r, tz)}" for r in results if r.text)
++            return text + self._chunks_block(), len(results)
+         except Exception as e:
+             logger.warning("Hindsight recall failed: %s", e, exc_info=True)
+             return _RECALL_FAILED_NOTE, 0
+@@ -2664,10 +2695,13 @@
+         results = self._recall(query)
+         logger.debug("Tool hindsight_recall: %d results", len(results))
+         tz = _hermes_now().tzinfo
+-        return (
+-            "\n".join(f"{i}. {_format_memory(r, tz)}" for i, r in enumerate(results, 1))
+-            or "No relevant memories found."
+-        )
++        text = "\n".join(f"{i}. {_format_memory(r, tz)}" for i, r in enumerate(results, 1))
++        return (text + self._chunks_block()) if text else "No relevant memories found."
++
++    def _chunks_block(self) -> str:
++        if not self._last_recall_chunks:
++            return ""
++        return "\n\n## Source conversations (verbatim, most relevant first)\n" + "\n---\n".join(self._last_recall_chunks)
+ 
+     def _tool_reflect(self, args: dict) -> str:
+         query = args["query"]

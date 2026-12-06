@@ -41,6 +41,32 @@ None adds a prompt about memory: what to keep is left to Claude Code and the plu
 shipped. Rollout *i* answers the same questions in the same order in every arm, so arms
 compare question by question. Gain is an arm's score minus `vanilla`'s.
 
+### Hermes arms
+
+The same task driven by the Hermes agent (`systems/_amb/hermes.py`), headless (`hermes -z`) on
+the host in a throwaway home, to compare five memory set-ups. Like the Claude arms the agent
+only answers CL-Bench's QUERY/ANSWER JSON (CL-Bench runs the SQL); it gets no task tools.
+
+| `--memory` | CL-Bench system | what carries over between questions |
+|---|---|---|
+| `hermes-none` | `amb_hermes_none` | nothing: a fresh Hermes home per question |
+| `hermes-rawlog` | `amb_hermes_rawlog` | the session store; `session_search` on, and told to search it (Hatchery's raw-log prompt as `agent.system_prompt`, `RAWLOG_PROMPT`) |
+| `hermes-default` | `amb_hermes_default` | Hermes as shipped: built-in memory (`MEMORY.md`/`USER.md`) and `session_search`, no instruction |
+| `hermes-inject` | `amb_hermes_inject` | Hindsight plugin: auto-retain, recall on the current message injected (`recall_sync`), no tools (`memory_mode: context`) |
+| `hermes-hybrid` | `amb_hermes_hybrid` | Hindsight plugin: the same plus its tools (`memory_mode: hybrid`) |
+
+```bash
+source ~/.config/amb-memstudy/env      # HINDSIGHT_HTTP_URL / HINDSIGHT_HTTP_KEY for the Hindsight arms
+CLB_RUNS=1 OMB_ANSWER_LLM=gemini uv run amb run --dataset clbench --split database_exploration \
+    --category smoke_3 --mode clbench --memory hermes-none
+```
+
+`CLB_HERMES_MODEL` picks the model: `gpt-6-luna` (default; the Codex subscription login in
+`~/.codex`) or `claude-haiku-5-5` (`CLAUDE_CODE_OAUTH_TOKEN`); `CLB_HERMES_REASONING` the effort
+(default `high`). Each question row in the result (`clb_instances`) carries its seconds, tokens,
+$ (priced from models.dev, see `PRICES`) and memory tool calls; the Hindsight arms also carry the
+bank after the question, and the rollout the bank's write cost when the server logs LLM requests.
+
 ## How learning carries over
 
 A rollout is one ordered run of questions; whatever the arm kept from questions 1..n is

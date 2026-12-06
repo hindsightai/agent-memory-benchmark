@@ -37,3 +37,46 @@ class HermesHindsightProvider(_AgentSideMemory):
     link = "https://hindsight.ai/sdks/integrations/hermes"
     variant = "stock-plugin"
     description = "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench)."
+
+
+# Hermes' memory set-ups on CL-Bench (`clbench/systems/_amb/hermes.py`); the clbench mode picks
+# the arm by these names.
+class _HermesCLB(_AgentSideMemory):
+    provider = "hermes"
+    link = "https://github.com/NousResearch/hermes-agent"
+
+
+class HermesNoneProvider(_HermesCLB):
+    name = "hermes-none"
+    variant = "none"
+    description = "Hermes, nothing carried over: a fresh home for every question."
+
+
+class HermesRawlogProvider(_HermesCLB):
+    name = "hermes-rawlog"
+    variant = "session_search"
+    description = "Hermes keeps its session store and searches it (session_search), told to by the raw-log prompt."
+
+
+class HermesRawlogLogProvider(_HermesCLB):
+    name = "hermes-rawlog-log"
+    variant = "hatchery-sessions-log"
+    description = "Hatchery's CL-Bench raw log: every past question verbatim, read with sessions_list/search/read/query."
+
+
+class HermesDefaultProvider(_HermesCLB):
+    name = "hermes-default"
+    variant = "builtin-memory+session_search"
+    description = "Hermes as shipped: built-in memory (MEMORY.md / USER.md) and session_search, kept across questions."
+
+
+class HermesInjectProvider(_HermesCLB):
+    name = "hermes-inject"
+    variant = "hindsight-plugin:context"
+    description = "Hindsight plugin: auto-retain, recall on the current message injected, no memory tools."
+
+
+class HermesHybridProvider(_HermesCLB):
+    name = "hermes-hybrid"
+    variant = "hindsight-plugin:hybrid"
+    description = "Hindsight plugin: auto-retain, recall on the current message injected, and its tools."

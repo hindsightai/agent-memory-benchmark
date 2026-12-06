@@ -201,6 +201,8 @@ class _Hermes:
         mem = "true" if self.builtin else "false"
         (home / "config.yaml").write_text(
             f"model:\n  default: {self.model}\n  provider: anthropic\n"
+            # use only the token we pass: never borrow (and refresh, logging out) the user's Claude Code login
+            "auth:\n  adopt_external_logins: false\n"
             f"tools:\n  tool_search:\n    defer: {json.dumps(DEFER)}\n"
             f"memory:\n  memory_enabled: {mem}\n  user_profile_enabled: {mem}\n"
             + ("  provider: hindsight\nlogging:\n  level: DEBUG\n  max_size_mb: 2000\n" if self.hindsight is not None else "")

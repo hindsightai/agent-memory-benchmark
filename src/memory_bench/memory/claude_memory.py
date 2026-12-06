@@ -46,6 +46,13 @@ class HermesHindsightTunedProvider(_AgentSideMemory):
     description = "hermes-hindsight with the bank's retain and observations missions set for a help desk."
 
 
+class HermesHindsightLookupProvider(_AgentSideMemory):
+    name = "hermes-hindsight-lookup"
+    provider = "hermes"
+    variant = "stock-plugin+lookup-preamble"
+    description = "hermes-hindsight whose note over recalled memories asks the agent to look up the customer and later updates, as raw log's does."
+
+
 # Hermes' memory set-ups for the `triage` mode (modes/triage.py), which runs the agent.
 class HermesNoneProvider(_AgentSideMemory):
     name = "hermes-none"

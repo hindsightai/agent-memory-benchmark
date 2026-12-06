@@ -65,9 +65,19 @@ ARMS = {
     "hermes-rawlog": (False, ("memory", "session_search"), True, True),
     "hermes-hindsight": (False, ("memory",), False, True),  # the plugin's tools come in `memory`
     "hermes-hindsight-tuned": (False, ("memory",), False, True),
+    "hermes-hindsight-lookup": (False, ("memory",), False, True),
 }
 # the Hindsight plugin's config on top of server and bank (the memory study's amb_hermes_hybrid)
-HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}, "hermes-hindsight-tuned": {"recall_sync": True}}
+# The plugin's note over recalled memories says "Do not call tools to look up information that is already
+# present here", so the agent never searches by itself. -lookup swaps it (the plugin's recall_prompt_preamble
+# setting) for the same ask the raw-log set-up gets: check the customer and later updates before acting.
+LOOKUP_PREAMBLE = (
+    "# Hindsight Memory (persistent cross-session context)\n"
+    "These memories were recalled for this message; they may miss what matters. Before acting, use "
+    "hindsight_recall to check what you know about the customer and the people involved, the policies and "
+    "rules that may apply, and whether later updates changed earlier facts or rules.")
+HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}, "hermes-hindsight-tuned": {"recall_sync": True},
+             "hermes-hindsight-lookup": {"recall_sync": True, "recall_prompt_preamble": LOOKUP_PREAMBLE}}
 # the bank's own settings, set before the stream starts: what to keep from each conversation and what
 # to learn across them, written for a help desk (no rule, customer or answer of this stream is in them)
 BANK_CONFIG = {"hermes-hindsight-tuned": {

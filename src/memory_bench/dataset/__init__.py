@@ -11,6 +11,7 @@ from .personamem import PersonaMemDataset
 from .precisionmembench import PrecisionMemBenchDataset
 from .sdebench import SdebenchDataset
 from .supportbench import SupportBenchDataset
+from .triagebench import TriageBenchDataset
 
 REGISTRY: dict[str, type[Dataset]] = {
     "beam":         BEAMDataset,
@@ -23,6 +24,7 @@ REGISTRY: dict[str, type[Dataset]] = {
     "precisionmembench": PrecisionMemBenchDataset,
     "sdebench":     SdebenchDataset,
     "supportbench": SupportBenchDataset,
+    "triagebench":  TriageBenchDataset,
     # Knowledge-bank retrieval (search only, ranked scores): see dataset/knowledge.py
     **{cls.name: cls for cls in KNOWLEDGE_DATASETS},
 }

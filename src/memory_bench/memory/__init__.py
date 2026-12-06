@@ -14,8 +14,9 @@ from .supermemory import SupermemoryMemoryProvider
 from .none import NoMemoryProvider
 from .hscoding import HsCodingProvider
 from .claude_memory import (ClaudeStockHindsightProvider, ClaudeStockProvider, HermesHindsightProvider,
-                            HermesHybridProvider, HermesInjectProvider, HermesDefaultProvider,
-                            HermesNoneProvider, HermesRawlogLogProvider, HermesRawlogProvider)
+                            HermesHindsightLookupProvider, HermesHindsightTunedProvider, HermesHybridProvider,
+                            HermesInjectProvider, HermesDefaultProvider, HermesNoneProvider,
+                            HermesRawlogLogProvider, HermesRawlogProvider)
 
 REGISTRY: dict[str, type[MemoryProvider]] = {
     "vanilla": NoMemoryProvider,
@@ -29,6 +30,8 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
     "hermes-default": HermesDefaultProvider,
     "hermes-inject": HermesInjectProvider,
     "hermes-hybrid": HermesHybridProvider,
+    "hermes-hindsight-tuned": HermesHindsightTunedProvider,
+    "hermes-hindsight-lookup": HermesHindsightLookupProvider,
     "bm25": BM25MemoryProvider,
     "cognee": CogneeMemoryProvider,
     "hindsight": HindsightMemoryProvider,

@@ -17,3 +17,14 @@ CL Bench, both run in one real agent (Hermes) with one model (Claude Haiku 5.5, 
 Fair-harness settings for both memories: tool search off (`AMB_TOOL_SEARCH=off`, `CLB_TOOL_SEARCH=off`), only the task
 tools and the setup's own memory tools (`AMB_TOOLSETS=dolphinbench-apps,memory` for Hindsight; the raw log is forced
 to `dolphinbench-apps,log`).
+
+## TriageBench (background agents), merged from `feat/triagebench`
+
+- Runner and arms: `src/memory_bench/modes/triage.py`; dataset: `src/memory_bench/dataset/triagebench.py`
+  (data in the `datasets` submodule, branch `triagebench`); report: `scripts/triage_report.py`;
+  `triage/grade_trace.py` grades a trace's state.db, `triage/clockcheck.py` counts tickets run on the wrong day.
+- The raw-log arm here is Hatchery's prompt with Hermes's built-in `session_search`, not Hatchery's `sessions.ts` tools.
+- `hermes-hindsight-tuned` uses retain and observations missions written for this help desk: a labelled variant,
+  not a fair arm. `hermes-hindsight-lookup` changes the plugin's recall note to ask for lookups (mildly tailored).
+- Known gaps: the agent cost in `triage.py` prices every call at Haiku's <=100K-prompt rate; re-price from agent.log
+  with `reprice_haiku_tiers.py`. Hindsight's server cost is not in `trg_cost_usd`.

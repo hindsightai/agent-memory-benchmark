@@ -331,7 +331,8 @@ def _generate_catalog() -> dict:
     from .memory import REGISTRY as MEM_REGISTRY
 
     def _task_label(task_type: str) -> str:
-        return {"mcq": "MCQ", "retrieval": "ID-set scored", "ranked": "Search only", "coding": "Tests pass"}.get(task_type, "LLM-judged")
+        return {"mcq": "MCQ", "retrieval": "ID-set scored", "ranked": "Search only", "coding": "Tests pass",
+                "clbench": "Environment reward", "dolphinbench": "App calls checked", "triage": "Exact match"}.get(task_type, "LLM-judged")
 
     import json as _json
     ext_path = _root / "external_results.json"

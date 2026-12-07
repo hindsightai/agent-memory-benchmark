@@ -59,3 +59,14 @@ def test_trace_with_a_secret_is_not_kept(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="secret"):
         agent._keep_trace()
     assert len(list((tmp_path / "traces").iterdir())) == 1  # the leaking copy was removed
+
+
+def test_skip_tickets_resumes_after_n_tickets():
+    from memory_bench.modes.triage import skip_tickets
+    ev = [{"type": "announcement", "id": "A1"}, {"type": "ticket", "id": "T1"}, {"type": "announcement", "id": "A2"},
+          {"type": "ticket", "id": "T2"}, {"type": "ticket", "id": "T3"}]
+    assert skip_tickets(ev, 0) == ev
+    # the announcement after the last skipped ticket was not stored yet: it runs
+    assert [e["id"] for e in skip_tickets(ev, 1)] == ["A2", "T2", "T3"]
+    assert [e["id"] for e in skip_tickets(ev, 2)] == ["T3"]
+    assert skip_tickets(ev, 5) == []

@@ -39,7 +39,7 @@ class CLBenchDataset(Dataset):
     metrics = (Metric("accuracy", "Mean reward", unit="ratio"),)
     mode = "clbench"
     section = "deep-work"
-    published = False
+    published = True
     links = [
         {"label": "Paper", "url": "https://arxiv.org/abs/2606.05661"},
         {"label": "Code", "url": "https://github.com/pgasawa/continual-learning-bench"},

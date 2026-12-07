@@ -28,7 +28,7 @@ setups.py does).
 
 Env: HERMES_BIN (the pinned Hermes, e.g. ~/.cache/amb/dolphinbench-hermes/.venv/bin/hermes),
 TRIAGE_MODEL (claude-haiku-5-5), TRIAGE_REASONING (high), TRIAGE_TICKETS (stop after N tickets), TRIAGE_BANK_WAIT (idle | background),
-TRIAGE_KEEP_HOMES (keep the whole homes; they hold the token in .env), TRIAGE_TRACE_DIR (where each
+TRIAGE_BANK + TRIAGE_SKIP_TICKETS (resume a stream in an existing bank), TRIAGE_KEEP_HOMES (keep the whole homes; they hold the token in .env), TRIAGE_TRACE_DIR (where each
 stream's trace is kept, default outputs/triage/traces: Hermes' state.db, logs and notes, no secrets).
 hermes-hindsight: HINDSIGHT_HTTP_URL (the server), HS_KEY_TRIAGE (a key used only by this benchmark,
 so the dashboard bills its server cost apart; falls back to HINDSIGHT_HTTP_KEY), TRIAGE_PLUGIN_DIR (default
@@ -66,6 +66,8 @@ ARMS = {
     "hermes-hindsight": (False, ("memory",), False, True),  # the plugin's tools come in `memory`
     "hermes-hindsight-tuned": (False, ("memory",), False, True),
     "hermes-hindsight-lookup": (False, ("memory",), False, True),
+    "hermes-hindsight-syncretain": (False, ("memory",), False, True),
+    "hermes-hindsight-recall2k": (False, ("memory",), False, True),
 }
 # the Hindsight plugin's config on top of server and bank (the memory study's amb_hermes_hybrid)
 # The plugin's note over recalled memories says "Do not call tools to look up information that is already
@@ -77,7 +79,9 @@ LOOKUP_PREAMBLE = (
     "hindsight_recall to check what you know about the customer and the people involved, the policies and "
     "rules that may apply, and whether later updates changed earlier facts or rules.")
 HINDSIGHT = {"hermes-hindsight": {"recall_sync": True}, "hermes-hindsight-tuned": {"recall_sync": True},
-             "hermes-hindsight-lookup": {"recall_sync": True, "recall_prompt_preamble": LOOKUP_PREAMBLE}}
+             "hermes-hindsight-lookup": {"recall_sync": True, "recall_prompt_preamble": LOOKUP_PREAMBLE},
+             "hermes-hindsight-syncretain": {"recall_sync": True, "retain_async": False},
+             "hermes-hindsight-recall2k": {"recall_sync": True, "recall_max_tokens": 2048}}
 # the bank's own settings, set before the stream starts: what to keep from each conversation and what
 # to learn across them, written for a help desk (no rule, customer or answer of this stream is in them)
 BANK_CONFIG = {"hermes-hindsight-tuned": {
@@ -180,7 +184,8 @@ class _Hermes:
         self.hindsight = HINDSIGHT.get(arm)
         self.bank, self.hs = "", None
         if self.hindsight is not None:
-            self.bank = f"triage-{arm}-{uuid.uuid4().hex[:8]}"
+            # TRIAGE_BANK: continue in an existing bank (with TRIAGE_SKIP_TICKETS) instead of a new one
+            self.bank = os.environ.get("TRIAGE_BANK") or f"triage-{arm}-{uuid.uuid4().hex[:8]}"
             key = self.key = _hs_key()
             self.hs = httpx.Client(base_url=os.environ["HINDSIGHT_HTTP_URL"].rstrip("/"), timeout=60,
                                    headers={"Authorization": f"Bearer {key}"} if key else {})
@@ -395,6 +400,19 @@ class _Hermes:
         self.trace = dest
 
 
+def skip_tickets(events: list[dict], n: int) -> list[dict]:
+    """The stream after its first n tickets and the announcements before them (TRIAGE_SKIP_TICKETS: an
+    earlier run already stored those in TRIAGE_BANK)."""
+    if n <= 0:
+        return events
+    seen = 0
+    for i, e in enumerate(events):
+        seen += e["type"] != "announcement"
+        if seen == n:
+            return events[i + 1:]
+    return []
+
+
 def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reasoning: str) -> dict:
     events = tb.stream(split)
     # TRIAGE_BANK_WAIT=idle (default): before the next event, wait until the bank has stored and
@@ -408,7 +426,7 @@ def run_stream(arm: str, split: str, max_tickets: int | None, model: str, reason
     ops = 0
     t_start = time.perf_counter()
     try:
-        for e in events:
+        for e in skip_tickets(events, int(os.environ.get("TRIAGE_SKIP_TICKETS", "0"))):  # grading still sees all events
             if max_tickets is not None and len(rows) >= max_tickets:
                 break
             if agent.home is None:

@@ -41,7 +41,8 @@ class DolphinBenchDataset(Dataset):
     task_type = "dolphinbench"
     metrics = (Metric("accuracy", "Passed"),)
     mode = "dolphinbench"
-    published = False
+    section = "interaction"
+    published = True
     links = [
         {"label": "Code", "url": "https://github.com/mem0ai/dolphinbench"},
         {"label": "Leaderboard", "url": "https://github.com/mem0ai/dolphinbench/tree/main/results"},

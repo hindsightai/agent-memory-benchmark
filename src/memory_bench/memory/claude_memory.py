@@ -39,8 +39,8 @@ class HermesHindsightProvider(_AgentSideMemory):
     description = "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench)."
 
 
-# Hermes' memory set-ups for CL-Bench (`clbench/systems/_amb/hermes.py`) and the triage mode
-# (`modes/triage.py`); each mode picks its arm by these names.
+# Hermes' memory set-ups for CL-Bench (`clbench/systems/_amb/hermes.py`), DolphinBench (`modes/dolphinbench.py`)
+# and the triage mode (`modes/triage.py`); each mode picks its arm by these names.
 class _HermesCLB(_AgentSideMemory):
     provider = "hermes"
     link = "https://github.com/NousResearch/hermes-agent"
@@ -61,7 +61,8 @@ class HermesRawlogProvider(_HermesCLB):
 class HermesRawlogLogProvider(_HermesCLB):
     name = "hermes-rawlog-log"
     variant = "hatchery-sessions-log"
-    description = "Hatchery's CL-Bench raw log: every past question verbatim, read with sessions_list/search/read/query."
+    description = ("Hatchery's raw log: the past verbatim, read with its tools (CL-Bench: sessions_list/search/read/query, "
+                   "DolphinBench: log_describe/search/query).")
 
 
 class HermesDefaultProvider(_HermesCLB):
@@ -92,3 +93,15 @@ class HermesHindsightLookupProvider(_HermesCLB):
     name = "hermes-hindsight-lookup"
     variant = "stock-plugin+lookup-preamble"
     description = "Triage: hermes-hindsight whose note over recalled memories asks the agent to look up the customer and later updates."
+
+
+class HermesHindsightSyncRetainProvider(_HermesCLB):
+    name = "hermes-hindsight-syncretain"
+    variant = "stock-plugin+sync-retain"
+    description = "Triage: hermes-hindsight that stores each conversation before moving on (retain_async off)."
+
+
+class HermesHindsightRecall2kProvider(_HermesCLB):
+    name = "hermes-hindsight-recall2k"
+    variant = "stock-plugin+recall-2048"
+    description = "Triage: hermes-hindsight with half the recalled memory per message (recall_max_tokens 2048)."

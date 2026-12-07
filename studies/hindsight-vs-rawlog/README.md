@@ -25,6 +25,57 @@ before this change do not.
 Costs: `cost_account.py` bills every call at the base rate and prints an upper bound for Haiku's >100K-prompt rate;
 per-call figures come from `reprice_haiku_tiers.py` over each run's logged calls.
 
+## Run the study setups
+
+All runs use Hermes with Claude Haiku 5.5 on the Claude subscription (`CLAUDE_CODE_OAUTH_TOKEN`), and the
+Hindsight setups a Hindsight server (`HINDSIGHT_HTTP_URL`, `HINDSIGHT_HTTP_KEY`). Paths are from the repo root.
+
+**DolphinBench**: one command per setup (Hindsight 4,096 / 1,024 / 8,192 recall tokens, raw log), plus how to
+build the bank, the raw-log store and the source-text plugin per persona, are in
+[`dolphinbench/README.md`](../../dolphinbench/README.md#run-the-memory-studys-set-ups). `--split` is the persona
+(morgan, alex, riley); `--memory hermes-hybrid` runs `isolated.py --setup hindsight-hybrid`,
+`--memory hermes-rawlog-log` runs `--setup rawlog-log`, and each test is graded by `judge_haiku.py`.
+
+**CL-Bench** (`database_exploration`, schedule `default`; Hermes runs on the host: `hermes` on PATH or
+`HERMES_BIN`). The plugin is copied once into a cached template home, so each plugin gets its own
+`CLB_HERMES_TEMPLATE`. The source-text plugin is built as in `dolphinbench/README.md`.
+
+```bash
+CLB=(CLB_HERMES_MODEL=claude-haiku-5-5 CLB_HERMES_REASONING=medium CLB_TOOL_SEARCH=off CLB_RUNS=5)
+HS=(CLB_HS_PROMPT="$(cat studies/hindsight-vs-rawlog/clb-prompt-mirror.txt)" CLB_MEMORY_STATUS=1)
+RUN=(uv run amb run --dataset clbench --split database_exploration --category default)
+
+# raw log
+env "${CLB[@]}" CLB_LOG_MCP=$PWD/dolphinbench/harness/log_mcp.py \
+  "${RUN[@]}" --memory hermes-rawlog-log --name hermes-rawlog-log-claude-haiku-5-5-fair
+# Hindsight as shipped (the plugin as a user installs it: CLB_HERMES_PLUGIN_DIR, default ~/.hermes/plugins/hindsight)
+env "${CLB[@]}" "${HS[@]}" \
+  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-claude-haiku-5-5-fair-shipped
+# Hindsight with source text
+env "${CLB[@]}" "${HS[@]}" CLB_HERMES_PLUGIN_DIR=$HOME/.cache/amb/hindsight-plugin-source-text \
+  CLB_HERMES_TEMPLATE=$HOME/.cache/amb/hermes-template-source-text \
+  CLB_HS_EXTRA='{"recall_types": ["world", "experience", "observation"], "recall_chunk_tokens": 4000}' \
+  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-claude-haiku-5-5-fair-source-text
+# Hindsight as shipped, recall capped at 1,024 tokens
+env "${CLB[@]}" CLB_RUNS=3 "${HS[@]}" CLB_HS_EXTRA='{"recall_max_tokens": 1024}' \
+  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-claude-haiku-5-5-fair-shipped-rmt1024
+```
+
+**TriageBench** (data: `git submodule update --init datasets`; Hermes on the host via `HERMES_BIN`, e.g.
+`~/.cache/amb/dolphinbench-hermes/.venv/bin/hermes`; the Hindsight plugin from `TRIAGE_PLUGIN_DIR`, default
+`~/.hermes/plugins/hindsight`). Model and effort are the mode's defaults (`claude-haiku-5-5`, `high`).
+
+```bash
+uv run amb run --dataset triagebench --split hidden-500 --memory hermes-rawlog --name h500-rawlog
+uv run amb run --dataset triagebench --split hidden-500 --memory hermes-hindsight --name h500-hindsight
+TRIAGE_BANK_WAIT=background \
+  uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight --name n1000-hindsight-bg
+uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight-recall2k --name n1000-recall2k
+```
+
+An interrupted Hindsight stream resumes in its bank: `TRIAGE_BANK=<bank> TRIAGE_SKIP_TICKETS=<tickets done>` with the
+same command (the bank name is in the result's `trg_bank`).
+
 ## TriageBench (background agents), merged from `feat/triagebench`
 
 - Runner and arms: `src/memory_bench/modes/triage.py`; dataset: `src/memory_bench/dataset/triagebench.py`

@@ -249,14 +249,16 @@ class EvalRunner:
                                 "bank", "bank_operations", "bank_wait_s", "trace")})
             elif task_type == "dolphinbench":
                 # Graded by DolphinBench's own checks on the app calls. A test whose exact checks
-                # pass but that also has judge checks is undecided (passed=None) until those are graded.
+                # pass but that also has judge checks is undecided (passed=None) until those are graded;
+                # the study's set-ups come back judged (judge_haiku.py's passed_proxy), which decides.
                 raw = answer_result.raw_response or {}
-                correct = raw.get("passed") is True
-                judge_reason = ("needs judge" if raw.get("passed") is None else "passed" if correct else "failed") + \
+                verdict = raw.get("passed_proxy", raw.get("passed"))
+                correct = verdict is True
+                judge_reason = ("needs judge" if verdict is None else "passed" if correct else "failed") + \
                     f" tools={raw.get('tools_called')}"
                 q.meta.update({f"db_{k}": raw.get(k) for k in
-                               ("passed", "passed_deterministic", "judge_checks", "calls", "tools_called",
-                                "upstream_sha", "hermes_sha")})
+                               ("passed", "passed_proxy", "passed_deterministic", "judge_checks", "judge_proxy", "calls",
+                                "tools_called", "setup", "model", "upstream_sha", "hermes_sha")})
             elif task_type == "retrieval":
                 # Belief-ID-scored datasets (PrecisionMemBench): the retrieved document
                 # set IS the answer — no LLM, no judge, and an empty result can be a

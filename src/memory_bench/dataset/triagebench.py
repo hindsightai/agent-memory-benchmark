@@ -35,7 +35,7 @@ from functools import cache
 from pathlib import Path
 
 from ..models import Document, Query
-from .base import Dataset
+from .base import Dataset, Metric
 
 ROOT = Path(__file__).resolve().parents[3] / "datasets" / "triagebench"
 SIZES = (100, 500, 1000)  # the stream's sizes: each is the start of the next, so they draw one curve
@@ -158,11 +158,15 @@ def resolution(ticket: dict) -> str:
 
 class TriageBenchDataset(Dataset):
     name = "triagebench"
+    display_name = "TriageBench"
     description = ("A background agent triages an ordered stream of support tickets; customer rules, recurring "
                    "issues, duplicates and rule changes are only in the stream's past.")
     splits = list(SPLITS)
     task_type = "triage"
-    published = False
+    metrics = (Metric("accuracy", "Tickets right"),)
+    mode = "triage"
+    section = "background"
+    published = True
 
     def categories(self, split: str) -> list[str]:
         return ["stream"]

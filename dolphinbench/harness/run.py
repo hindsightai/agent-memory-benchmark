@@ -71,7 +71,7 @@ def ensure() -> dict:
         hermes_marker.write_text(HERMES_SHA)
     return {
         **os.environ,
-        "HINDSIGHT_API_URL": os.environ["HINDSIGHT_HTTP_URL"],
+        "HINDSIGHT_API_URL": os.environ.get("HINDSIGHT_HTTP_URL", ""),   # the raw log needs no server
         "HINDSIGHT_API_KEY": os.environ.get("HINDSIGHT_HTTP_KEY", ""),
         "DOLPHINBENCH_APP_PYTHON": str(CHECKOUT / ".apps-venv/bin/python"),
     }

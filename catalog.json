@@ -39,6 +39,52 @@
       ],
       "compare_by": []
     },
+    "clbench": {
+      "display_name": "CL-Bench",
+      "description": "Continual Learning Bench: does memory make an agent better at a task over a run of instances?",
+      "task": "Environment reward",
+      "splits": [
+        "database_exploration"
+      ],
+      "score_type": "accuracy",
+      "mode": "clbench",
+      "section": "deep-work",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Mean reward",
+          "unit": "ratio",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
+      "compare_by": []
+    },
+    "dolphinbench": {
+      "display_name": "DolphinBench",
+      "description": "DolphinBench: does an assistant act on what it remembers? Graded on the app calls it makes.",
+      "task": "App calls checked",
+      "splits": [
+        "morgan",
+        "alex",
+        "riley"
+      ],
+      "score_type": "accuracy",
+      "mode": "dolphinbench",
+      "section": "interaction",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Passed",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
+      "compare_by": []
+    },
     "lifebench": {
       "display_name": "LifeBench",
       "description": "Long-horizon multi-source personalized memory benchmark across 10 users.",
@@ -339,6 +385,36 @@
       ],
       "compare_by": []
     },
+    "triagebench": {
+      "display_name": "TriageBench",
+      "description": "A background agent triages an ordered stream of support tickets; customer rules, recurring issues, duplicates and rule changes are only in the stream's past.",
+      "task": "Exact match",
+      "splits": [
+        "smoke",
+        "stream",
+        "stream-100",
+        "stream-500",
+        "stream-1000",
+        "hidden",
+        "hidden-100",
+        "hidden-500",
+        "hidden-1000"
+      ],
+      "score_type": "accuracy",
+      "mode": "triage",
+      "section": "background",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Tickets right",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
+      "compare_by": []
+    },
     "vidore-v3-markdown": {
       "display_name": "ViDoRe V3 (page text)",
       "description": "ViDoRe V3, 8 enterprise PDF tasks (EN + FR) as the page markdown the dataset ships, one text document per page; text-to-page search in 6 query languages.",
@@ -553,6 +629,56 @@
         "stock-plugin": {
           "key": "hermes-hindsight",
           "description": "Hermes with the Hindsight plugin, installed and configured as a user does (dolphinbench).",
+          "kind": "local"
+        },
+        "none": {
+          "key": "hermes-none",
+          "description": "Hermes, nothing carried over: a fresh home for every question or event.",
+          "kind": "local"
+        },
+        "session_search": {
+          "key": "hermes-rawlog",
+          "description": "Hermes keeps its session store and searches it (session_search), told to by the raw-log prompt.",
+          "kind": "local"
+        },
+        "hatchery-sessions-log": {
+          "key": "hermes-rawlog-log",
+          "description": "Hatchery's raw log: the past verbatim, read with its tools (CL-Bench: sessions_list/search/read/query, DolphinBench: log_describe/search/query).",
+          "kind": "local"
+        },
+        "builtin-memory+session_search": {
+          "key": "hermes-default",
+          "description": "Hermes as shipped: built-in memory (MEMORY.md / USER.md) and session_search, kept across questions.",
+          "kind": "local"
+        },
+        "hindsight-plugin:context": {
+          "key": "hermes-inject",
+          "description": "Hindsight plugin: auto-retain, recall on the current message injected, no memory tools.",
+          "kind": "local"
+        },
+        "hindsight-plugin:hybrid": {
+          "key": "hermes-hybrid",
+          "description": "Hindsight plugin: auto-retain, recall on the current message injected, and its tools.",
+          "kind": "local"
+        },
+        "stock-plugin+missions": {
+          "key": "hermes-hindsight-tuned",
+          "description": "Triage: hermes-hindsight with the bank's retain and observations missions set for a help desk.",
+          "kind": "local"
+        },
+        "stock-plugin+lookup-preamble": {
+          "key": "hermes-hindsight-lookup",
+          "description": "Triage: hermes-hindsight whose note over recalled memories asks the agent to look up the customer and later updates.",
+          "kind": "local"
+        },
+        "stock-plugin+sync-retain": {
+          "key": "hermes-hindsight-syncretain",
+          "description": "Triage: hermes-hindsight that stores each conversation before moving on (retain_async off).",
+          "kind": "local"
+        },
+        "stock-plugin+recall-2048": {
+          "key": "hermes-hindsight-recall2k",
+          "description": "Triage: hermes-hindsight with half the recalled memory per message (recall_max_tokens 2048).",
           "kind": "local"
         }
       }

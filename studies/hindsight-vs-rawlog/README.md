@@ -22,14 +22,6 @@ log alone gets Hatchery's search-first prompt and the memory-status line). Each 
 (`settings` in CL Bench results; `toolsets`, `tool_search`, `prompt_suffix` in DolphinBench results); results from
 before this change do not.
 
-Known biases, both against Hindsight:
-- The DolphinBench banks behind the published runs (`memstudy-dolphin-{alex,morgan,riley}`) were filled in parallel
-  batches and stamped with the fill date, not each message's story date. `dolphinbench/harness/load_ts.py` fills in
-  story order with story dates; a 120-test check on such a bank showed no gain, within noise.
-- On CL Bench the Hindsight arms get one more turn per question (`STOCK_TURN`, the graded result) so the plugin can
-  retain it; its tokens and time are in their cost and time. Rows now also report it on its own
-  (`feedback_seconds`, `feedback_cost_usd`, `feedback_input_tokens`).
-
 Costs: `cost_account.py` bills every call at the base rate and prints an upper bound for Haiku's >100K-prompt rate;
 per-call figures come from `reprice_haiku_tiers.py` over each run's logged calls.
 

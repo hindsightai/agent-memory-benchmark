@@ -73,19 +73,19 @@ HS_ENV=(AMB_TOOL_SEARCH=off AMB_TOOLSETS=dolphinbench-apps,memory DOLPHINBENCH_B
 
 # Hindsight, recall budget 4,096 tokens (the plugin's default)
 env "${HS_ENV[@]}" AMB_HS_EXTRA='{"recall_types": ["world", "experience", "observation"], "recall_chunk_tokens": 4000}' \
-  uv run amb run --dataset dolphinbench --split morgan --memory hermes-hybrid --name hermes-hybrid-haiku
+  uv run amb run --dataset dolphinbench --split morgan --memory hermes-hybrid --name hermes-hybrid
 
 # Hindsight, recall budget 1,024 tokens
 env "${HS_ENV[@]}" AMB_HS_EXTRA='{"recall_types": ["world", "experience", "observation"], "recall_chunk_tokens": 4000, "recall_max_tokens": 1024}' \
-  uv run amb run --dataset dolphinbench --split morgan --memory hermes-hybrid --name hermes-hybrid-haiku-rmt1024
+  uv run amb run --dataset dolphinbench --split morgan --memory hermes-hybrid --name hermes-hybrid-recall1024
 
 # Hindsight, recall budget 8,192 tokens
 env "${HS_ENV[@]}" AMB_HS_EXTRA='{"recall_types": ["world", "experience", "observation"], "recall_chunk_tokens": 4000, "recall_max_tokens": 8192}' \
-  uv run amb run --dataset dolphinbench --split morgan --memory hermes-hybrid --name hermes-hybrid-haiku-rmt8192
+  uv run amb run --dataset dolphinbench --split morgan --memory hermes-hybrid --name hermes-hybrid-recall8192
 
 # raw log (its toolsets are fixed: the apps and the log)
 AMB_TOOL_SEARCH=off uv run amb run --dataset dolphinbench --split morgan --memory hermes-rawlog-log \
-  --name hermes-rawlog-log-haiku
+  --name hermes-rawlog-log
 ```
 
 `DOLPHINBENCH_MODEL` sets the agent model (default `claude-haiku-5-5`). Each row keeps the app calls,

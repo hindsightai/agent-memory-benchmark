@@ -1,7 +1,7 @@
 # Hindsight vs raw logs: study code
 
 Code for the comparison of Hindsight and Hatchery's raw log ("The bitter lesson for agent memory") on DolphinBench and
-CL Bench, both run in one real agent (Hermes) with one model (Claude Haiku 5.5, medium reasoning).
+CL Bench, both run in one real agent (Hermes) with one model (Claude Haiku 5.5: high reasoning on DolphinBench and TriageBench, medium on CL Bench).
 
 - Raw log, served to Hermes over MCP: `dolphinbench/harness/log_mcp.py` (`--kind log` = Hatchery's `log.ts`,
   `--kind sessions` = `sessions.ts`), check: `dolphinbench/harness/test_log_mcp_sessions.py`
@@ -47,18 +47,18 @@ RUN=(uv run amb run --dataset clbench --split database_exploration --category de
 
 # raw log
 env "${CLB[@]}" CLB_LOG_MCP=$PWD/dolphinbench/harness/log_mcp.py \
-  "${RUN[@]}" --memory hermes-rawlog-log --name hermes-rawlog-log-claude-haiku-5-5-fair
+  "${RUN[@]}" --memory hermes-rawlog-log --name hermes-rawlog-log
 # Hindsight as shipped (the plugin as a user installs it: CLB_HERMES_PLUGIN_DIR, default ~/.hermes/plugins/hindsight)
 env "${CLB[@]}" "${HS[@]}" \
-  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-claude-haiku-5-5-fair-shipped
+  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid
 # Hindsight with source text
 env "${CLB[@]}" "${HS[@]}" CLB_HERMES_PLUGIN_DIR=$HOME/.cache/amb/hindsight-plugin-source-text \
   CLB_HERMES_TEMPLATE=$HOME/.cache/amb/hermes-template-source-text \
   CLB_HS_EXTRA='{"recall_types": ["world", "experience", "observation"], "recall_chunk_tokens": 4000}' \
-  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-claude-haiku-5-5-fair-source-text
+  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-source
 # Hindsight as shipped, recall capped at 1,024 tokens
 env "${CLB[@]}" CLB_RUNS=3 "${HS[@]}" CLB_HS_EXTRA='{"recall_max_tokens": 1024}' \
-  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-claude-haiku-5-5-fair-shipped-rmt1024
+  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-recall1024
 ```
 
 **TriageBench** (data: `git submodule update --init datasets`; Hermes on the host via `HERMES_BIN`, e.g.
@@ -66,11 +66,11 @@ env "${CLB[@]}" CLB_RUNS=3 "${HS[@]}" CLB_HS_EXTRA='{"recall_max_tokens": 1024}'
 `~/.hermes/plugins/hindsight`). Model and effort are the mode's defaults (`claude-haiku-5-5`, `high`).
 
 ```bash
-uv run amb run --dataset triagebench --split hidden-500 --memory hermes-rawlog --name h500-rawlog
-uv run amb run --dataset triagebench --split hidden-500 --memory hermes-hindsight --name h500-hindsight
+uv run amb run --dataset triagebench --split hidden-500 --memory hermes-rawlog --name hermes-rawlog
+uv run amb run --dataset triagebench --split hidden-500 --memory hermes-hindsight --name hermes-hindsight
 TRIAGE_BANK_WAIT=background \
-  uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight --name n1000-hindsight-bg
-uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight-recall2k --name n1000-recall2k
+  uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight --name hermes-hindsight-background
+uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight-recall2k --name hermes-hindsight-recall2k
 ```
 
 An interrupted Hindsight stream resumes in its bank: `TRIAGE_BANK=<bank> TRIAGE_SKIP_TICKETS=<tickets done>` with the
@@ -79,7 +79,7 @@ same command (the bank name is in the result's `trg_bank`).
 ## TriageBench (background agents), merged from `feat/triagebench`
 
 - Runner and arms: `src/memory_bench/modes/triage.py`; dataset: `src/memory_bench/dataset/triagebench.py`
-  (data in the `datasets` submodule, branch `triagebench`); report: `scripts/triage_report.py`;
+  (data in the `datasets` submodule); report: `scripts/triage_report.py`;
   `triage/grade_trace.py` grades a trace's state.db, `triage/clockcheck.py` counts tickets run on the wrong day.
 - The raw-log arm here is Hatchery's prompt with Hermes's built-in `session_search`, not Hatchery's `sessions.ts` tools.
 - `hermes-hindsight-tuned` uses retain and observations missions written for this help desk: a labelled variant,

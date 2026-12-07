@@ -105,9 +105,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/clbench/hermes-hybrid/clbench/database_exploration.json",
+    "path": "outputs/clbench/hindsight/clbench/database_exploration.json",
     "dataset": "clbench",
-    "run_name": "hermes-hybrid",
+    "run_name": "hindsight",
     "memory": "hermes-hybrid",
     "mode": "clbench",
     "split": "database_exploration",
@@ -126,9 +126,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/clbench/hermes-hybrid-recall1024/clbench/database_exploration.json",
+    "path": "outputs/clbench/hindsight-recall-1k/clbench/database_exploration.json",
     "dataset": "clbench",
-    "run_name": "hermes-hybrid-recall1024",
+    "run_name": "hindsight-recall-1k",
     "memory": "hermes-hybrid",
     "mode": "clbench",
     "split": "database_exploration",
@@ -147,9 +147,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/clbench/hermes-hybrid-source/clbench/database_exploration.json",
+    "path": "outputs/clbench/hindsight-source-text/clbench/database_exploration.json",
     "dataset": "clbench",
-    "run_name": "hermes-hybrid-source",
+    "run_name": "hindsight-source-text",
     "memory": "hermes-hybrid",
     "mode": "clbench",
     "split": "database_exploration",
@@ -168,9 +168,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/clbench/hermes-rawlog-log/clbench/database_exploration.json",
+    "path": "outputs/clbench/raw-log/clbench/database_exploration.json",
     "dataset": "clbench",
-    "run_name": "hermes-rawlog-log",
+    "run_name": "raw-log",
     "memory": "hermes-rawlog-log",
     "mode": "clbench",
     "split": "database_exploration",
@@ -189,9 +189,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid/dolphinbench/alex.json",
+    "path": "outputs/dolphinbench/hindsight/dolphinbench/alex.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid",
+    "run_name": "hindsight",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "alex",
@@ -210,9 +210,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid/dolphinbench/morgan.json",
+    "path": "outputs/dolphinbench/hindsight/dolphinbench/morgan.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid",
+    "run_name": "hindsight",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "morgan",
@@ -231,9 +231,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid/dolphinbench/riley.json",
+    "path": "outputs/dolphinbench/hindsight/dolphinbench/riley.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid",
+    "run_name": "hindsight",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "riley",
@@ -252,9 +252,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/alex.json",
+    "path": "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/alex.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall1024",
+    "run_name": "hindsight-recall-1k",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "alex",
@@ -273,9 +273,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/morgan.json",
+    "path": "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/morgan.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall1024",
+    "run_name": "hindsight-recall-1k",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "morgan",
@@ -294,9 +294,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/riley.json",
+    "path": "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/riley.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall1024",
+    "run_name": "hindsight-recall-1k",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "riley",
@@ -315,9 +315,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/alex.json",
+    "path": "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/alex.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall8192-1",
+    "run_name": "hindsight-recall-8k",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "alex",
@@ -336,9 +336,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/morgan.json",
+    "path": "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/morgan.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall8192-1",
+    "run_name": "hindsight-recall-8k",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "morgan",
@@ -357,9 +357,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/riley.json",
+    "path": "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/riley.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall8192-1",
+    "run_name": "hindsight-recall-8k",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "riley",
@@ -378,9 +378,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/alex.json",
+    "path": "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/alex.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall8192-2",
+    "run_name": "hindsight-recall-8k-repeat",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "alex",
@@ -399,9 +399,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/morgan.json",
+    "path": "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/morgan.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall8192-2",
+    "run_name": "hindsight-recall-8k-repeat",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "morgan",
@@ -420,9 +420,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/riley.json",
+    "path": "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/riley.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-hybrid-recall8192-2",
+    "run_name": "hindsight-recall-8k-repeat",
     "memory": "hermes-hybrid",
     "mode": "dolphinbench",
     "split": "riley",
@@ -441,9 +441,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/alex.json",
+    "path": "outputs/dolphinbench/raw-log/dolphinbench/alex.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-rawlog-log-1",
+    "run_name": "raw-log",
     "memory": "hermes-rawlog-log",
     "mode": "dolphinbench",
     "split": "alex",
@@ -462,9 +462,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/morgan.json",
+    "path": "outputs/dolphinbench/raw-log/dolphinbench/morgan.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-rawlog-log-1",
+    "run_name": "raw-log",
     "memory": "hermes-rawlog-log",
     "mode": "dolphinbench",
     "split": "morgan",
@@ -483,9 +483,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/riley.json",
+    "path": "outputs/dolphinbench/raw-log/dolphinbench/riley.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-rawlog-log-1",
+    "run_name": "raw-log",
     "memory": "hermes-rawlog-log",
     "mode": "dolphinbench",
     "split": "riley",
@@ -504,9 +504,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/alex.json",
+    "path": "outputs/dolphinbench/raw-log-repeat/dolphinbench/alex.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-rawlog-log-2",
+    "run_name": "raw-log-repeat",
     "memory": "hermes-rawlog-log",
     "mode": "dolphinbench",
     "split": "alex",
@@ -525,9 +525,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/morgan.json",
+    "path": "outputs/dolphinbench/raw-log-repeat/dolphinbench/morgan.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-rawlog-log-2",
+    "run_name": "raw-log-repeat",
     "memory": "hermes-rawlog-log",
     "mode": "dolphinbench",
     "split": "morgan",
@@ -546,9 +546,9 @@
     "active_total": null
   },
   {
-    "path": "outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/riley.json",
+    "path": "outputs/dolphinbench/raw-log-repeat/dolphinbench/riley.json",
     "dataset": "dolphinbench",
-    "run_name": "hermes-rawlog-log-2",
+    "run_name": "raw-log-repeat",
     "memory": "hermes-rawlog-log",
     "mode": "dolphinbench",
     "split": "riley",
@@ -2004,84 +2004,84 @@
     "active_total": null
   },
   {
-    "path": "outputs/triagebench/hermes-hindsight/triage/hidden-500.json",
+    "path": "outputs/triagebench/hindsight/triage/hidden-500.json",
     "dataset": "triagebench",
-    "run_name": "hermes-hindsight",
+    "run_name": "hindsight",
     "memory": "hermes-hindsight",
     "mode": "triage",
     "split": "hidden-500",
-    "total_queries": 1,
-    "correct": 1,
+    "total_queries": 500,
+    "correct": 459,
     "accuracy": 0.918,
     "score_type": "accuracy",
     "ingestion_time_ms": 0.0,
     "ingested_docs": 0,
-    "avg_retrieve_time_ms": 27028200.0,
-    "avg_context_tokens": 6.0,
-    "category": null,
+    "avg_retrieve_time_ms": null,
+    "avg_context_tokens": null,
+    "category": "stream",
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
     "active_total": null
   },
   {
-    "path": "outputs/triagebench/hermes-hindsight-background/triage/hidden-1000.json",
+    "path": "outputs/triagebench/hindsight-back-to-back/triage/hidden-1000.json",
     "dataset": "triagebench",
-    "run_name": "hermes-hindsight-background",
+    "run_name": "hindsight-back-to-back",
     "memory": "hermes-hindsight",
     "mode": "triage",
     "split": "hidden-1000",
-    "total_queries": 1,
-    "correct": 1,
+    "total_queries": 1000,
+    "correct": 886,
     "accuracy": 0.886,
     "score_type": "accuracy",
     "ingestion_time_ms": 0.0,
     "ingested_docs": 0,
-    "avg_retrieve_time_ms": 29082300.0,
-    "avg_context_tokens": 6.0,
-    "category": null,
+    "avg_retrieve_time_ms": null,
+    "avg_context_tokens": null,
+    "category": "stream",
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
     "active_total": null
   },
   {
-    "path": "outputs/triagebench/hermes-rawlog/triage/hidden-1000.json",
+    "path": "outputs/triagebench/raw-log/triage/hidden-1000.json",
     "dataset": "triagebench",
-    "run_name": "hermes-rawlog",
+    "run_name": "raw-log",
     "memory": "hermes-rawlog",
     "mode": "triage",
     "split": "hidden-1000",
-    "total_queries": 1,
-    "correct": 1,
+    "total_queries": 1000,
+    "correct": 920,
     "accuracy": 0.92,
     "score_type": "accuracy",
     "ingestion_time_ms": 0.0,
     "ingested_docs": 0,
-    "avg_retrieve_time_ms": 28821500.0,
-    "avg_context_tokens": 7.0,
-    "category": null,
+    "avg_retrieve_time_ms": null,
+    "avg_context_tokens": null,
+    "category": "stream",
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
     "active_total": null
   },
   {
-    "path": "outputs/triagebench/hermes-rawlog/triage/hidden-500.json",
+    "path": "outputs/triagebench/raw-log/triage/hidden-500.json",
     "dataset": "triagebench",
-    "run_name": "hermes-rawlog",
+    "run_name": "raw-log",
     "memory": "hermes-rawlog",
     "mode": "triage",
     "split": "hidden-500",
-    "total_queries": 1,
-    "correct": 1,
+    "total_queries": 500,
+    "correct": 460,
     "accuracy": 0.92,
     "score_type": "accuracy",
     "ingestion_time_ms": 0.0,
     "ingested_docs": 0,
-    "avg_retrieve_time_ms": 13151000.0,
-    "avg_context_tokens": 7.0,
-    "category": null,
+    "avg_retrieve_time_ms": null,
+    "avg_context_tokens": null,
+    "category": "stream",
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,

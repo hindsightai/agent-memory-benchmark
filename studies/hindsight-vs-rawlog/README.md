@@ -47,18 +47,18 @@ RUN=(uv run amb run --dataset clbench --split database_exploration --category de
 
 # raw log
 env "${CLB[@]}" CLB_LOG_MCP=$PWD/dolphinbench/harness/log_mcp.py \
-  "${RUN[@]}" --memory hermes-rawlog-log --name hermes-rawlog-log
+  "${RUN[@]}" --memory hermes-rawlog-log --name raw-log
 # Hindsight as shipped (the plugin as a user installs it: CLB_HERMES_PLUGIN_DIR, default ~/.hermes/plugins/hindsight)
 env "${CLB[@]}" "${HS[@]}" \
-  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid
+  "${RUN[@]}" --memory hermes-hybrid --name hindsight
 # Hindsight with source text
 env "${CLB[@]}" "${HS[@]}" CLB_HERMES_PLUGIN_DIR=$HOME/.cache/amb/hindsight-plugin-source-text \
   CLB_HERMES_TEMPLATE=$HOME/.cache/amb/hermes-template-source-text \
   CLB_HS_EXTRA='{"recall_types": ["world", "experience", "observation"], "recall_chunk_tokens": 4000}' \
-  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-source
+  "${RUN[@]}" --memory hermes-hybrid --name hindsight-source-text
 # Hindsight as shipped, recall capped at 1,024 tokens
 env "${CLB[@]}" CLB_RUNS=3 "${HS[@]}" CLB_HS_EXTRA='{"recall_max_tokens": 1024}' \
-  "${RUN[@]}" --memory hermes-hybrid --name hermes-hybrid-recall1024
+  "${RUN[@]}" --memory hermes-hybrid --name hindsight-recall-1k
 ```
 
 **TriageBench** (data: `git submodule update --init datasets`; Hermes on the host via `HERMES_BIN`, e.g.
@@ -66,11 +66,11 @@ env "${CLB[@]}" CLB_RUNS=3 "${HS[@]}" CLB_HS_EXTRA='{"recall_max_tokens": 1024}'
 `~/.hermes/plugins/hindsight`). Model and effort are the mode's defaults (`claude-haiku-5-5`, `high`).
 
 ```bash
-uv run amb run --dataset triagebench --split hidden-500 --memory hermes-rawlog --name hermes-rawlog
-uv run amb run --dataset triagebench --split hidden-500 --memory hermes-hindsight --name hermes-hindsight
+uv run amb run --dataset triagebench --split hidden-500 --memory hermes-rawlog --name raw-log
+uv run amb run --dataset triagebench --split hidden-500 --memory hermes-hindsight --name hindsight
 TRIAGE_BANK_WAIT=background \
-  uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight --name hermes-hindsight-background
-uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight-recall2k --name hermes-hindsight-recall2k
+  uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight --name hindsight-back-to-back
+uv run amb run --dataset triagebench --split hidden-1000 --memory hermes-hindsight-recall2k --name hindsight-recall-2k-back-to-back
 ```
 
 An interrupted Hindsight stream resumes in its bank: `TRIAGE_BANK=<bank> TRIAGE_SKIP_TICKETS=<tickets done>` with the

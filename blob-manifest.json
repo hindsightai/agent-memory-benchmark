@@ -556,108 +556,108 @@
     "sha": "8279fa15f211b22a8771e4db5c5fd469f334152a37e7e23353b2de9671033121",
     "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/data/triagebench/stream-500/stats.json-nAzZZKP4wVtu1QoR7xxmEbM4XD28NB.gz"
   },
-  "outputs/clbench/hermes-hybrid-recall1024/clbench/database_exploration.json.gz": {
-    "sha": "9533c5ce528b2e10084aa361a5f6f010d4c0f8353b6891706d55af3765b2aaaf",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hermes-hybrid-recall1024/clbench/database_exploration.json-d3NBHDCnQyCIEeuVkZfMYFhMOouWJc.gz"
+  "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/alex.json.gz": {
+    "sha": "f105e59d2d03bdf5d9a389cff5abffd3b2a27c60aa528d8215e8e77b2fb986f1",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-1k/dolphinbench/alex.json-ILFRF7bjbB51UQL5vlKuQUW3PlgLVg.gz"
   },
-  "outputs/clbench/hermes-hybrid-source/clbench/database_exploration.json.gz": {
-    "sha": "74805d859583162bc74139f2e6dbe2e7dd53d5da2ab0077dd34b67905dea8c6d",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hermes-hybrid-source/clbench/database_exploration.json-SQkI59DRlQMLQKFBdu3BhjZ7R3ojpk.gz"
+  "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/morgan.json.gz": {
+    "sha": "86df90a766a11477106e2ac7e58e6431034dc99c8b141a2a9406aec4bf04d8df",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-1k/dolphinbench/morgan.json-B1khwfjl3OWVLyV6ACVbppB5D2cZzP.gz"
   },
-  "outputs/clbench/hermes-hybrid/clbench/database_exploration.json.gz": {
-    "sha": "7bb29ba0e3629beb8760a6ddbc318abb5a1c4bd56c825506bc964e713a26b0b4",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hermes-hybrid/clbench/database_exploration.json-oYp0n42Li54FKQP5vkKyahy8jwnCx2.gz"
+  "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/riley.json.gz": {
+    "sha": "2410d15734ff5c8080d87243f4b207110b7ea464cbe81c9f188377a45696c70e",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-1k/dolphinbench/riley.json-IAabI7N53IJnSYQfzyR1fdjuop9WPL.gz"
   },
-  "outputs/clbench/hermes-rawlog-log/clbench/database_exploration.json.gz": {
-    "sha": "e6acfe6a396888897f16046a29b0fe564b007d04edb15a5dea5da96cc672f44f",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hermes-rawlog-log/clbench/database_exploration.json-wSU7XvSVWCKUnSqHb8mIrxRUKpJaCI.gz"
+  "outputs/dolphinbench/hindsight/dolphinbench/alex.json.gz": {
+    "sha": "14afa90ce0165a14b4fd30cc43545be723bc0599198dd27a881c789c522547da",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight/dolphinbench/alex.json-GeFJ5IcgwZ9jcrkpRcnMvAdS8gYm0l.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/alex.json.gz": {
-    "sha": "41358bb0cbb6b056fd4fdb1cc0967fd849a21eb5baff85246045c08a52b76b3f",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/alex.json-Bfa1fqottKqlThwdxWjqmzjMBT6KqX.gz"
+  "outputs/dolphinbench/hindsight/dolphinbench/morgan.json.gz": {
+    "sha": "f6c7ecaa33b0bbaadf4422226f2b083555ab576206034e0272fc18914755ddcb",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight/dolphinbench/morgan.json-0xy5fRq0KzdnJl67WUyqzRZjGCUOEN.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/morgan.json.gz": {
-    "sha": "b9c582409540cd3c04f103d0484966f4f075dd86e45c7aeb93fa4f59ba6c6aa9",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/morgan.json-odS4DY0KcRnngRvUE0ElJniDT2G1dY.gz"
+  "outputs/dolphinbench/hindsight/dolphinbench/riley.json.gz": {
+    "sha": "1ab3810b3217fdc7272dc76409c22692856a6bf3b3d881ef9debdab6d47401fa",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight/dolphinbench/riley.json-JwGA98dxVia3TaFQ9mSbc74VTayKlV.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/riley.json.gz": {
-    "sha": "5051c5674aac4e675002bfbb293cffca64314e6a2f20afa904b0968564733653",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall1024/dolphinbench/riley.json-BHLqtOqmLDz4WTHppG4A99kJbx0FuZ.gz"
+  "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/alex.json.gz": {
+    "sha": "48e555f0af2e7b75726047c78d020ba8ca9025aa2b2041e21523e4d73397c780",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-8k/dolphinbench/alex.json-35QwoT7M4eWr4WB3FTTQ5M3JkDIjQZ.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/alex.json.gz": {
-    "sha": "2deec62433d3aeb16c0c441c31b8a00a4d7f39cf69eb68b452551db8926607c0",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/alex.json-F7GqHCmUrNwM7wG9vQs16arDHydA49.gz"
+  "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/morgan.json.gz": {
+    "sha": "ddd82426d26345f95a1ce232c7acd4c5f56c11b21ab137e50fc41a7efd935b6e",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-8k/dolphinbench/morgan.json-tJ0udBhAQU0sXXY5Pnui6lM53BIrMu.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/morgan.json.gz": {
-    "sha": "423d21e0cf683febb170b59d939b479d60d8682bb7ad78fc6d566fa95ba7780e",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/morgan.json-WgHOcmtVrxRsRVblDaGDUTbly87Rmj.gz"
+  "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/riley.json.gz": {
+    "sha": "4dcc0e4db6c7e5e0e7dce8e579d255d2f23210627395172a24d53f58e96228bd",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-8k/dolphinbench/riley.json-I0WdZe0jKZtRVtFz8ot0nqrk8CXe2Z.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/riley.json.gz": {
-    "sha": "b31c31c85d207ce3e92d176268dfdf80b31c068ceebd11b7dc27913de2e6b56a",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall8192-1/dolphinbench/riley.json-E2tYjweIn6lyrADu4IT1WdMbL7WUEJ.gz"
+  "outputs/dolphinbench/raw-log/dolphinbench/alex.json.gz": {
+    "sha": "2a54d9ebaca29808da1bfe6e67ee64c4b99a3432461f78cc4cd5567236aa0d96",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/raw-log/dolphinbench/alex.json-0Kwszp4ZUbIX9Q5ufGYzd1wb1TjSWn.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/alex.json.gz": {
-    "sha": "5f7c2afe7e979aab66b44bac2b91218f5402da3f2996de668d4f4bd69c56d685",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/alex.json-D7jxORPkz53GD4gztEt5v55BiIgiqy.gz"
+  "outputs/dolphinbench/raw-log/dolphinbench/morgan.json.gz": {
+    "sha": "ef44238a811d06095c8297a77a279aafb0220713e47fbf5a4bf8b115da760aa5",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/raw-log/dolphinbench/morgan.json-CUe19WOD1SdyGKcQzKcptGqHGtQKZC.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/morgan.json.gz": {
-    "sha": "0ac56eeb2e58e94bb0ac15a8c7fcff6f97f4cdf08b14528fd95b5623d63226b8",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/morgan.json-Wn43KRyhpB8RbOEmNKfZNFxmlm6v9P.gz"
+  "outputs/dolphinbench/raw-log/dolphinbench/riley.json.gz": {
+    "sha": "cb5d387844c8b298a2e5853d701d095dad4e69d3afbb54a9ff926fd5c3d104b0",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/raw-log/dolphinbench/riley.json-Ndi9jjb0m6Y609rm8jDJyUcLlolUFl.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/riley.json.gz": {
-    "sha": "d96ce09989272e0be2ae4452653f29d75816b66dfbf51519671c5d185bbbffb0",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid-recall8192-2/dolphinbench/riley.json-oNI5PAROprfF78fUAizIJUglOXK5fW.gz"
+  "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/alex.json.gz": {
+    "sha": "0707cccb9226e1047d73c72b0dd99299da8cc94fa90f2315617fc1b8c2989de9",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/alex.json-EXCjVJa8IVuGuDWgrfk8R5wdYeSygx.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid/dolphinbench/alex.json.gz": {
-    "sha": "db10718146f1a3e5bb53a9db2b6dc8ce8a564d8bf480440648ce44e5678645e8",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid/dolphinbench/alex.json-ZCbNjecQG6LsqbhB6IEB2JWqTWXndp.gz"
+  "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/morgan.json.gz": {
+    "sha": "6bf698fb536e756a8b838278ba0a553cde9751a013a2ed08b016b31dd6bac432",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/morgan.json-upZ5qk9RQbXUbwdhGcGW88mvdIIohj.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid/dolphinbench/morgan.json.gz": {
-    "sha": "1c43583732c7878821ac6eebebdba9ac298ed1f9a27f85b264a9a363feed7683",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid/dolphinbench/morgan.json-pDvkL1Glxg4Mzz9OO3Qn9HiYteBs5D.gz"
+  "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/riley.json.gz": {
+    "sha": "3b8dec946e329c7f26100381d3fedb5c21bf6c893f84ceaf1cc7d94d17b76534",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/riley.json-9nqxeOD5zVi6TKsM520r0BfYuoQaRx.gz"
   },
-  "outputs/dolphinbench/hermes-hybrid/dolphinbench/riley.json.gz": {
-    "sha": "7b0d3ab34791e75e7eeacb7f64c447a8f75adcea375a4e1cb396104e7fbd7846",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-hybrid/dolphinbench/riley.json-QPh0ySDTSAtBYNzUWeUYIBQtdWHpMd.gz"
+  "outputs/dolphinbench/raw-log-repeat/dolphinbench/alex.json.gz": {
+    "sha": "1628349892dfa58e5ca98e42584fd150e34525e08b016a91940d62201f0ae389",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/raw-log-repeat/dolphinbench/alex.json-oVX5HMsY6BhAFukEmj8EuzDszzDOnN.gz"
   },
-  "outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/alex.json.gz": {
-    "sha": "d2feb706d1a0651103d5215c966caaff8814042f15db6ebf38daebde5714ee8f",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/alex.json-3zzt7CoslCFSl9pgqsGapfHG3ixhAv.gz"
+  "outputs/dolphinbench/raw-log-repeat/dolphinbench/morgan.json.gz": {
+    "sha": "2e4a76dcaf3131d3012427afd3049a9340f1325d329d7ef6033869c084cabd66",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/raw-log-repeat/dolphinbench/morgan.json-Ah93Ss0SPvhl7GKf2Sn7qyICxvxSpw.gz"
   },
-  "outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/morgan.json.gz": {
-    "sha": "f90f5d967825973bdba89ab4d158d548289eb43d92a2a9e2796e7cd5d4436fa0",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/morgan.json-vnN60Os5k4Pq48VmHtYVLGT9fzYxI1.gz"
+  "outputs/dolphinbench/raw-log-repeat/dolphinbench/riley.json.gz": {
+    "sha": "e79e9ae0bf8ffdce98345420c5976592d4748d88dc322529f69f810aeed2e9b6",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/raw-log-repeat/dolphinbench/riley.json-hjgoCfUouObuD2owqOR5RFVRhUQwJS.gz"
   },
-  "outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/riley.json.gz": {
-    "sha": "dcaaff2f2599b63b130a86ed81bc74560c70f8debcd869eceea087adb94ba7b6",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-rawlog-log-1/dolphinbench/riley.json-36rlbruy8SYFN5rrksvsTioC7SLhM4.gz"
+  "outputs/clbench/hindsight-recall-1k/clbench/database_exploration.json.gz": {
+    "sha": "0b27c56ebf97175c830bb7f962a542c76b1dddc70d5d5a1130ea41d02780593b",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hindsight-recall-1k/clbench/database_exploration.json-d7FYGFfJeqVCgWqq9yF58F9W0Sq4XZ.gz"
   },
-  "outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/alex.json.gz": {
-    "sha": "3e7fa7e74909b3b933492c65d38c29bb075a405ecea10ba3ffdcd526a0824318",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/alex.json-5jbrnlK2qmjVfFpESAJkBmbtYz2u8d.gz"
+  "outputs/clbench/hindsight/clbench/database_exploration.json.gz": {
+    "sha": "df877620061518157bb187b47c5a013dca3190cfa5750c3cb4ab429177a31cf8",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hindsight/clbench/database_exploration.json-j7B6NiKSwAbzwziihiR1OwDrhGe8Yw.gz"
   },
-  "outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/morgan.json.gz": {
-    "sha": "899de9c931feda1443e87757c55775dc9df8abad9555ea5bbb6f9758096d5b4d",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/morgan.json-K0w6BGjHmCmhOXpXIbEBWA6yUMhPGm.gz"
+  "outputs/clbench/hindsight-source-text/clbench/database_exploration.json.gz": {
+    "sha": "283761d48025cc0ec1393305f79f203949cb76fbc11e3c90f5a4eb2bab812fba",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/hindsight-source-text/clbench/database_exploration.json-eEcqojtTx988eELWtgB0gj3x4TcSEl.gz"
   },
-  "outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/riley.json.gz": {
-    "sha": "e5537bf57ac828a73a6fd59af8670094fbecf737c21a80fa08daecd3ff3fa3c7",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dolphinbench/hermes-rawlog-log-2/dolphinbench/riley.json-2iXdHs6Sz74T2g8LL2SeM6ozhYUij1.gz"
+  "outputs/clbench/raw-log/clbench/database_exploration.json.gz": {
+    "sha": "9e577ff1902711f2110faea8b125fa2a974e961023510dd96b0f1d06225ab473",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/clbench/raw-log/clbench/database_exploration.json-11MEcfqQ33b1IF4FTFo5tJBaAF0oLA.gz"
   },
-  "outputs/triagebench/hermes-hindsight-background/triage/hidden-1000.json.gz": {
-    "sha": "524d997c0db2dbd69f9966e93b6567c89efed8f68a1de0c99cc1bb256ae3e7f7",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hermes-hindsight-background/triage/hidden-1000.json-7Catxyi3d9fHOjHkmwIte1xzfZvhso.gz"
+  "outputs/triagebench/hindsight/triage/hidden-500.json.gz": {
+    "sha": "a2427e967552c11e2f2d0bd141155c47c9ecfb439b1d980b0ad16b084677b3bc",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hindsight/triage/hidden-500.json-LIFOrzfoLGg3Wt5KWEZUSGlA9cgvkx.gz"
   },
-  "outputs/triagebench/hermes-hindsight/triage/hidden-500.json.gz": {
-    "sha": "b71372db817263f322d3ef2399e607347e8863c96d5a6236d47a09117f6dfc0c",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hermes-hindsight/triage/hidden-500.json-WQzUhumIfp3rSIDgDbQudJ20Cicd0r.gz"
+  "outputs/triagebench/hindsight-back-to-back/triage/hidden-1000.json.gz": {
+    "sha": "e9a5c302f4151306b98fa82f8288a0b65035eab233ec44bf16de5aada950e608",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hindsight-back-to-back/triage/hidden-1000.json-9OL2l05UfyayucvBm2bTrXgfWclAAL.gz"
   },
-  "outputs/triagebench/hermes-rawlog/triage/hidden-1000.json.gz": {
-    "sha": "3435c051301317c9267f0255de0d78c00564484cbcbd4f4f80a06d9030bdf9c2",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hermes-rawlog/triage/hidden-1000.json-ACFJTv9Fez4BHIUYsOneklH1L64HHN.gz"
+  "outputs/triagebench/raw-log/triage/hidden-500.json.gz": {
+    "sha": "c7946d66f33b02618f4c85b8f679865fcd0f7f9a0d3b902e22ba224a44c91a20",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/raw-log/triage/hidden-500.json-nWbcHLmJZ0vSMtFr3NhlLwmELd3VG3.gz"
   },
-  "outputs/triagebench/hermes-rawlog/triage/hidden-500.json.gz": {
-    "sha": "ea4c65e05416a53e12b6c6f9ae9516bc80ed50e554d720979e8dec4d674dc89f",
-    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hermes-rawlog/triage/hidden-500.json-zTvAXfCBA5yJUUMga5UQuZg3rhEWRY.gz"
+  "outputs/triagebench/raw-log/triage/hidden-1000.json.gz": {
+    "sha": "ada752aefb0b17ee15c9786efc2f178782b0726ff77566bd7c41e075ae713753",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/raw-log/triage/hidden-1000.json-YSCi24IUmEWkwilMAdMh0vdM2ItQFj.gz"
   }
 }

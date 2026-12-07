@@ -2046,6 +2046,27 @@
     "active_total": null
   },
   {
+    "path": "outputs/triagebench/hindsight-recall-2k-back-to-back/triage/hidden-1000.json",
+    "dataset": "triagebench",
+    "run_name": "hindsight-recall-2k-back-to-back",
+    "memory": "hermes-hindsight-recall2k",
+    "mode": "triage",
+    "split": "hidden-1000",
+    "total_queries": 1000,
+    "correct": 900,
+    "accuracy": 0.9,
+    "score_type": "accuracy",
+    "ingestion_time_ms": 0.0,
+    "ingested_docs": 0,
+    "avg_retrieve_time_ms": null,
+    "avg_context_tokens": null,
+    "category": "stream",
+    "mean_precision": null,
+    "mean_recall": null,
+    "active_passes": null,
+    "active_total": null
+  },
+  {
     "path": "outputs/triagebench/raw-log/triage/hidden-1000.json",
     "dataset": "triagebench",
     "run_name": "raw-log",

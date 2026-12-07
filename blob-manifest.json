@@ -659,5 +659,9 @@
   "outputs/triagebench/raw-log/triage/hidden-1000.json.gz": {
     "sha": "ada752aefb0b17ee15c9786efc2f178782b0726ff77566bd7c41e075ae713753",
     "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/raw-log/triage/hidden-1000.json-YSCi24IUmEWkwilMAdMh0vdM2ItQFj.gz"
+  },
+  "outputs/triagebench/hindsight-recall-2k-back-to-back/triage/hidden-1000.json.gz": {
+    "sha": "1647566cd5848cc125188fa1e66e4519d178aeb4c39cc153ed717685026c1533",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/triagebench/hindsight-recall-2k-back-to-back/triage/hidden-1000.json-1GggiTTNJ9Abyvw4GcYs8zyU6sVByd.gz"
   }
 }

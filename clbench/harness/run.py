@@ -163,6 +163,10 @@ def main() -> int:
     result = {
         "system": a.system, "task": a.task, "schedule": a.schedule, "run_index": a.run_index,
         "upstream_sha": UPSTREAM_SHA, "trace": str(trace_path),
+        # the arm settings parity depends on (unset = the arm's default)
+        "settings": {k: os.environ.get(k) for k in ("CLB_HERMES_MODEL", "CLB_HERMES_REASONING", "CLB_HS_PROMPT",
+                                                    "CLB_HS_EXTRA", "CLB_MEMORY_STATUS", "CLB_TOOL_SEARCH",
+                                                    "CLB_HERMES_PLUGIN_DIR", "AMB_PROMPT_SUFFIX")},
         **summarize(trace, stage_sizes(checkout, a.task, a.schedule)),
     }
     if bank := (trace.get("system_artifacts") or {}).get("hindsight_bank"):

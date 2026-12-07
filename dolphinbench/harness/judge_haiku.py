@@ -48,7 +48,6 @@ def grade(path: Path, force: bool) -> str:
             r["passed_proxy"] = bool(r.get("passed_deterministic")) if not r.get("judge_checks") else False
         else:
             spec = load_test(run.CHECKOUT / "tests" / r["persona"] / f"{r['id']}.yaml")
-            os.environ["DOLPHINBENCH_TODAY"] = str(spec["narrative_anchor_date"])
             v = grade_tool_trace(r["calls"], dict(spec["grade"]["config"]), spec["test"])
             r["passed_proxy"], r["judge_proxy"] = bool(v.get("passed")), v.get("details")
         path.write_text(json.dumps(r, indent=2, default=str))

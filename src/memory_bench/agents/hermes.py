@@ -147,8 +147,9 @@ def profile_config(run: Run) -> dict:
             "disabled_toolsets": [t for t, on in keep.items() if not on],
         },
     }
-    if os.environ.get("AMB_PROMPT_SUFFIX") and "system_prompt" in config["agent"]:   # experiments: same extra lines for every set-up
-        config["agent"]["system_prompt"] += "\n" + os.environ["AMB_PROMPT_SUFFIX"]
+    if os.environ.get("AMB_PROMPT_SUFFIX"):   # experiments: same extra lines for every set-up
+        prompt = config["agent"].get("system_prompt", "")
+        config["agent"]["system_prompt"] = (prompt + "\n" if prompt else "") + os.environ["AMB_PROMPT_SUFFIX"]
     if run.mcp_servers:
         config["mcp_servers"] = run.mcp_servers
     if s.startswith("hindsight"):

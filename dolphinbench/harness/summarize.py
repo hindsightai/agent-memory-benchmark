@@ -21,7 +21,9 @@ PRICES = json.loads((Path(__file__).with_name("prices.json")).read_text())
 def answer_cost(usage: dict, model: str) -> float:
     p = PRICES[model]
     read, write = usage.get("cache_read_tokens") or 0, usage.get("cache_write_tokens") or 0
-    fresh = (usage.get("input_tokens") or 0) - read - write
+    fresh = (usage.get("input_tokens") or 0) - read - write   # Hermes' input_tokens includes the cache
+    if fresh < 0:
+        raise ValueError(f"input_tokens below cache read + write ({usage}): check Hermes' usage fields")
     return (fresh * p["input"] + read * p["cache_read"] + write * p["cache_write"]
             + (usage.get("output_tokens") or 0) * p["output"])
 

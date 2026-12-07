@@ -236,7 +236,7 @@ class EvalRunner:
                 judge_reason = f"score={score:.4f} accuracy={raw.get('accuracy')}"
                 q.meta.update({f"clb_{k}": raw.get(k) for k in
                                ("accuracy", "queries_per_correct", "stages", "cost_usd", "wall_s",
-                                "instances", "upstream_sha", "trace", "hindsight_bank", "memory_cost")})
+                                "instances", "upstream_sha", "trace", "hindsight_bank", "memory_cost", "settings")})
             elif task_type == "triage":
                 # One whole triagebench stream, graded ticket by ticket by exact match: the score is
                 # the share of tickets with all four fields right.

@@ -106,7 +106,6 @@ def _grade(path: Path) -> str:
     if r.get("passed") is False:  # its exact checks already failed: the verdict is fail, the judge can't change it
         return f"skip {path.name}"
     spec = load_test(run.CHECKOUT / "tests" / r["persona"] / f"{r['id']}.yaml")
-    os.environ["DOLPHINBENCH_TODAY"] = str(spec["narrative_anchor_date"])
     verdict = grade_tool_trace(r["calls"], dict(spec["grade"]["config"]), spec["test"])
     r["passed"], r["judge"] = bool(verdict.get("passed")), verdict.get("details")
     path.write_text(json.dumps(r, indent=2, default=str))

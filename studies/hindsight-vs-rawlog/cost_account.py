@@ -107,6 +107,8 @@ def pct(xs, p):
 def agent_cost(u: dict, price: dict) -> float:
     cached, write = u.get("cache_read_tokens", 0), u.get("cache_write_tokens", 0)
     uncached = u["input_tokens"] - cached - write   # Hermes' input_tokens is the whole prompt, cache included
+    if uncached < 0:  # a Hermes that reports input without the cache would be billed twice for it
+        raise ValueError(f"input_tokens {u['input_tokens']} < cache read {cached} + write {write}: check Hermes' usage fields")
     return (uncached * price["input"] + cached * price["cached"] + write * price["cache_write"]
             + u["output_tokens"] * price["output"]) / M
 

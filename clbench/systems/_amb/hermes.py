@@ -357,6 +357,9 @@ class _HermesArm(ContinualLearningSystem):
             self._row = {"instance_id": query.instance_id, "instance_index": query.instance_index,
                          "seconds": 0.0, "turns": 0, "api_calls": 0, "input_tokens": 0,
                          "cached_input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0,
+                         # the turn that hands the result to memory (feedback_turn arms): included
+                         # in the totals above, and reported here so it can be taken out
+                         "feedback_seconds": 0.0, "feedback_cost_usd": 0.0, "feedback_input_tokens": 0,
                          "_log_offset": log.stat().st_size if log.exists() else 0}
         # the same prompt as the Claude Code arms (`ClaudeCodeSystem._build_prompt`, no memory line)
         parts = []
@@ -382,7 +385,12 @@ class _HermesArm(ContinualLearningSystem):
     def observe(self, observation: Observation, next_query: Optional[Query] = None) -> None:
         if observation_marks_instance_complete(observation) and self._sid:
             if self.feedback_turn:
+                r = self._row
+                before = (r["seconds"], r["cost_usd"], r["input_tokens"])
                 self._turn(STOCK_TURN.format(feedback=observation.content.strip()))
+                r["feedback_seconds"] += r["seconds"] - before[0]
+                r["feedback_cost_usd"] += r["cost_usd"] - before[1]
+                r["feedback_input_tokens"] += r["input_tokens"] - before[2]
             self._finish_question()
         content = observation.content.strip()
         if content:

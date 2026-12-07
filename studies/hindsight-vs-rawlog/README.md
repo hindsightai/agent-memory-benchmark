@@ -17,6 +17,21 @@ CL Bench, both run in one real agent (Hermes) with one model (Claude Haiku 5.5, 
 Fair-harness settings for both memories: tool search off (`AMB_TOOL_SEARCH=off`, `CLB_TOOL_SEARCH=off`), only the task
 tools and the setup's own memory tools (`AMB_TOOLSETS=dolphinbench-apps,memory` for Hindsight; the raw log is forced
 to `dolphinbench-apps,log`).
+CL Bench parity also needs `CLB_HS_PROMPT=clb-prompt-mirror.txt` and `CLB_MEMORY_STATUS=1` (without them the raw
+log alone gets Hatchery's search-first prompt and the memory-status line). Each result now saves these settings
+(`settings` in CL Bench results; `toolsets`, `tool_search`, `prompt_suffix` in DolphinBench results); results from
+before this change do not.
+
+Known biases, both against Hindsight:
+- The DolphinBench banks behind the published runs (`memstudy-dolphin-{alex,morgan,riley}`) were filled in parallel
+  batches and stamped with the fill date, not each message's story date. `dolphinbench/harness/load_ts.py` fills in
+  story order with story dates; a 120-test check on such a bank showed no gain, within noise.
+- On CL Bench the Hindsight arms get one more turn per question (`STOCK_TURN`, the graded result) so the plugin can
+  retain it; its tokens and time are in their cost and time. Rows now also report it on its own
+  (`feedback_seconds`, `feedback_cost_usd`, `feedback_input_tokens`).
+
+Costs: `cost_account.py` bills every call at the base rate and prints an upper bound for Haiku's >100K-prompt rate;
+per-call figures come from `reprice_haiku_tiers.py` over each run's logged calls.
 
 ## TriageBench (background agents), merged from `feat/triagebench`
 

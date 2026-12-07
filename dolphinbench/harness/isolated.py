@@ -99,6 +99,8 @@ def run_test(persona: str, test_id: str, memory: hermes.Memory, model: str) -> d
         "calls": calls, "checks": grade.get("checks", grade.get("assertions")),
         "transcript": result.transcript, "hs_extra": os.environ.get("AMB_HS_EXTRA", ""),
         "hs_prompt": os.environ.get("AMB_HS_PROMPT", ""), "hs_plugin": os.environ.get("AMB_HS_PLUGIN_DIR", ""),
+        "toolsets": os.environ.get("AMB_TOOLSETS", ""), "tool_search": os.environ.get("AMB_TOOL_SEARCH", ""),
+        "prompt_suffix": os.environ.get("AMB_PROMPT_SUFFIX", ""),
         "upstream_sha": run.UPSTREAM_SHA, "hermes_image": os.environ.get("AMB_HERMES_IMAGE", "amb-hermes"),
     }
 

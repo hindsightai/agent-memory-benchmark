@@ -751,6 +751,47 @@
       "kind": "cloud",
       "link": "https://supermemory.ai",
       "logo": "https://www.google.com/s2/favicons?sz=32&domain=supermemory.ai"
+    },
+    "ai-memory-book": {
+      "link": "https://github.com/Afloat16/AI-Memory-Book",
+      "logo": null,
+      "variants": {
+        "native": {
+          "key": "ai-memory-book",
+          "description": "Local SQLite FTS5 memory with source-addressed native lexical retrieval; no models.",
+          "kind": "local"
+        },
+        "tagged": {
+          "key": "ai-memory-book-tagged",
+          "description": "Local lexical recall with caller tags, inferred note subjects and states, and prefix filtering.",
+          "kind": "local"
+        },
+        "subject": {
+          "key": "ai-memory-book-subject",
+          "description": "Local tagged lexical retrieval with short heading aliases.",
+          "kind": "local"
+        },
+        "knowledge": {
+          "key": "ai-memory-book-knowledge",
+          "description": "Local native lexical document retrieval with exact source spans and token budgets.",
+          "kind": "local"
+        },
+        "routed": {
+          "key": "ai-memory-book-routed",
+          "description": "Single-document lexical routing followed by MemoryBook page recall and exact source windows.",
+          "kind": "local"
+        },
+        "passage": {
+          "key": "ai-memory-book-passage",
+          "description": "Named-source FTS5 routing and distributed lexical excerpts from MemoryBook sessions.",
+          "kind": "local"
+        },
+        "identity": {
+          "key": "ai-memory-book-identity",
+          "description": "Local subject lookup with short alias phrases and relationship target protection.",
+          "kind": "local"
+        }
+      }
     }
   }
 }

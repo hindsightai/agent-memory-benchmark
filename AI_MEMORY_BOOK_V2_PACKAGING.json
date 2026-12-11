@@ -1,0 +1,72 @@
+{
+  "purpose": "Verify deterministic publication transformation and one appended manifest row against the complete hosted official result.",
+  "base_amb_commit": "100c6c0725645b2a3199bf972fb0ad42ded1d0bd",
+  "hosted_run_url": "https://github.com/Afloat16/AI-Memory-Book/actions/runs/48710633761",
+  "hosted_source_commit": "e2c67181250f302601c2b2b453bfcbbd6f81a41b",
+  "artifact_id": 16486666220,
+  "artifact_zip_sha256": "84d1ec5cae8a442bf40689a602ea37ebed4e53f97790dce1da8cf651a2927de1",
+  "artifact_files_verified": 8,
+  "hosted_execution_sha256": "6729e17a3dd88402a09a2ca48531adf6039bfa4dfe754392608417c917ea938b",
+  "raw_result_gzip_sha256": "c7a6d439657e9191d343a3ce8d2d294c63ad7f59dbcaad60c853f6b1dd365102",
+  "raw_result_sha256": "523ff563654c3ea4a51928c799123615d42d859f3a5bf5fe379fca848c9aaae9",
+  "provider_sha256": "8773283ef97feee25842b5ea3b7897a2ea866ebb1cfbdd717d728300d4092efb",
+  "publication_path": "outputs/legalbench-rag/ai-memory-book-sections-v2/retrieval/mini.json.gz",
+  "publication_gzip_sha256": "19480166cb3e28db59cbab7a6ce6905355b4703a60a9f58270855363fac7e374",
+  "publication_gzip_bytes": 1888182,
+  "publication_transformation": {
+    "removed_raw_response_fields": 776,
+    "removed_nonnull_raw_responses": 0,
+    "gzip_mtime": 0,
+    "gzip_compresslevel": 9,
+    "standard_averages_recomputed_and_unchanged": true,
+    "all_other_fields_exactly_equal": true,
+    "all_query_records_verified": 776
+  },
+  "manifest": {
+    "before_rows": 94,
+    "after_rows": 95,
+    "all_existing_rows_unchanged": true,
+    "before_sha256": "338ca2c10221a278339fd5c3bb16d6d3542fb64e2dcfe1c719f8fba927a8643e",
+    "after_sha256": "eaabcbac22e27b8d3dfdc3eaa87f747c05b6fb7046049d0a67197012a9dd4fb0",
+    "added_row": {
+      "path": "outputs/legalbench-rag/ai-memory-book-sections-v2/retrieval/mini.json",
+      "dataset": "legalbench-rag",
+      "run_name": "ai-memory-book-sections-v2",
+      "memory": "ai-memory-book-sections-v2",
+      "mode": "retrieval",
+      "split": "mini",
+      "total_queries": 776,
+      "correct": 703,
+      "accuracy": 0.8640706447935782,
+      "score_type": "recall@5",
+      "ingestion_time_ms": 44085.8,
+      "ingested_docs": 714,
+      "avg_retrieve_time_ms": 58.4,
+      "avg_context_tokens": 3434.5,
+      "category": null,
+      "mean_precision": null,
+      "mean_recall": null,
+      "active_passes": null,
+      "active_total": null
+    }
+  },
+  "source_audit": {
+    "normal_and_optimized_equal": true,
+    "score": 0.8640706447935782,
+    "questions": 776,
+    "documents": 714,
+    "max_joined_tokens": 4096,
+    "audit_contract_tests_passed": 12,
+    "persisted_originals_verified": 714,
+    "canonical_stored_source_receipt_sha256": "4114dad7fdedff203766fa28427d29a618afb25ead9082a9895aa3480f650732"
+  },
+  "observed_counts": {
+    "positive_marked_character_overlap": 703,
+    "complete_marked_character_coverage": 534
+  },
+  "limitations": [
+    "Published-format result prepared for maintainer review; no accepted leaderboard rank is implied.",
+    "The 509-question check was exposed historical material, not a new hidden holdout.",
+    "Hosted timings include actual provider and receipt overhead; cross-host speed improvement is not established."
+  ]
+}

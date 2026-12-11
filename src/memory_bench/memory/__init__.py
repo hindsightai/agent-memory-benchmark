@@ -1,4 +1,5 @@
 from .base import MemoryProvider
+from .atmem import AtMemMemoryProvider
 from .bm25 import BM25MemoryProvider
 from .cognee import CogneeMemoryProvider
 from .hindsight import HindsightCloudMemoryProvider, HindsightHTTPMemoryProvider, HindsightMemoryProvider
@@ -21,6 +22,7 @@ from .claude_memory import (ClaudeStockHindsightProvider, ClaudeStockProvider, H
 
 REGISTRY: dict[str, type[MemoryProvider]] = {
     "vanilla": NoMemoryProvider,
+    "atmem": AtMemMemoryProvider,
     "hindsight-coding": HsCodingProvider,
     "claude-stock": ClaudeStockProvider,
     "claude-stock-hindsight": ClaudeStockHindsightProvider,

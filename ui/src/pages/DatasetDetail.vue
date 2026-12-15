@@ -297,6 +297,8 @@ const toggleArm = k => { openArms.value = { ...openArms.value, [k]: !openArms.va
 // (the dataset's compare_by fields, e.g. agent + model) are averaged. No-memory points are the baseline.
 const metrics   = computed(() => metricsOf(catDs.value))
 const compareBy = computed(() => catDs.value?.compare_by ?? [])
+// Unverified rows carry their number in `accuracy`: label and format it as the benchmark's headline does.
+const extHeadline = computed(() => metrics.value[0]?.key === 'accuracy' ? metrics.value[0] : null)
 const HARNESS = {
   'claude-code': { logo: '/img/harness/claude-code.png' },
   codex:         { logo: '/img/harness/codex.svg' },
@@ -704,7 +706,7 @@ function hasCategoryData(local, split) {
                 <TableHeader>
                   <TableRow>
                     <TableHead :sortable="true" @click="toggleExtSort('memory')">Memory{{ sortIcon('memory', extSortCol, extSortDir) }}</TableHead>
-                    <TableHead :sortable="true" :right="true" @click="toggleExtSort('accuracy')">{{ sLabel }}{{ sortIcon('accuracy', extSortCol, extSortDir) }}</TableHead>
+                    <TableHead :sortable="true" :right="true" @click="toggleExtSort('accuracy')">{{ extHeadline?.label ?? sLabel }}{{ sortIcon('accuracy', extSortCol, extSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(external)" :sortable="true" :right="true" @click="toggleExtSort('mean_precision')">Precision{{ sortIcon('mean_precision', extSortCol, extSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(external)" :sortable="true" :right="true" @click="toggleExtSort('mean_recall')">Recall{{ sortIcon('mean_recall', extSortCol, extSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(external)" :sortable="true" :right="true" @click="toggleExtSort('active_passes')">Active{{ sortIcon('active_passes', extSortCol, extSortDir) }}</TableHead>
@@ -725,7 +727,7 @@ function hasCategoryData(local, split) {
                       <div v-if="item.comment" class="text-sm text-muted-foreground/85 mt-0.5">{{ item.comment }}</div>
                     </TableCell>
                     <TableCell :right="true" class="font-semibold">
-                      {{ fmtS(item.accuracy, item.score_type) }}
+                      {{ extHeadline ? fmtMetric(item.accuracy, extHeadline) : fmtS(item.accuracy, item.score_type) }}
                     </TableCell>
                     <TableCell v-if="hasRetrievalMetrics(external)" :right="true">{{ item.mean_precision != null ? item.mean_precision.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(external)" :right="true">{{ item.mean_recall != null ? item.mean_recall.toFixed(2) : '—' }}</TableCell>

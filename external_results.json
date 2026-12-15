@@ -2302,5 +2302,93 @@
         "comment": "Character recall@5 on the official LegalBench-RAG mini set (776 questions, 714 contracts, no file names), as published in Conare's table (data as of 9 November 2026). Run and published by Conare."
       }
     ]
+  },
+  "clbench": {
+    "database_exploration": [
+      {
+        "memory": "Claude Code \u00b7 Claude Sonnet 4.6",
+        "accuracy": 0.5513,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Claude Code (headless, one ongoing conversation for all 40 questions, auto-compaction). Model Claude Sonnet 4.6, default reasoning. 5 runs; cumulative reward 22.053/40, gain over stateless +0.346."
+      },
+      {
+        "memory": "Mem0 \u00b7 GPT-5.4",
+        "accuracy": 0.431,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Mem0: memories extracted each step, top-10 retrieved. Model GPT-5.4, default reasoning. 5 runs; cumulative reward 17.240/40, gain over stateless +0.323."
+      },
+      {
+        "memory": "ICL \u00b7 Claude Opus 4.7",
+        "accuracy": 0.3913,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Full-context ICL: the whole history of past questions stays in the prompt. Model Claude Opus 4.7, default reasoning. 5 runs; cumulative reward 15.653/40, gain over stateless +0.240."
+      },
+      {
+        "memory": "ICL \u00b7 Gemini 3 Flash",
+        "accuracy": 0.3757,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Full-context ICL: the whole history of past questions stays in the prompt. Model Gemini 3 Flash, default reasoning. 5 runs; cumulative reward 15.027/40, gain over stateless +0.287."
+      },
+      {
+        "memory": "ICL \u00b7 Claude Sonnet 4.6",
+        "accuracy": 0.3753,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Full-context ICL: the whole history of past questions stays in the prompt. Model Claude Sonnet 4.6, default reasoning. 5 runs; cumulative reward 15.013/40, gain over stateless +0.212."
+      },
+      {
+        "memory": "ICL \u00b7 GPT-5.4",
+        "accuracy": 0.347,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Full-context ICL: the whole history of past questions stays in the prompt. Model GPT-5.4, default reasoning. 5 runs; cumulative reward 13.880/40, gain over stateless +0.209."
+      },
+      {
+        "memory": "ICL Notepad \u00b7 GPT-5.4",
+        "accuracy": 0.3093,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "ICL Notepad: the model keeps its own notes, injected at each step. Model GPT-5.4, default reasoning. 5 runs; cumulative reward 12.373/40, gain over stateless +0.159."
+      },
+      {
+        "memory": "ICL \u00b7 Gemini 3.1 Pro",
+        "accuracy": 0.289,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Full-context ICL: the whole history of past questions stays in the prompt. Model Gemini 3.1 Pro, default reasoning. 5 runs; cumulative reward 11.560/40, gain over stateless +0.171."
+      },
+      {
+        "memory": "ICL Notepad \u00b7 Claude Sonnet 4.6",
+        "accuracy": 0.275,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "ICL Notepad: the model keeps its own notes, injected at each step. Model Claude Sonnet 4.6, default reasoning. 5 runs; cumulative reward 11.000/40, gain over stateless +0.092."
+      },
+      {
+        "memory": "Codex \u00b7 GPT-5.4",
+        "accuracy": 0.24,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "Codex CLI (headless, one ongoing conversation for all 40 questions, auto-compaction). Model GPT-5.4, default reasoning. 1 run; cumulative reward 9.600/40, gain over stateless +0.153."
+      },
+      {
+        "memory": "ICL Notepad \u00b7 Gemini 3.1 Pro",
+        "accuracy": 0.213,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "ICL Notepad: the model keeps its own notes, injected at each step. Model Gemini 3.1 Pro, default reasoning. 5 runs; cumulative reward 8.520/40, gain over stateless +0.108."
+      },
+      {
+        "memory": "ACE \u00b7 GPT-5.4",
+        "accuracy": 0.1963,
+        "source_url": "https://arxiv.org/abs/2606.05661",
+        "source_label": "CL-Bench paper, Table 5 (arXiv:2606.05661)",
+        "comment": "ACE: a playbook of lessons updated after each question. Model GPT-5.4, default reasoning. 5 runs; cumulative reward 7.853/40, gain over stateless +0.060."
+      }
+    ]
   }
 }

@@ -227,6 +227,12 @@ function providerLabel(item) {
   return (info?.family ?? item.memory) + (info?.variant ? ' · ' + info.variant : '')
 }
 
+// "hermes:claude-haiku-5-5:medium" → "claude-haiku-5-5 · medium effort"; the agent is already the row's name.
+function runModel(answerLlm) {
+  const [, model, effort] = answerLlm.split(':')
+  return model ? model + (effort ? ` · ${effort} effort` : '') : answerLlm
+}
+
 const openExt = url => window.open(url, '_blank', 'noopener')
 const sortLocal = items => sortItems(items, localSortCol.value, localSortDir.value)
 const sortExt   = items => sortItems(items, extSortCol.value, extSortDir.value)
@@ -621,6 +627,7 @@ function hasCategoryData(local, split) {
                         <Badge v-else-if="providerByKey[item.memory]?.variant && !item.memory.startsWith('hindsight')" variant="secondary">{{ providerByKey[item.memory].variant }}</Badge>
                         <Badge v-if="item.average_of" variant="secondary">mean of {{ item.average_of }} splits</Badge>
                       </div>
+                      <div v-if="item.answer_llm" class="text-sm text-muted-foreground/85 mt-0.5">{{ runModel(item.answer_llm) }}</div>
                     </TableCell>
                     <TableCell :right="true">{{ item.total_queries ?? '—' }}</TableCell>
                     <TableCell :right="true">{{ item.correct ?? '—' }}</TableCell>

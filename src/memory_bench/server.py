@@ -147,6 +147,7 @@ def _list_results(published_only: bool = False) -> list[dict]:
             avg_context_tokens = _extract("avg_context_tokens")
             category = _extract("category")
             score_type = _extract("score_type")
+            answer_llm = _extract("answer_llm")
             # Dataset-specific headline metrics (see Dataset.summary_metrics). Absent for
             # most datasets; the viewer only shows the columns it finds.
             mean_precision = _extract("mean_precision")
@@ -156,6 +157,7 @@ def _list_results(published_only: bool = False) -> list[dict]:
         except Exception:
             memory_provider = run_name
             total_queries = correct = accuracy = ingestion_time_ms = ingested_docs = category = score_type = None
+            answer_llm = None
             mean_precision = mean_recall = active_passes = active_total = None
         split_name = parts[3].removesuffix(".json.gz").removesuffix(".json")
         # Path exposed to the viewer always uses .json (server serves .gz transparently)
@@ -181,6 +183,8 @@ def _list_results(published_only: bool = False) -> list[dict]:
             "mean_recall": float(mean_recall) if mean_recall and mean_recall != "null" else None,
             "active_passes": int(active_passes) if active_passes and active_passes != "null" else None,
             "active_total": int(active_total) if active_total and active_total != "null" else None,
+            # The model that ran the questions, "<agent>:<model>[:<effort>]" (e.g. "hermes:claude-haiku-5-5:medium").
+            "answer_llm": answer_llm if answer_llm and answer_llm != "null" else None,
         })
         # Coding datasets (sdebench) report agent metrics per-result, not top-level. Read the full file
         # and aggregate them so the dataset page can show interventions/cost/turns/tokens instead of the

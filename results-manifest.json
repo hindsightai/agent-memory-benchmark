@@ -18,7 +18,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/beam/hindsight/single-query/100k.json",
@@ -39,7 +40,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/beam/hindsight/single-query/10m.json",
@@ -60,7 +62,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/beam/hindsight/single-query/1m.json",
@@ -81,7 +84,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/beam/hindsight/single-query/500k.json",
@@ -102,7 +106,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/clbench/hindsight/clbench/database_exploration.json",
@@ -123,7 +128,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:medium"
   },
   {
     "path": "outputs/clbench/hindsight-recall-1k/clbench/database_exploration.json",
@@ -144,7 +150,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:medium"
   },
   {
     "path": "outputs/clbench/hindsight-source-text/clbench/database_exploration.json",
@@ -165,7 +172,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:medium"
   },
   {
     "path": "outputs/clbench/raw-log/clbench/database_exploration.json",
@@ -186,7 +194,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:medium"
   },
   {
     "path": "outputs/dolphinbench/hindsight/dolphinbench/alex.json",
@@ -207,7 +216,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight/dolphinbench/morgan.json",
@@ -228,7 +238,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight/dolphinbench/riley.json",
@@ -249,7 +260,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/alex.json",
@@ -270,7 +282,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/morgan.json",
@@ -291,7 +304,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/riley.json",
@@ -312,7 +326,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/alex.json",
@@ -333,7 +348,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/morgan.json",
@@ -354,7 +370,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/riley.json",
@@ -375,7 +392,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/alex.json",
@@ -396,7 +414,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/morgan.json",
@@ -417,7 +436,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/riley.json",
@@ -438,7 +458,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/raw-log/dolphinbench/alex.json",
@@ -459,7 +480,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/raw-log/dolphinbench/morgan.json",
@@ -480,7 +502,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/raw-log/dolphinbench/riley.json",
@@ -501,7 +524,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/raw-log-repeat/dolphinbench/alex.json",
@@ -522,7 +546,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/raw-log-repeat/dolphinbench/morgan.json",
@@ -543,7 +568,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/dolphinbench/raw-log-repeat/dolphinbench/riley.json",
@@ -564,7 +590,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/legalbench-rag/hindsight-filenames/retrieval/mini.json",
@@ -585,7 +612,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/legalbench-rag/hindsight-no-filenames/retrieval/mini.json",
@@ -606,7 +634,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/lifebench/hindsight/rag/en.json",
@@ -627,7 +656,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/lifebench/hybrid-search/rag/en.json",
@@ -648,7 +678,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/locomo/cognee/rag/locomo10.json",
@@ -669,7 +700,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/locomo/hybrid-search/rag/locomo10.json",
@@ -690,7 +722,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/locomo/locomo-hindsight/rag/locomo10.json",
@@ -711,7 +744,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/locomo-fixed/hindsight-gemma4/agent/locomo10.json",
@@ -732,7 +766,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/longmemeval/hindsight/rag/s.json",
@@ -753,7 +788,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/longmemeval/hybrid-search/rag/s.json",
@@ -774,7 +810,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/personamem/cognee/rag/32k.json",
@@ -795,7 +832,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/personamem/hindsight/rag/32k.json",
@@ -816,7 +854,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/personamem/hybrid-search/rag/32k.json",
@@ -837,7 +876,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "gemini:gemini-3.1-pro-preview"
   },
   {
     "path": "outputs/precisionmembench/hindsight/retrieval/single-turn.json",
@@ -858,7 +898,8 @@
     "mean_precision": 0.8481,
     "mean_recall": 1.0,
     "active_passes": 33,
-    "active_total": 43
+    "active_total": 43,
+    "answer_llm": null
   },
   {
     "path": "outputs/sdebench/hindsight-claude-1/coding/boltons.json",
@@ -880,6 +921,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -920,6 +962,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -960,6 +1003,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1000,6 +1044,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1040,6 +1085,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1080,6 +1126,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1120,6 +1167,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1160,6 +1208,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1200,6 +1249,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1240,6 +1290,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1280,6 +1331,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1320,6 +1372,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1360,6 +1413,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1400,6 +1454,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1440,6 +1495,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1480,6 +1536,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1520,6 +1577,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1560,6 +1618,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1600,6 +1659,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1640,6 +1700,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1680,6 +1741,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "claude-code:claude-sonnet-5",
     "coding": true,
     "agent": "claude-code",
     "model": "claude-sonnet-5",
@@ -1720,6 +1782,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1760,6 +1823,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1800,6 +1864,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "codex:gpt-5.4-mini",
     "coding": true,
     "agent": "codex",
     "model": "gpt-5.4-mini",
@@ -1840,6 +1905,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1880,6 +1946,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1920,6 +1987,7 @@
     "mean_recall": null,
     "active_passes": null,
     "active_total": null,
+    "answer_llm": "opencode:google/gemini-3.5-flash",
     "coding": true,
     "agent": "opencode",
     "model": "google/gemini-3.5-flash",
@@ -1959,7 +2027,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/supportbench/support-linked/agent/nextcloud.json",
@@ -1980,7 +2049,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/supportbench/support-memory/agent/nextcloud.json",
@@ -2001,7 +2071,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/triagebench/hindsight/triage/hidden-500.json",
@@ -2022,7 +2093,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/triagebench/hindsight-back-to-back/triage/hidden-1000.json",
@@ -2043,7 +2115,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/triagebench/hindsight-recall-2k-back-to-back/triage/hidden-1000.json",
@@ -2064,7 +2137,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/triagebench/raw-log/triage/hidden-1000.json",
@@ -2085,7 +2159,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/triagebench/raw-log/triage/hidden-500.json",
@@ -2106,7 +2181,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": "hermes:claude-haiku-5-5:high"
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/computer_science.json",
@@ -2127,7 +2203,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/energy.json",
@@ -2148,7 +2225,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/finance_en.json",
@@ -2169,7 +2247,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/finance_fr.json",
@@ -2190,7 +2269,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/hr.json",
@@ -2211,7 +2291,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/industrial.json",
@@ -2232,7 +2313,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/pharmaceuticals.json",
@@ -2253,7 +2335,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-markdown/hindsight-kb/retrieval/physics.json",
@@ -2274,7 +2357,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/computer_science.json",
@@ -2295,7 +2379,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/energy.json",
@@ -2316,7 +2401,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/finance_en.json",
@@ -2337,7 +2423,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/finance_fr.json",
@@ -2358,7 +2445,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/hr.json",
@@ -2379,7 +2467,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/industrial.json",
@@ -2400,7 +2489,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/pharmaceuticals.json",
@@ -2421,7 +2511,8 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   },
   {
     "path": "outputs/vidore-v3-pdf/hindsight-kb/retrieval/physics.json",
@@ -2442,6 +2533,7 @@
     "mean_precision": null,
     "mean_recall": null,
     "active_passes": null,
-    "active_total": null
+    "active_total": null,
+    "answer_llm": null
   }
 ]

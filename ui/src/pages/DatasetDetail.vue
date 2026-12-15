@@ -130,6 +130,8 @@ const bySplit = computed(() => {
 // Retrieval-scored datasets carry precision/recall/active-pass counts; every other dataset
 // leaves them null, and the columns stay hidden rather than showing a row of dashes.
 const hasRetrievalMetrics = rows => (rows || []).some(r => r.mean_precision != null || r.mean_recall != null)
+// Benchmarks that ingest nothing up front (CL-Bench builds memory during the run) have no ingest time to show.
+const hasIngest = rows => (rows || []).some(r => r.ingestion_time_ms != null && r.ingested_docs)
 
 const localSortCol = ref('accuracy'); const localSortDir = ref('desc')
 const extSortCol   = ref('accuracy'); const extSortDir   = ref('desc')
@@ -611,7 +613,7 @@ function hasCategoryData(local, split) {
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('mean_precision')">Precision{{ sortIcon('mean_precision', localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('mean_recall')">Recall{{ sortIcon('mean_recall', localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('active_passes')">Active{{ sortIcon('active_passes', localSortCol, localSortDir) }}</TableHead>
-                    <TableHead :sortable="true" :right="true" @click="toggleLocalSort('ingest')">Ingest/doc{{ sortIcon('ingest', localSortCol, localSortDir) }}</TableHead>
+                    <TableHead v-if="hasIngest(local)" :sortable="true" :right="true" @click="toggleLocalSort('ingest')">Ingest/doc{{ sortIcon('ingest', localSortCol, localSortDir) }}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -635,7 +637,7 @@ function hasCategoryData(local, split) {
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.mean_precision != null ? item.mean_precision.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.mean_recall != null ? item.mean_recall.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.active_passes != null && item.active_total ? item.active_passes + '/' + item.active_total : '—' }}</TableCell>
-                    <TableCell :right="true">{{ (item.ingestion_time_ms != null && item.ingested_docs) ? Math.round(item.ingestion_time_ms / item.ingested_docs) + 'ms' : '—' }}</TableCell>
+                    <TableCell v-if="hasIngest(local)" :right="true">{{ (item.ingestion_time_ms != null && item.ingested_docs) ? Math.round(item.ingestion_time_ms / item.ingested_docs) + 'ms' : '—' }}</TableCell>
                     <TableCell :right="true" class="text-muted-foreground/70 text-sm">{{ item.path ? '→' : '' }}</TableCell>
                   </TableRow>
                 </TableBody>

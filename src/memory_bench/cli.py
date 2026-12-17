@@ -12,7 +12,7 @@ from rich.table import Table
 load_dotenv(dotenv_path=Path(__file__).parents[2] / ".env", override=True)
 
 from .dataset import REGISTRY as DATASET_REGISTRY, get_dataset
-from .llm import REGISTRY as LLM_REGISTRY, get_llm
+from .llm import REGISTRY as LLM_REGISTRY, get_answer_llm, get_llm
 from .memory import REGISTRY as MEMORY_REGISTRY, get_memory_provider
 from .modes import get_mode
 from .runner import EvalRunner

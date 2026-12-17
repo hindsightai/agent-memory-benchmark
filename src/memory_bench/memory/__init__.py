@@ -1,4 +1,5 @@
 from .base import MemoryProvider
+from .ame import AMEMemoryProvider
 from .bm25 import BM25MemoryProvider
 from .cognee import CogneeMemoryProvider
 from .hindsight import HindsightCloudMemoryProvider, HindsightHTTPMemoryProvider, HindsightMemoryProvider
@@ -35,6 +36,7 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
     "hermes-hindsight-lookup": HermesHindsightLookupProvider,
     "hermes-hindsight-syncretain": HermesHindsightSyncRetainProvider,
     "hermes-hindsight-recall2k": HermesHindsightRecall2kProvider,
+    "ame": AMEMemoryProvider,
     "bm25": BM25MemoryProvider,
     "cognee": CogneeMemoryProvider,
     "hindsight": HindsightMemoryProvider,

@@ -1,6 +1,7 @@
 from .base import Dataset
 from .beam import BEAMDataset
 from .clbench import CLBenchDataset
+from .dejavubench import DejaVuBenchDataset
 from .dolphinbench import DolphinBenchDataset
 from .knowledge import KNOWLEDGE_DATASETS
 from .lifebench import LifeBenchDataset
@@ -16,6 +17,7 @@ from .triagebench import TriageBenchDataset
 REGISTRY: dict[str, type[Dataset]] = {
     "beam":         BEAMDataset,
     "clbench":      CLBenchDataset,
+    "dejavubench":  DejaVuBenchDataset,
     "dolphinbench": DolphinBenchDataset,
     "lifebench":    LifeBenchDataset,
     "locomo":       LoComoDataset,

@@ -186,6 +186,9 @@ class _HindsightBase(MemoryProvider):
         self._stale_failed_ops: dict[str, set] = {}
         self._extraction_labels: list[dict] | None = None
         self._recall_fields_supported: set[str] = set()
+        # Banks this run already (re)created: a mode that ingests as it goes (one session at a time)
+        # must not reset the bank on every call.
+        self._created_banks: set[str] = set()
 
     def _bank_id_for(self, user_id: str | None) -> str:
         if self._per_unit and user_id is not None:
@@ -194,6 +197,8 @@ class _HindsightBase(MemoryProvider):
 
     def prepare(self, store_dir: Path, unit_ids: set[str] | None = None, reset: bool = True) -> None:
         self._bank_id, self._dataset, self._category = _bank_id_from_store_dir(store_dir)
+        # AMB_BANK_ID: a bank of its own, so two runs of one split can share a server.
+        self._bank_id = os.environ.get("AMB_BANK_ID") or self._bank_id
         self._per_unit = unit_ids is not None
 
     def set_extraction_labels(self, labels: list[dict] | None) -> None:
@@ -239,6 +244,28 @@ class _HindsightBase(MemoryProvider):
         "merge records, and do not add framing such as 'Involving: user'."
     )
 
+    # DejaVuBench hands over one agent work session per task, all on the same data files. What
+    # carries to the next task is how the data and its rules work, not this task's answer: the
+    # agent is never told whether it was right, so its conclusions are as likely wrong as right,
+    # while what it READ in the files and the documentation is reliable.
+    _DEJAVU_RETAIN_MISSION = (
+        "These are an agent's working sessions on data-analysis tasks that all use the same data files. "
+        "Extract only knowledge that helps with the NEXT, different task on the same data, and keep exact "
+        "names, values, formulas and code: what the documentation and the files say (column meanings, "
+        "value formats, business rules, definitions and formulas, how fee rules match a transaction, "
+        "what null or list fields mean); facts about entities read from the files (a merchant's account "
+        "type, category code, capture delay, acquirers); working code approaches; and errors the agent hit "
+        "with what fixed them. Mark the agent's own conclusions and computed results as unverified. Skip "
+        "generic facts (which files exist, that the agent read a file) and the task's final answer."
+    )
+    _DEJAVU_OBSERVATIONS_MISSION = (
+        "Observations are the playbook of an agent that answers many questions over the same data files: "
+        "one observation per documented rule, definition or formula (copied exactly, with how to apply it in "
+        "code), per entity's attributes read from the files, and per pitfall with its fix. Keep rules read "
+        "from the documentation apart from the agent's own unverified conclusions, and when sessions "
+        "disagree, say so. Never keep generic statements such as which files exist."
+    )
+
     def _bank_kwargs(self, bank_id: str | None = None) -> dict:
         # AMB_ENABLE_OBSERVATIONS=1: let the bank consolidate retained facts into observations.
         kwargs: dict = dict(enable_observations=os.environ.get("AMB_ENABLE_OBSERVATIONS", "") in ("1", "true"))
@@ -246,6 +273,10 @@ class _HindsightBase(MemoryProvider):
             kwargs["retain_mission"] = self._BEAM_RETAIN_MISSION
         elif self._dataset == "precisionmembench":
             kwargs["retain_mission"] = self._PMB_RETAIN_MISSION
+        elif self._dataset == "dejavubench":
+            kwargs["retain_mission"] = self._DEJAVU_RETAIN_MISSION
+            kwargs["observations_mission"] = self._DEJAVU_OBSERVATIONS_MISSION
+            kwargs["retain_chunk_size"] = 6000  # a session's steps read together, not 1.5k-char pieces
         # Explicit override always wins (mission A/B experiments).
         env_mission = os.environ.get("AMB_RETAIN_MISSION")
         if env_mission:
@@ -386,7 +417,7 @@ class _HindsightBase(MemoryProvider):
         import logging
         _log = logging.getLogger(__name__)
         max_wait_s = int(os.environ.get("AMB_INGEST_MAX_WAIT_S", 8 * 3600))
-        poll = 15
+        poll = int(os.environ.get("AMB_INGEST_POLL_S", 15))  # a mode that waits after every session wants it short
         retried: dict = {}
         start = time.monotonic()
         while time.monotonic() - start < max_wait_s:
@@ -1097,8 +1128,9 @@ class HindsightCloudMemoryProvider(_HindsightBase):
     async def async_ingest(self, documents: list[Document]) -> None:
         client = self._get_async_client()
 
-        if not self._per_unit:
+        if not self._per_unit and self._bank_id not in self._created_banks:
             await self._acreate_bank(client, self._bank_id)
+            self._created_banks.add(self._bank_id)
 
         _BATCH_SIZE = 20
         # Cap how deep the server-side queue is allowed to get. Submitting all batches at
@@ -1150,9 +1182,10 @@ class HindsightCloudMemoryProvider(_HindsightBase):
 
         for doc in documents:
             bank_id = self._bank_id_for(doc.user_id)
-            if self._per_unit and bank_id not in created:
+            if self._per_unit and bank_id not in created and bank_id not in self._created_banks:
                 await self._acreate_bank(client, bank_id)
                 created.add(bank_id)
+                self._created_banks.add(bank_id)
                 if self._resume:
                     self._stale_failed_ops[bank_id] = await self._snapshot_failed_ops(client, bank_id)
                     if self._stale_failed_ops[bank_id]:

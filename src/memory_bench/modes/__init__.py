@@ -6,6 +6,7 @@ from .clbench import CLBenchMode
 from .dolphinbench import DolphinBenchMode
 from .retrieval import RetrievalMode
 from .triage import TriageMode
+from .dejavu import DejaVuMode
 from ..llm.base import LLM
 
 REGISTRY: dict[str, type[ResponseMode]] = {
@@ -16,6 +17,7 @@ REGISTRY: dict[str, type[ResponseMode]] = {
     "dolphinbench": DolphinBenchMode,
     "retrieval": RetrievalMode,
     "triage": TriageMode,
+    "dejavu": DejaVuMode,
 }
 
 

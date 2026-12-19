@@ -247,6 +247,14 @@ class EvalRunner:
                 q.meta.update({f"trg_{k}": raw.get(k) for k in
                                ("tickets", "cost_usd", "wall_s", "announcements", "memory_files", "model", "reasoning",
                                 "bank", "bank_operations", "bank_wait_s", "trace")})
+            elif task_type == "dejavu":
+                # One whole DejaVuBench stream, each task graded by its own scorer: the score is
+                # the stream's pass rate.
+                raw = answer_result.raw_response or {}
+                score = float(raw["accuracy"])
+                correct = score >= 0.5
+                judge_reason = f"pass_rate={score:.4f} tasks={len(raw.get('tasks') or [])}"
+                q.meta.update({f"djv_{k}": raw.get(k) for k in ("tasks", "run", "model", "effort", "arm")})
             elif task_type == "dolphinbench":
                 # Graded by DolphinBench's own checks on the app calls. A test whose exact checks
                 # pass but that also has judge checks is undecided (passed=None) until those are graded;
@@ -398,7 +406,7 @@ class EvalRunner:
                         ingested_docs=ingested_docs_count,
                         score_type=dataset.score_type,
                         description=description, answer_llm=mode.llm_id,
-                        judge_llm=(None if dataset.task_type in ("coding", "retrieval", "clbench", "dolphinbench", "triage") else self._get_judge(dataset)._llm.model_id),
+                        judge_llm=(None if dataset.task_type in ("coding", "retrieval", "clbench", "dolphinbench", "triage", "dejavu") else self._get_judge(dataset)._llm.model_id),
                         results=done,
                     ))
 
@@ -503,7 +511,7 @@ class EvalRunner:
             score_type=dataset.score_type,
             description=description,
             answer_llm=mode.llm_id,
-            judge_llm=(None if dataset.task_type in ("coding", "retrieval", "clbench", "dolphinbench", "triage") else self._get_judge(dataset)._llm.model_id),
+            judge_llm=(None if dataset.task_type in ("coding", "retrieval", "clbench", "dolphinbench", "triage", "dejavu") else self._get_judge(dataset)._llm.model_id),
             results=results,
         )
         # Final save truncates to THIS run's query set: without it, a later smaller run (e.g. -q 6)

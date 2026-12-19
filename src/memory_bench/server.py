@@ -339,7 +339,7 @@ def _generate_catalog() -> dict:
 
     def _task_label(task_type: str) -> str:
         return {"mcq": "MCQ", "retrieval": "ID-set scored", "ranked": "Search only", "coding": "Tests pass",
-                "clbench": "Environment reward", "dolphinbench": "App calls checked", "triage": "Exact match"}.get(task_type, "LLM-judged")
+                "clbench": "Environment reward", "dolphinbench": "App calls checked", "triage": "Exact match", "dejavu": "DABStep scorer"}.get(task_type, "LLM-judged")
 
     import json as _json
     ext_path = _root / "external_results.json"

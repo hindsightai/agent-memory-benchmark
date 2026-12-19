@@ -1,3 +1,4 @@
+import os
 import tempfile
 import uuid
 from pathlib import Path
@@ -10,6 +11,18 @@ from .base import MemoryProvider
 # sentence-transformers/multi-qa-MiniLM-L6-cos-v1: 384-dim, fast, no API calls
 _LOCAL_EMBEDDING_MODEL = "multi-qa-MiniLM-L6-cos-v1"
 _LOCAL_EMBEDDING_DIMS = 384
+
+# mem0's default extractor keeps personal facts from the user's messages, so on an agent's work
+# sessions (DejaVuBench) it stores nothing. AMB_MEM0_FACT_PROMPT=dataset gives it, for such a
+# dataset, the same guidance the Hindsight provider's retain mission gives Hindsight.
+_DEJAVU_FACT_PROMPT = """You extract knowledge from an agent's working sessions on data-analysis tasks that all use the same data files.
+Extract only knowledge that helps with the NEXT, different task on the same data, and keep exact names, values, formulas and code: what the documentation and the files say (column meanings, value formats, business rules, definitions and formulas, how fee rules match a transaction, what null or list fields mean); facts about entities read from the files (a merchant's account type, category code, capture delay, acquirers); working code approaches; and errors the agent hit with what fixed them. Mark the agent's own conclusions and computed results as unverified. Skip generic facts (which files exist, that the agent read a file) and the task's final answer.
+Read both the user and the assistant messages.
+
+Return the facts as JSON with a "facts" key holding a list of strings, e.g.:
+{"facts": ["In fees.json a null field in a fee rule means the rule applies to every value of that field", "Fee = fixed_amount + rate * eur_amount / 10000"]}
+If there is nothing worth keeping, return {"facts": []}."""
+_FACT_PROMPTS = {"dejavubench": _DEJAVU_FACT_PROMPT}
 
 
 class Mem0MemoryProvider(MemoryProvider):
@@ -25,15 +38,20 @@ class Mem0MemoryProvider(MemoryProvider):
         self.k = k
         self._memory: Memory | None = None
         self._default_user_id = f"bench_{uuid.uuid4().hex[:8]}"
+        self._fact_prompt: str | None = None
 
     def prepare(self, store_dir: Path, unit_ids: set[str] | None = None, reset: bool = True) -> None:
         qdrant_path = store_dir / "qdrant"
         qdrant_path.mkdir(parents=True, exist_ok=True)
+        if os.environ.get("AMB_MEM0_FACT_PROMPT") == "dataset" and "_store" in store_dir.parts:
+            self._fact_prompt = _FACT_PROMPTS.get(store_dir.parts[store_dir.parts.index("_store") - 2])
         self._memory = self._build_memory(str(qdrant_path))
 
     def _build_memory(self, qdrant_path: str) -> Memory:
+        extra = {"custom_fact_extraction_prompt": self._fact_prompt} if self._fact_prompt else {}
         return Memory.from_config(
             {
+                **extra,
                 "llm": {
                     "provider": "gemini",
                     "config": {"model": "gemini-2.5-flash", "temperature": 0.0},

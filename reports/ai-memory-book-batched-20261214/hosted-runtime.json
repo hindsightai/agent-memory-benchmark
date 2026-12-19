@@ -1,0 +1,144 @@
+{
+  "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+  "python_executable": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12",
+  "python_compiler": "GCC 15.2.0",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "sqlite_version": "3.46.1",
+  "sqlite_module_origin": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so",
+  "memory_book_backend": "native",
+  "requested_backend": "native",
+  "memory_book_module": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/__init__.py",
+  "native_extension": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so",
+  "native_build_environment": {
+    "CC": "gcc",
+    "LDSHARED": "gcc -shared",
+    "MEMORY_BOOK_BUILD_NATIVE": "1"
+  },
+  "native_compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "cpu": {
+    "vendor_id": "GenuineIntel",
+    "cpu family": "6",
+    "model": "173",
+    "model name": "Intel(R) Xeon(R) 6975P-C",
+    "stepping": "1",
+    "microcode": "0x1000434"
+  },
+  "required_package_versions": {
+    "numpy": "2.4.3",
+    "scipy": "1.17.1",
+    "tiktoken": "0.12.0",
+    "google-genai": "1.66.0",
+    "httpx": "0.28.1",
+    "typer": "0.24.1",
+    "rich": "14.3.3",
+    "python-dotenv": "1.2.2",
+    "rank-bm25": "0.2.2",
+    "pyyaml": "6.0.3",
+    "fastapi": "0.135.1",
+    "uvicorn": "0.41.0",
+    "setuptools": "82.0.1"
+  },
+  "tiktoken_version": "0.12.0",
+  "runtime_files": {
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/__init__.py": {
+      "sha256": "aa31fe48ed04c8878e13536813d1f3332a0e07203c2568f90ffaefea7ba14738",
+      "bytes": 569
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.c": {
+      "sha256": "e0189243908da1035181911244301083877f44502064f8435ff3ce6363f88aad",
+      "bytes": 31700
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so": {
+      "sha256": "2fbe66be10589783a46b982223ac6bbd4a7661cb610d9ddc071a192d4ba2ada1",
+      "bytes": 669024
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native_excerpt.h": {
+      "sha256": "973e1c0490b2287e117c9b67b2b27f39105996b27e11317085226e1da0d5dab2",
+      "bytes": 18651
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native_lexical.h": {
+      "sha256": "9e97f50d818cbdd8db61462e1f5d5b73ba82a871815d92a1403a64855d62913f",
+      "bytes": 3743
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native_rank.h": {
+      "sha256": "6f21ef972190dc65545e0b9109ab6b529881fbe1e8be3acb198441c95a1f320c",
+      "bytes": 27545
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native_segmentation.h": {
+      "sha256": "c0360b03583067e53509b822c34ec544d4dd4c218e9d1a2638df7a1803c503e6",
+      "bytes": 49237
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native_source.h": {
+      "sha256": "ff0fba96f09dfe103887b564e68f987b3840431c2d569558f204e29ec1c1bc5e",
+      "bytes": 22659
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_text_backend.py": {
+      "sha256": "b8268cbc11d49be34fa83e1c8d7a46b481f2caf159ab7f4425f8198e76063b45",
+      "bytes": 1044
+    },
+    "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/token_budget.py": {
+      "sha256": "910de5a73eecbf3b6ebde521c2a274f3d31ba251a90f12a46abd3e0f3d2dbfce",
+      "bytes": 33194
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3.12": {
+      "sha256": "b41931ede07c48874a96d435155f3c1691cc5bf6e0d1104370c28ad8eb3f8532",
+      "bytes": 17856
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so": {
+      "sha256": "1382f9729dd19a57428bd4bd1e1b7b00c976c796254eb4c9a5f7fde82f69163a",
+      "bytes": 667328
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken/__init__.py": {
+      "sha256": "7879646a489b3b8dfed75245409520a42f33dafe080f5af79772d78ccc84c0a7",
+      "bytes": 346
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken/_tiktoken.cpython-312-x86_64-linux-gnu.so": {
+      "sha256": "a829f488efd543b609283e83f230d7cfa5871fae264942b9f5d89c9e08b7ed2f",
+      "bytes": 3525056
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken/core.py": {
+      "sha256": "4c2c0e4657adb5997e75ae7962ca79d9394b935f27283e9eeb643fd19140e34e",
+      "bytes": 17458
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken/load.py": {
+      "sha256": "7614ce8952089db86243fce6b4e643b212afa922b35f234e24958f989d12f515",
+      "bytes": 5919
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken/model.py": {
+      "sha256": "779ee48b1b24b08bfa5444a77558ef9860518fc2eb485180c14095e7166dc519",
+      "bytes": 4061
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken/registry.py": {
+      "sha256": "edf92d65b27529c9bcb15c968047c8cbe6717d4bdc5eea4b50d5ca3df486c105",
+      "bytes": 3256
+    },
+    "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/tiktoken_ext/openai_public.py": {
+      "sha256": "954392738e60d0fb6dca1dad80872efc47c8e2733babecbbf0a23970ed66c2cb",
+      "bytes": 5613
+    }
+  },
+  "encoding": {
+    "name": "cl100k_base",
+    "mergeable_token_count": 100256,
+    "mergeable_ranks_sha256": "9ffba3a60b8f6c08b789518b16bd6aeaa3aa39a7c996059a5ed1d16fdeb06d28",
+    "mergeable_ranks_hash_format": "Sort by token bytes; append big-endian uint32 byte-length, token bytes, big-endian uint32 rank",
+    "pattern_sha256": "f021c3d976978e62ee64cdad150cc3405c2e3d6e3b40407850bb9e8d9eb65899",
+    "special_tokens": {
+      "<|endofprompt|>": 100276,
+      "<|endoftext|>": 100257,
+      "<|fim_middle|>": 100259,
+      "<|fim_prefix|>": 100258,
+      "<|fim_suffix|>": 100260
+    }
+  },
+  "tokenizer_cache_sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+  "official_scorer": {
+    "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/knowledge.py",
+    "file_sha256": "03b703333e733ca714a6e3278eb53d4d7c17984f69399eb1f74af7c446e91adf",
+    "class": "LegalBenchRagDataset",
+    "method": "score_retrieval",
+    "method_ast_source_sha256": "0f252fcecaa3e9f5bfe45bc6a79f423bf19296a14af5e36071f1316628e86fdc"
+  },
+  "scope": "Actual official-stage runtime identity. Fresh native content and actual returned responses require separate audits; no timing speedup is inferred."
+}

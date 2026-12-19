@@ -1,0 +1,195 @@
+{
+  "purpose": "One additive publication-format transformation of the complete actual batched official result; every old result remains unchanged.",
+  "submission_base_commit": "595afd0c78c6721339880a2145b8087db6081310",
+  "source_run_amb_commit": "595afd0c78c6721339880a2145b8087db6081310",
+  "hosted_source_commit": "945a7163d7584654447f8ca8ada486b2775cda2c",
+  "hosted_run_url": "https://github.com/Afloat16/AI-Memory-Book/actions/runs/49304640228",
+  "hosted_execution_sha256": "742d3b9477120d54a82c71bc3ada28b1c17d8717de7e9fe857343026c403aa35",
+  "hosted_plan_sha256": "16eb08e5aad3e92e11e9cc0de916742dd399212f217376d592fc90dace8086e5",
+  "publication_path": "outputs/legalbench-rag/ai-memory-book-sections-batched/retrieval/mini.json.gz",
+  "raw_gzip_sha256": "1f5ee4b25c3272bc947b99fd30321a346877d404450ff8e2a40e748b2dcf90ef",
+  "raw_sha256": "b1f93ce27bc45144e388d026eff06e9409e2abfab76a09d3fb534567ecc77e0b",
+  "publication_gzip_sha256": "8497629bfd588b86418a622c65d8ecdaeb0cb4509c877385f32276c88828e8a4",
+  "publication_gzip_bytes": 1895161,
+  "publication_json_sha256": "718c8641776dca31d358770482e65ecd42f6bd24ae552caeda17a82e79b7a450",
+  "publication_transformation": {
+    "removed_raw_response_fields": 776,
+    "removed_nonnull_raw_responses": 0,
+    "all_other_fields_exactly_equal": true,
+    "all_query_records_verified": 776,
+    "gzip_mtime": 0,
+    "gzip_compresslevel": 9,
+    "standard_averages_recomputed_and_unchanged": true,
+    "official_publish_cli_invoked": false,
+    "reason_for_direct_append": "Sparse checkout: upstream publish-results regenerates the manifest from materialized files and could drop prior rows."
+  },
+  "manifest": {
+    "before_rows": 96,
+    "after_rows": 97,
+    "before_sha256": "a1a7237abb5ba9243318a5521a1bb821d41e325a12b36eb4a5e344884287c363",
+    "after_sha256": "0d1a7c24bc557ee7879112b8eb7d20ec33ebf8caf1ef9f6b3690a0ab5ba9fd09",
+    "all_existing_rows_unchanged": true,
+    "existing_item_text_preserved": true,
+    "added_row": {
+      "path": "outputs/legalbench-rag/ai-memory-book-sections-batched/retrieval/mini.json",
+      "dataset": "legalbench-rag",
+      "run_name": "ai-memory-book-sections-batched",
+      "memory": "ai-memory-book-sections-batched",
+      "mode": "retrieval",
+      "split": "mini",
+      "total_queries": 776,
+      "correct": 703,
+      "accuracy": 0.8672520422724045,
+      "score_type": "recall@5",
+      "ingestion_time_ms": 22907.3,
+      "ingested_docs": 714,
+      "avg_retrieve_time_ms": 69.0,
+      "avg_context_tokens": 3435.6,
+      "category": null,
+      "mean_precision": null,
+      "mean_recall": null,
+      "active_passes": null,
+      "active_total": null
+    }
+  },
+  "existing_outputs": {
+    "before_tracked_output_files": 117,
+    "after_tracked_output_files": 118,
+    "before_compressed_results": 96,
+    "after_compressed_results": 97,
+    "all_existing_git_modes_and_blobs_unchanged": true,
+    "preservation_receipt": "reports/ai-memory-book-batched-20261214/preserved-prior-output-blobs.json",
+    "preservation_receipt_sha256": "23f8d144e19392645f13df7f3ed006525d3453754e2e6ba8f64ae942923c42e3",
+    "native_store_files_published": false
+  },
+  "source_audit": {
+    "status": "PASS_ALL776_ACTUAL_OFFICIAL_RESPONSES",
+    "report_path": "reports/ai-memory-book-batched-20261214/official-source-audit.json",
+    "report_sha256": "92a658af931184e46f6f3f8639a0030d5487962b72e68288e8ce8a7403f09908",
+    "exact_reference_row_parity": true,
+    "all_original_source_slices_verified": true,
+    "all_official_scores_correctness_reasons_verified": true,
+    "guard_receipts_retained": 776,
+    "joined_token_max": 4096,
+    "rendered_context_token_max": 4172
+  },
+  "store_audit": {
+    "status": "PASS_COMPLETE_ACTUAL_NATIVE_STORE",
+    "documents": 714,
+    "full_original_content_verified": true,
+    "report_path": "reports/ai-memory-book-batched-20261214/official-store-audit.json",
+    "report_sha256": "62422044bbdd184bc98f6ab5b4c5fd8f3913c352c19585030fe745a6e46b13fa",
+    "full_content_receipt_sha256": "4114dad7fdedff203766fa28427d29a618afb25ead9082a9895aa3480f650732",
+    "scope": "Actual full native database contents were audited in the hosted job. Packaging checks retained evidence and does not claim another database read."
+  },
+  "official_observations": {
+    "raw_official_accuracy": 0.8672520422724045,
+    "independent_audit_mean": 0.8672520422724044,
+    "floating_point_note": "Original CLI sum(scores)/776 and auditor statistics.mean differ by one binary64 ulp. The published result and manifest preserve the original CLI value.",
+    "quality_increase_vs_guarded": false,
+    "positive_overlap": 703,
+    "complete_coverage": 538,
+    "current_run_cost": {
+      "ingestion_time_ms": 22907.3,
+      "ingested_docs": 714,
+      "avg_retrieve_time_ms": 69.0,
+      "avg_context_tokens": 3435.6
+    },
+    "cost_scope": "One actual official run, including receipt overhead. No controlled speedup versus the old90.2ms or another host."
+  },
+  "individual_losses": {
+    "count": 15,
+    "query_ids": [
+      "privacy_qa-5",
+      "privacy_qa-83",
+      "privacy_qa-88",
+      "privacy_qa-89",
+      "privacy_qa-94",
+      "privacy_qa-146",
+      "privacy_qa-179",
+      "privacy_qa-186",
+      "privacy_qa-189",
+      "maud-430",
+      "maud-443",
+      "maud-516",
+      "maud-558",
+      "cuad-659",
+      "cuad-690"
+    ],
+    "report_path": "reports/ai-memory-book-batched-20261214/individual-losses.json",
+    "sha256": "c9ac8be95e32d717578df02d47a26fb158c88be0357c13229ec909fcca52bf5b",
+    "paired_vs_v2": {
+      "wins": 17,
+      "losses": 15,
+      "ties": 744
+    },
+    "all_preserved_in_published_result": true
+  },
+  "artifact": {
+    "run_url": "https://github.com/Afloat16/AI-Memory-Book/actions/runs/49304640228",
+    "workflow_run": 49304640228,
+    "artifact_id": 16762510352,
+    "artifact_filename": "round9-batched-legal-official-49304640228.zip",
+    "artifact_zip_bytes": 4691264,
+    "artifact_zip_sha256": "96f0f9506dce21211881094d26e2eb55d8201277e2a6ebb8f23fe3b6fe2ef1dd",
+    "artifact_inventory_sha256": "f3a1157a634495713d20b17abc8769e2539ce41e75d73dd0d45e30717110c8cd",
+    "verified_payload_files": 47,
+    "total_files_including_inventory": 48,
+    "includes_full_raw_result": true,
+    "includes_native_databases": false,
+    "upstream_copy_scope": "Selected small original provenance/test/audit reports only; the project report preserves every original artifact payload file byte-for-byte. The downloaded ZIP container was independently verified by size and SHA256; it is not duplicated in the project Git report."
+  },
+  "source_reference": {
+    "commit": "945a7163d7584654447f8ca8ada486b2775cda2c",
+    "url": "https://github.com/Afloat16/AI-Memory-Book/tree/945a7163d7584654447f8ca8ada486b2775cda2c/benchmarks/reports/round9-20261214/official-batched"
+  },
+  "main_evidence_publication": {
+    "status": "pending_root_report_publication",
+    "commit": null,
+    "immutable_report_url": null,
+    "report_branch_url": "https://github.com/Afloat16/AI-Memory-Book/tree/optimization/leaderboard-round9-20261214/benchmarks/reports/round9-20261214",
+    "note": "This branch reference can advance. Immutable execution source, run, artifact and raw-result identities are recorded separately; no future commit is invented."
+  },
+  "copied_original_artifact_reports": {
+    "native-provider-validation.json": {
+      "artifact_path": "provider-contracts/summary.json",
+      "sha256": "9163873962e38f4d1358264ed27a7c979fbd5b7ff677f844a4904b606b852507"
+    },
+    "native-provider-tests.log": {
+      "artifact_path": "provider-contracts/tests.log",
+      "sha256": "807fe3b43ea1704b3b910f327d2ed9e2bc8af9d5fece73932484b4b9c94eb001"
+    },
+    "hosted-runtime.json": {
+      "artifact_path": "runtime-before.json",
+      "sha256": "b8cb1eaf91164850b01e8348de92a13b1d537f8a3347f3cc53a667408e5a6c9c"
+    },
+    "hosted-source-checks.json": {
+      "artifact_path": "source-checks-before.json",
+      "sha256": "ae9c322dc79f901787a2b3b5681013855d6f57e89e5d3a3168b47fa678143268"
+    },
+    "official-source-audit.json": {
+      "artifact_path": "response-audit/source-audit.json",
+      "sha256": "92a658af931184e46f6f3f8639a0030d5487962b72e68288e8ce8a7403f09908"
+    },
+    "official-store-audit.json": {
+      "artifact_path": "store-audit/full-store-audit.json",
+      "sha256": "62422044bbdd184bc98f6ab5b4c5fd8f3913c352c19585030fe745a6e46b13fa"
+    },
+    "individual-losses.json": {
+      "artifact_path": "response-audit/individual-losses.json",
+      "sha256": "c9ac8be95e32d717578df02d47a26fb158c88be0357c13229ec909fcca52bf5b"
+    },
+    "official-execution.json": {
+      "artifact_path": "execution-completed.json",
+      "sha256": "742d3b9477120d54a82c71bc3ada28b1c17d8717de7e9fe857343026c403aa35"
+    }
+  },
+  "limitations": [
+    "All776 questions are exposed historical regression material, not a new hidden holdout.",
+    "Guarded per-query quality is exactly preserved; no new quality improvement.",
+    "All15 historical losses against v2 and the historical privacy_qa decline remain visible.",
+    "The neutral-filename Hindsight reference remains higher; no first-place rank or organizer acceptance is established.",
+    "This preparation does not upload to Vercel Blob or establish organizer website publication."
+  ],
+  "prepared_at_utc": "2026-12-14T14:24:11.482339+00:00"
+}

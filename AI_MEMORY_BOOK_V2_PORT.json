@@ -1,0 +1,67 @@
+{
+  "base_amb_commit": "100c6c0725645b2a3199bf972fb0ad42ded1d0bd",
+  "origin_repository": "Afloat16/AI-Memory-Book",
+  "origin_commit": "47b08f6a2ba852d593c20111714c22d51bdb14a8",
+  "origin_provider_path": "benchmarks/amb_sections_v2_provider.py",
+  "destination_provider_path": "src/memory_bench/memory/ai_memory_book_sections_v2.py",
+  "provider_sha256": "8773283ef97feee25842b5ea3b7897a2ea866ebb1cfbdd717d728300d4092efb",
+  "provider_bytes_identical": true,
+  "source_adaptations": [],
+  "import_mapping": "No provider source adaptation: its existing absolute memory_bench imports resolve the unchanged baseline modules in this package.",
+  "registration": "Adds only the opt-in ai-memory-book-sections-v2 name; existing providers remain registered and unchanged.",
+  "origin_tests_sha256": "4d17b33ef2b2d4cd14e6d28efaded0d0acf0d8d4c8eb41950deb06814989b7d8",
+  "ported_tests_sha256": "6ce14aa0eecd4b3f34037424b0bf30ca7a0babeccfe801f120b075377fcf235e",
+  "test_adaptations": [
+    "Import candidate from memory_bench.memory.ai_memory_book_sections_v2 instead of benchmarks.amb_sections_v2_provider.",
+    "Remove optional dependency skip wrapper; all five contract tests are mandatory in the upstream test environment."
+  ],
+  "result_state": "Complete fresh hosted provider run and source/store/optimized audits passed. One new published-format v2 row appended; all 94 existing manifest entries and previous result files retained.",
+  "validation": {
+    "command": "PYTHONPATH=src MEMORY_BOOK_TEXT_BACKEND=native python -B -m unittest discover -s tests -p test_ai_memory_book*.py -v",
+    "tests_run": 43,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 8.118,
+    "runtime": "Python 3.12; existing shared amb-env with pinned retrieval requirements and native MemoryBook core.",
+    "local_optional_import_patch_sha256": "7b2aad690e11da07f0a13922a9f42f2b48c096b2f30392bbc1f984032b611185",
+    "local_optional_import_patch_reverted": true,
+    "notes": "Recorded optional Mem0/Qdrant imports patch was applied only while running the local minimal-dependency environment. It is not part of this upstream change."
+  },
+  "hosted_validation": {
+    "run_url": "https://github.com/Afloat16/AI-Memory-Book/actions/runs/48710633761",
+    "workflow_run": 48710633761,
+    "artifact_id": 16486666220,
+    "artifact_zip_sha256": "84d1ec5cae8a442bf40689a602ea37ebed4e53f97790dce1da8cf651a2927de1",
+    "source_commit": "e2c67181250f302601c2b2b453bfcbbd6f81a41b",
+    "core_commit": "856775d4e0d7fde81fb7ccc922b9922dff2cdd7f",
+    "amb_commit": "100c6c0725645b2a3199bf972fb0ad42ded1d0bd",
+    "source_audit_sha256": "a00e35ce73440094e1a2c2308f6e8d81af673997b777a66c63a8f642d46caff2",
+    "audit_contract_tests_sha256": "b6847f7a69c20c2a85b444be1b37e58eab05742b728390d1fab522f15f9bea38",
+    "store_audit_sha256": "963848a0fbe85baf7ac0f4d85c728ab1d7d4e40a4beb1090c1249a65c1583260",
+    "score": 0.8640706447935782,
+    "questions": 776,
+    "original_documents": 714,
+    "max_joined_tokens": 4096,
+    "optimized_audit_contract_tests_passed": 12
+  },
+  "publication_verification": {
+    "path": "AI_MEMORY_BOOK_V2_PACKAGING.json",
+    "sha256": "4df397d6ba0ff208ad451316d2b24e3c93a096ff41594e6fdfd540591a871256"
+  },
+  "evidence_archive": "https://github.com/Afloat16/AI-Memory-Book/tree/ada93ff57ef7b20dba440a98da718c48e91d54c6/benchmarks/reports/round4-20261211/legalbench-rag/hosted-v2",
+  "evidence_archive_commit_pending": false,
+  "pre_packaging_unchanged_tracked_files_verified": [
+    "src/memory_bench/memory/ai_memory_book_sections.py",
+    "src/memory_bench/memory/hybrid_search.py",
+    "src/memory_bench/memory/mem0.py",
+    "results-manifest.json"
+  ],
+  "post_packaging_unchanged_source_files_verified": [
+    "src/memory_bench/memory/ai_memory_book_sections.py",
+    "src/memory_bench/memory/hybrid_search.py",
+    "src/memory_bench/memory/mem0.py"
+  ],
+  "evidence_archive_commit": "ada93ff57ef7b20dba440a98da718c48e91d54c6",
+  "evidence_archive_status": "archived"
+}

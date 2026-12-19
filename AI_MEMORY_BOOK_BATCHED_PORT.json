@@ -1,0 +1,109 @@
+{
+  "submission_base_commit": "595afd0c78c6721339880a2145b8087db6081310",
+  "origin_repository": "Afloat16/AI-Memory-Book",
+  "origin_commit": "945a7163d7584654447f8ca8ada486b2775cda2c",
+  "source_run_amb_commit": "595afd0c78c6721339880a2145b8087db6081310",
+  "portable_files": [
+    {
+      "canonical_project_source": "benchmarks/amb_sections_optimized_core.py",
+      "destination_path": "src/memory_bench/memory/ai_memory_book_sections_optimized_core.py",
+      "sha256": "155b6fcde24cc764c5466b3d4a4e9910666cfb522c445c819a5ce259c827e69b",
+      "bytes": 3580,
+      "byte_identical": true
+    },
+    {
+      "canonical_project_source": "benchmarks/amb_sections_batched_core.py",
+      "destination_path": "src/memory_bench/memory/ai_memory_book_sections_batched_core.py",
+      "sha256": "8c8bcba94e8b9a0ff8c4a15924dc70b302c38a5ef9771e13138cf3b5b88339e1",
+      "bytes": 5447,
+      "byte_identical": true
+    },
+    {
+      "canonical_project_source": "benchmarks/amb_sections_batched_provider.py",
+      "destination_path": "src/memory_bench/memory/ai_memory_book_sections_batched.py",
+      "sha256": "b112e708a91500706c405820464305d07ae6053e4a91da4797dd58904c2fcee4",
+      "bytes": 4881,
+      "byte_identical": true
+    }
+  ],
+  "source_adaptations": [],
+  "registration": "Exactly one import and one new opt-in ai-memory-book-sections-batched key; every previous key/provider/alias unchanged.",
+  "registry_sha256": "320c869e56620d2842af0d22d1ea941f75f64e7c84654a4c0153ea4ea770e4fd",
+  "catalog": "One sections-batched local variant; every previous catalog entry unchanged.",
+  "origin_tests_path": "tests/test_amb_sections_batched.py",
+  "origin_tests_sha256": "c2c25619ae35a4d418e31685a9a61c534ab5e329bbfa768b330278a8cb6127c0",
+  "hosted_portable_tests_path": "benchmarks/reports/round9-20261214/official-batched/test_batched_portable.py",
+  "ported_tests_path": "tests/test_ai_memory_book_sections_batched.py",
+  "ported_tests_sha256": "e6d3164c8076bc07c5abf6209ed68fb26e4c1d1cdd8ca948594d0e6a88c58726",
+  "test_adaptations": [
+    "Only two imports of batched core/provider move from project benchmarks to the installed memory_bench.memory package; all13 authored test bodies remain unchanged.",
+    "Hosted mandatory collection rejects empty/incomplete execution, import errors and every skip. No benchmark gold fixture is generated from the candidate."
+  ],
+  "hosted_validation": {
+    "status": "PASS_OFFICIAL_NATIVE_CONTRACTS_NO_SKIPS",
+    "tests_run": 65,
+    "groups": {
+      "upstream-guarded": 52,
+      "batched-anchors": 13
+    },
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "run_url": "https://github.com/Afloat16/AI-Memory-Book/actions/runs/49304640228",
+    "source_commit": "945a7163d7584654447f8ca8ada486b2775cda2c",
+    "test_report_path": "reports/ai-memory-book-batched-20261214/native-provider-validation.json",
+    "test_report_sha256": "9163873962e38f4d1358264ed27a7c979fbd5b7ff677f844a4904b606b852507",
+    "test_log_path": "reports/ai-memory-book-batched-20261214/native-provider-tests.log",
+    "test_log_sha256": "807fe3b43ea1704b3b910f327d2ed9e2bc8af9d5fece73932484b4b9c94eb001",
+    "runtime_path": "reports/ai-memory-book-batched-20261214/hosted-runtime.json",
+    "runtime_sha256": "b8cb1eaf91164850b01e8348de92a13b1d537f8a3347f3cc53a667408e5a6c9c",
+    "official_execution_status": "PASS_FRESH_BATCHED_OFFICIAL_CLI_STORE_RESPONSE_PARITY",
+    "official_cli_invocations": 1,
+    "documents": 714,
+    "queries": 776
+  },
+  "normal_registry_smoke": {
+    "status": "PASS_NORMAL_REGISTRY_IMPORT_AND_INSTANCE_ONLY",
+    "report_path": "reports/ai-memory-book-batched-20261214/registry-smoke.json",
+    "report_sha256": "80b69462c00607f60c96dd19705ab883cc1b4dcdc085e1a55125800e92571d56",
+    "log_path": "reports/ai-memory-book-batched-20261214/registry-smoke.log",
+    "log_sha256": "80b69462c00607f60c96dd19705ab883cc1b4dcdc085e1a55125800e92571d56",
+    "execution_path": "reports/ai-memory-book-batched-20261214/registry-smoke-execution.json",
+    "execution_sha256": "e0c02998e87a2521a04a8fe50732165e322072efc6d39350d786e8a2946c3d27",
+    "script_path": "reports/ai-memory-book-batched-20261214/registry-smoke.py",
+    "script_sha256": "25c53ab317f21feb5d6731d887f0bd04a892f0b670fbb4d0e66b1bea18179af1",
+    "instances": 1,
+    "store_preparations": 0,
+    "ingestions": 0,
+    "retrievals": 0,
+    "scorer_calls": 0,
+    "unit_test_suites": 0,
+    "scope": "Fresh isolated source copy with the normal registry change and unchanged optional-import patch. Actual current native import and one unprepared provider instance. No official wrapper, benchmark data or evaluation; staged production modules were never patched."
+  },
+  "artifact_identity": {
+    "run_url": "https://github.com/Afloat16/AI-Memory-Book/actions/runs/49304640228",
+    "workflow_run": 49304640228,
+    "artifact_id": 16762510352,
+    "artifact_filename": "round9-batched-legal-official-49304640228.zip",
+    "artifact_zip_bytes": 4691264,
+    "artifact_zip_sha256": "96f0f9506dce21211881094d26e2eb55d8201277e2a6ebb8f23fe3b6fe2ef1dd",
+    "artifact_inventory_sha256": "f3a1157a634495713d20b17abc8769e2539ce41e75d73dd0d45e30717110c8cd",
+    "verified_payload_files": 47,
+    "total_files_including_inventory": 48,
+    "includes_full_raw_result": true,
+    "includes_native_databases": false,
+    "upstream_copy_scope": "Selected small original provenance/test/audit reports only; the project report preserves every original artifact payload file byte-for-byte. The downloaded ZIP container was independently verified by size and SHA256; it is not duplicated in the project Git report."
+  },
+  "source_reference": {
+    "commit": "945a7163d7584654447f8ca8ada486b2775cda2c",
+    "url": "https://github.com/Afloat16/AI-Memory-Book/tree/945a7163d7584654447f8ca8ada486b2775cda2c/benchmarks/reports/round9-20261214/official-batched"
+  },
+  "main_evidence_publication": {
+    "status": "pending_root_report_publication",
+    "commit": null,
+    "immutable_report_url": null,
+    "report_branch_url": "https://github.com/Afloat16/AI-Memory-Book/tree/optimization/leaderboard-round9-20261214/benchmarks/reports/round9-20261214",
+    "note": "This branch reference can advance. Immutable execution source, run, artifact and raw-result identities are recorded separately; no future commit is invented."
+  },
+  "organizer_acceptance_claimed": false
+}

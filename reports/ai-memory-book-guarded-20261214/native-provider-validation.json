@@ -1,0 +1,44 @@
+{
+  "status": "PASS_52_NATIVE_PROVIDER_TESTS_NO_SKIPS",
+  "local_optional_import_patch_sha256": "7b2aad690e11da07f0a13922a9f42f2b48c096b2f30392bbc1f984032b611185",
+  "local_optional_import_patch_reverted": true,
+  "synthetic_fixture": {
+    "path": "/workspace/scratch/bf9f4c61f911/agent-memory-benchmark/tests/fixtures/ai_memory_book_sections_guarded.json",
+    "sha256": "055cbe70af17990317e4c0bc02684fa78dac0f09f6cff519d7b874f17eff7a2f",
+    "window_cases": 19,
+    "guard_cases": 6,
+    "candidate_runtime_called_to_generate_expectations": false,
+    "regenerated_during_native_test_run": false
+  },
+  "runtime": {
+    "backend": "native",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "tiktoken": "0.12.0"
+  },
+  "command": [
+    "/workspace/scratch/bf9f4c61f911/AI-Memory-Book/.venv/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_ai_memory_book*.py",
+    "-v"
+  ],
+  "cwd": "/workspace/scratch/bf9f4c61f911/agent-memory-benchmark",
+  "tests_run": 52,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "duration_seconds": 312.53370208699994,
+  "unittest_seconds": 121.944,
+  "exit_code": 0,
+  "log_path": "/workspace/scratch/bf9f4c61f911/guarded-upstream-provider-contracts.log",
+  "log_sha256": "346779b205db2515d10711f1f567192032be67be417dbae252e0a35a58eea12b",
+  "restored_module_sha256": {
+    "src/memory_bench/memory/mem0.py": "ddbb8cbef310a59b89bf3679b34faa5aeda6c88745fd7768b4077e109c9eb6dd",
+    "src/memory_bench/memory/hybrid_search.py": "60702a6b60a6d4b13b9a2ae24282277e8223d63eb0398c098eb9d2f846888671"
+  }
+}

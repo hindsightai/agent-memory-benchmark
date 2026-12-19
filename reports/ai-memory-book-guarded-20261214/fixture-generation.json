@@ -1,0 +1,7 @@
+{
+  "path": "/workspace/scratch/bf9f4c61f911/agent-memory-benchmark/tests/fixtures/ai_memory_book_sections_guarded.json",
+  "window_cases": 19,
+  "guard_cases": 6,
+  "sha256": "055cbe70af17990317e4c0bc02684fa78dac0f09f6cff519d7b874f17eff7a2f",
+  "candidate_runtime_called_to_generate_expectations": false
+}

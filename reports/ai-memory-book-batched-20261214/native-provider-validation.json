@@ -1,0 +1,524 @@
+{
+  "status": "PASS_OFFICIAL_NATIVE_CONTRACTS_NO_SKIPS",
+  "groups": [
+    {
+      "name": "upstream-guarded",
+      "status": "PASS",
+      "gate_issues": [],
+      "collected": 52,
+      "tests_run": 52,
+      "successes": 52,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "collected_ids": [
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_compound_relationship_requires_more_than_one_component",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_dense_header",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_filter_contract",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_mixed_case_header",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_multi_subject_limit_and_source_budget",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_numbered_nouns_and_relation_fragments",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_relation_and_facet",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_repeated_title_and_grammatical_connector",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_resolve_fuzzy_inside_scope_and_exclude_other_users",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_spelling_resolution",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_acronym_and_address_independence",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_definition_and_scoped_disjoint_windows",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_small_budgets_and_caller_options",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_async_threads_isolate_exact_user_names_and_ignore_metadata",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_disjoint_citations_do_not_expand_into_uncited_text",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_exact_prefix_unicode_crlf_and_long_document_spans",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_final_token_guard_keeps_ranked_prefix_without_backfill",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_knowledge_preserves_two_passages_of_same_source_in_rank_order",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_live_token_caps_and_empty_fragments",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_short_source_preserves_first_and_last_characters",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_store_reuse_upsert_and_reset_remove_stale_sources",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_unsupported_filters_and_file_inputs_are_explicit_errors",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_routed_provider.DirectoryTest.test_named_source_and_windows",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_routed_provider.DirectoryTest.test_tiny_budget_and_repeated_phrases",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_exact_heading_context_and_disjoint_sources",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_porter_cache_eviction_keeps_requested_existing_words",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_porter_uses_sqlite_normalization",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_source_ids_do_not_rank",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_two_acronyms_resolve_and_scope",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_unicode_tiny_and_whole_source",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_append_only_provider_log_preserves_returned_documents_and_complete_guard_receipt",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_external_id_filename_context_and_category_metadata_do_not_change_selection",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_portable_core_exact_frozen_spans_and_receipts",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_portable_core_has_no_ids_categories_filenames_gold_policy_switch_or_query_history_inputs",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_query_history_cache_reset_and_v2_function_isolation_no_global_monkeypatch",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_native_cross_scope_and_external_id_routing_isolation",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_native_persistence_exact_original_source_slices_five_results_and_joined4096_budget",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_persisted_source_read_and_integrity_mismatch_rejected",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_provider_unicode_zero_tiny_limits_and_invalid_schema_rejected",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_alias_retrieves_unquoted_source_wording",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_prepare_clears_previous_source_cache",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_repeat_query_keeps_ranking_and_does_not_use_prior_queries",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_scope_and_external_identity_never_select_source",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_unicode_and_tiny_budgets_preserve_source_coordinates",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_caller_overrides_and_scope",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_mentions_after_clause_boundaries",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_structured_alias_runs",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_alias_and_typo",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_invalid_filter_fails_closed",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_prefix_and_receipt",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_scope_subject_and_state",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_user_isolation_reload_update_reset"
+      ],
+      "started_ids": [
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_compound_relationship_requires_more_than_one_component",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_dense_header",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_filter_contract",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_mixed_case_header",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_multi_subject_limit_and_source_budget",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_numbered_nouns_and_relation_fragments",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_relation_and_facet",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_repeated_title_and_grammatical_connector",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_resolve_fuzzy_inside_scope_and_exclude_other_users",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_spelling_resolution",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_acronym_and_address_independence",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_definition_and_scoped_disjoint_windows",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_small_budgets_and_caller_options",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_async_threads_isolate_exact_user_names_and_ignore_metadata",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_disjoint_citations_do_not_expand_into_uncited_text",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_exact_prefix_unicode_crlf_and_long_document_spans",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_final_token_guard_keeps_ranked_prefix_without_backfill",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_knowledge_preserves_two_passages_of_same_source_in_rank_order",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_live_token_caps_and_empty_fragments",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_short_source_preserves_first_and_last_characters",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_store_reuse_upsert_and_reset_remove_stale_sources",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_unsupported_filters_and_file_inputs_are_explicit_errors",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_routed_provider.DirectoryTest.test_named_source_and_windows",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_routed_provider.DirectoryTest.test_tiny_budget_and_repeated_phrases",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_exact_heading_context_and_disjoint_sources",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_porter_cache_eviction_keeps_requested_existing_words",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_porter_uses_sqlite_normalization",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_source_ids_do_not_rank",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_two_acronyms_resolve_and_scope",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_unicode_tiny_and_whole_source",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_append_only_provider_log_preserves_returned_documents_and_complete_guard_receipt",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_external_id_filename_context_and_category_metadata_do_not_change_selection",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_portable_core_exact_frozen_spans_and_receipts",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_portable_core_has_no_ids_categories_filenames_gold_policy_switch_or_query_history_inputs",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_query_history_cache_reset_and_v2_function_isolation_no_global_monkeypatch",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_native_cross_scope_and_external_id_routing_isolation",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_native_persistence_exact_original_source_slices_five_results_and_joined4096_budget",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_persisted_source_read_and_integrity_mismatch_rejected",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_provider_unicode_zero_tiny_limits_and_invalid_schema_rejected",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_alias_retrieves_unquoted_source_wording",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_prepare_clears_previous_source_cache",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_repeat_query_keeps_ranking_and_does_not_use_prior_queries",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_scope_and_external_identity_never_select_source",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_unicode_and_tiny_budgets_preserve_source_coordinates",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_caller_overrides_and_scope",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_mentions_after_clause_boundaries",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_structured_alias_runs",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_alias_and_typo",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_invalid_filter_fails_closed",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_prefix_and_receipt",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_scope_subject_and_state",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_user_isolation_reload_update_reset"
+      ],
+      "success_ids": [
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_compound_relationship_requires_more_than_one_component",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_dense_header",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_filter_contract",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_mixed_case_header",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_multi_subject_limit_and_source_budget",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_numbered_nouns_and_relation_fragments",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_relation_and_facet",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_repeated_title_and_grammatical_connector",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_resolve_fuzzy_inside_scope_and_exclude_other_users",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_identity_provider.IdentityContracts.test_spelling_resolution",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_acronym_and_address_independence",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_definition_and_scoped_disjoint_windows",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_passage.PassageTests.test_small_budgets_and_caller_options",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_async_threads_isolate_exact_user_names_and_ignore_metadata",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_disjoint_citations_do_not_expand_into_uncited_text",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_exact_prefix_unicode_crlf_and_long_document_spans",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_final_token_guard_keeps_ranked_prefix_without_backfill",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_knowledge_preserves_two_passages_of_same_source_in_rank_order",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_live_token_caps_and_empty_fragments",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_short_source_preserves_first_and_last_characters",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_store_reuse_upsert_and_reset_remove_stale_sources",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_provider.AmbProviderContractTests.test_unsupported_filters_and_file_inputs_are_explicit_errors",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_routed_provider.DirectoryTest.test_named_source_and_windows",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_routed_provider.DirectoryTest.test_tiny_budget_and_repeated_phrases",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_exact_heading_context_and_disjoint_sources",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_porter_cache_eviction_keeps_requested_existing_words",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_porter_uses_sqlite_normalization",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_source_ids_do_not_rank",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_two_acronyms_resolve_and_scope",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections.SectionsTests.test_unicode_tiny_and_whole_source",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_append_only_provider_log_preserves_returned_documents_and_complete_guard_receipt",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_external_id_filename_context_and_category_metadata_do_not_change_selection",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_portable_core_exact_frozen_spans_and_receipts",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_portable_core_has_no_ids_categories_filenames_gold_policy_switch_or_query_history_inputs",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_query_history_cache_reset_and_v2_function_isolation_no_global_monkeypatch",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_native_cross_scope_and_external_id_routing_isolation",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_native_persistence_exact_original_source_slices_five_results_and_joined4096_budget",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_persisted_source_read_and_integrity_mismatch_rejected",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_guarded.GuardedProviderTests.test_real_provider_unicode_zero_tiny_limits_and_invalid_schema_rejected",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_alias_retrieves_unquoted_source_wording",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_prepare_clears_previous_source_cache",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_repeat_query_keeps_ranking_and_does_not_use_prior_queries",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_scope_and_external_identity_never_select_source",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_sections_v2.SectionAliasTests.test_unicode_and_tiny_budgets_preserve_source_coordinates",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_caller_overrides_and_scope",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_mentions_after_clause_boundaries",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_subject_provider.HeadingContracts.test_structured_alias_runs",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_alias_and_typo",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_invalid_filter_fails_closed",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_prefix_and_receipt",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_scope_subject_and_state",
+        "_amb_current_official_upstream_guarded_test_ai_memory_book_tagged_provider.TaggedContracts.test_user_isolation_reload_update_reset"
+      ],
+      "failure_details": [],
+      "error_details": [],
+      "skip_details": []
+    },
+    {
+      "name": "batched-anchors",
+      "status": "PASS",
+      "gate_issues": [],
+      "collected": 13,
+      "tests_run": 13,
+      "successes": 13,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0,
+      "collected_ids": [
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_actual_provider_prepare_discards_old_source_index",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_actual_provider_scopes_sources_and_preserves_repeated_queries",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_batch_boundary_preserves_words_and_receipts",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_cold_native_normalization_batches_database_connections",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_dictionary_capacity_boundaries_preserve_output_history",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_exact_receipts_across_source_and_budget_edges",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_invalid_limits_match_frozen_failures",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_near_ties_duplicates_and_density_boundaries_keep_float_order",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_no_anchors_and_empty_spans_keep_query_metadata",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_occurrences_are_not_deduplicated_by_normalized_word",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_query_and_normalizer_history_do_not_change_outputs",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_ranking_runs_once_only_when_needed",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_unicode_full_words_and_cut_boundaries_keep_complete_receipts"
+      ],
+      "started_ids": [
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_actual_provider_prepare_discards_old_source_index",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_actual_provider_scopes_sources_and_preserves_repeated_queries",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_batch_boundary_preserves_words_and_receipts",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_cold_native_normalization_batches_database_connections",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_dictionary_capacity_boundaries_preserve_output_history",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_exact_receipts_across_source_and_budget_edges",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_invalid_limits_match_frozen_failures",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_near_ties_duplicates_and_density_boundaries_keep_float_order",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_no_anchors_and_empty_spans_keep_query_metadata",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_occurrences_are_not_deduplicated_by_normalized_word",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_query_and_normalizer_history_do_not_change_outputs",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_ranking_runs_once_only_when_needed",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_unicode_full_words_and_cut_boundaries_keep_complete_receipts"
+      ],
+      "success_ids": [
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_actual_provider_prepare_discards_old_source_index",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_actual_provider_scopes_sources_and_preserves_repeated_queries",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_batch_boundary_preserves_words_and_receipts",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_cold_native_normalization_batches_database_connections",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_dictionary_capacity_boundaries_preserve_output_history",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_exact_receipts_across_source_and_budget_edges",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_invalid_limits_match_frozen_failures",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_near_ties_duplicates_and_density_boundaries_keep_float_order",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_no_anchors_and_empty_spans_keep_query_metadata",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_occurrences_are_not_deduplicated_by_normalized_word",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_query_and_normalizer_history_do_not_change_outputs",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_ranking_runs_once_only_when_needed",
+        "_amb_current_official_batched_anchors_test_batched_portable.BatchedAnchorTests.test_unicode_full_words_and_cut_boundaries_keep_complete_receipts"
+      ],
+      "failure_details": [],
+      "error_details": [],
+      "skip_details": []
+    }
+  ],
+  "official_cli_invocations": 0,
+  "benchmark_data_loaded": false,
+  "model_inference_calls": 0,
+  "scope": "52 frozen upstream and 13 authored batched provider tests. Tiny real native stores; no full benchmark run.",
+  "tests_run": 65,
+  "source_checks": {
+    "project_sources": 26,
+    "evidence_files": 6,
+    "upstream_sources": 66,
+    "upstream_tests_and_fixtures": 17,
+    "patched_optional_modules": 2,
+    "distributed_provider_files": 3,
+    "current_core_sources": 33,
+    "native_backend": "native",
+    "native_path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so",
+    "native_sha256": "2fbe66be10589783a46b982223ac6bbd4a7661cb610d9ddc071a192d4ba2ada1",
+    "provider_module": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_batched.py"
+  },
+  "module_origins": {
+    "benchmarks.amb_current_contracts_setup": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/amb_current_contracts_setup.py",
+      "sha256": "9e0b60924c15f6701d121164a162f3e800018f22794e841c031d7f56072f00e4"
+    },
+    "benchmarks.run_amb_current_contracts": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/run_amb_current_contracts.py",
+      "sha256": "c8c71b8d98b37c8ede54af5aca99d87ffe55057fcfd6256261ad4cdfcaa32565"
+    },
+    "memory_bench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "memory_bench.dataset": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/__init__.py",
+      "sha256": "481076442b2af1cc273f2111b94bc8414507e4e753688b16b0605e0f8069740f"
+    },
+    "memory_bench.dataset._cache": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/_cache.py",
+      "sha256": "8794786d3a89985d900a3b6e82934ac6f08cb85b290e3016d6f341724d39609c"
+    },
+    "memory_bench.dataset.base": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/base.py",
+      "sha256": "39c1dbd4a358c7925e16fcb6855863625bffc5e94de2db5f9dabb0b8fc263856"
+    },
+    "memory_bench.dataset.beam": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/beam.py",
+      "sha256": "de336e30fa01489b7b6c08e3b3e921cb32d9b44fc5d05344fb3dd891e1d2f3a7"
+    },
+    "memory_bench.dataset.clbench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/clbench.py",
+      "sha256": "1e735007e2a8d7ac8cea25292caca24e4f055b2efca61ae09c582b4d6944787c"
+    },
+    "memory_bench.dataset.dolphinbench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/dolphinbench.py",
+      "sha256": "ccff77d565b671742c1c250cbd788fde925be3932ffb6be6932f6a5c7e560f69"
+    },
+    "memory_bench.dataset.knowledge": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/knowledge.py",
+      "sha256": "03b703333e733ca714a6e3278eb53d4d7c17984f69399eb1f74af7c446e91adf"
+    },
+    "memory_bench.dataset.knowledge_data": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/knowledge_data.py",
+      "sha256": "ebfdd7d60947b9425ed96374e332898cac80b6f71b4e96acb8c733da278f88bd"
+    },
+    "memory_bench.dataset.lifebench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/lifebench.py",
+      "sha256": "f8e18a0f5bd67009dbe5d7ed27cf133d8f134bbabf97952c19eeb720f2aa2982"
+    },
+    "memory_bench.dataset.locomo": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/locomo.py",
+      "sha256": "a15704d7421c98f3c1f620282c5d7915756effe37419fc6ede97ceb19ae5590b"
+    },
+    "memory_bench.dataset.locomo_fixed": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/locomo_fixed.py",
+      "sha256": "5e9a61bbd60452ca73de02a687314e8755fa92549ba32d58dbe6248f9e0e6998"
+    },
+    "memory_bench.dataset.longmemeval": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/longmemeval.py",
+      "sha256": "afaf3d380b546744eb0dc439baf7a2d7eeefec06a5e3e1c623c2968c806d56fd"
+    },
+    "memory_bench.dataset.personamem": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/personamem.py",
+      "sha256": "1f44e8e2d75c60207865d51c3b257f11537177b3cf1cee9b1be1444812cf4eae"
+    },
+    "memory_bench.dataset.precisionmembench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/precisionmembench.py",
+      "sha256": "5e844df71cb98c9c1a22fb7bdb85aa0b96bd0ee657786a776e9075317eda6bf3"
+    },
+    "memory_bench.dataset.sdebench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/sdebench.py",
+      "sha256": "fd0611f1a5e242539cdac3ef0236909ed7d1d2d2c284360ceab662b5d7fc9da7"
+    },
+    "memory_bench.dataset.supportbench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/supportbench.py",
+      "sha256": "f43349292be7504933109d6fc96cdd6310a00dd350839a2e19d05c510c5e12c3"
+    },
+    "memory_bench.dataset.triagebench": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/dataset/triagebench.py",
+      "sha256": "bf96a8bdb4e8840bc9f67da44df55710c50d0fe5ac39100d0b5308a52af689a8"
+    },
+    "memory_bench.llm": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/llm/__init__.py",
+      "sha256": "7a8fe87a7054af7c107e64e4620e00f9c6eacc8d7752c1da41d931c2bb1dd65f"
+    },
+    "memory_bench.llm.base": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/llm/base.py",
+      "sha256": "b4d148dc44e3d1b5552f9d91a44cbc2a60674951f105bdb7d5b463d1b30dbcea"
+    },
+    "memory_bench.llm.gemini": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/llm/gemini.py",
+      "sha256": "315787b20c730827c9d8d6324867cf40caedf95e173fc08960bd56e196b1a9c2"
+    },
+    "memory_bench.llm.groq": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/llm/groq.py",
+      "sha256": "60472780522a071ec0ddbe33b55310b59ff9b470bbd788e5dbea1953faca0ad3"
+    },
+    "memory_bench.llm.openai": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/llm/openai.py",
+      "sha256": "c7116b2a0462a73c715bb131778585941f5325359f1f3ce2baa4ae20c99f0edb"
+    },
+    "memory_bench.memory": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/__init__.py",
+      "sha256": "7c67a8d9575f330b59096625392ec82d6d96af09ff47b05ff08a3b7fbabf3cc6"
+    },
+    "memory_bench.memory.ai_memory_book": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book.py",
+      "sha256": "ad2b03274baf6b6a4bf4c821799c3313e90b6f9dc803cc3684c052df8eaf475f"
+    },
+    "memory_bench.memory.ai_memory_book_identity": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_identity.py",
+      "sha256": "350ecb54dcc578b70f95cbeeb18a621ccb360cbdb2421b41b7db9d1845425465"
+    },
+    "memory_bench.memory.ai_memory_book_passage": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_passage.py",
+      "sha256": "b72933838a0d9ae9bfdb2452d497802ff5bfba70cf6432629c3b40d2b75803ea"
+    },
+    "memory_bench.memory.ai_memory_book_routed": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_routed.py",
+      "sha256": "eba07887cab3b696ec0238df32337a8b152401d4c719820028e4ea015cf5c87d"
+    },
+    "memory_bench.memory.ai_memory_book_sections": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections.py",
+      "sha256": "035bf2b0184c9ecc9d599a85ddda7e2c709264cd58add1650911a3cfb06ac4e4"
+    },
+    "memory_bench.memory.ai_memory_book_sections_batched": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_batched.py",
+      "sha256": "b112e708a91500706c405820464305d07ae6053e4a91da4797dd58904c2fcee4"
+    },
+    "memory_bench.memory.ai_memory_book_sections_batched_core": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_batched_core.py",
+      "sha256": "8c8bcba94e8b9a0ff8c4a15924dc70b302c38a5ef9771e13138cf3b5b88339e1"
+    },
+    "memory_bench.memory.ai_memory_book_sections_guard_core": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_guard_core.py",
+      "sha256": "11f6121f490034918349e27f2ae679b5ef5d3dbab0d946a7c7aacb430cfba54b"
+    },
+    "memory_bench.memory.ai_memory_book_sections_guarded": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_guarded.py",
+      "sha256": "755130e0e398a16510c656935fd5e4dd4fe163dd38d52dcf72603c18d47182b7"
+    },
+    "memory_bench.memory.ai_memory_book_sections_optimized_core": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_optimized_core.py",
+      "sha256": "155b6fcde24cc764c5466b3d4a4e9910666cfb522c445c819a5ce259c827e69b"
+    },
+    "memory_bench.memory.ai_memory_book_sections_v2": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_v2.py",
+      "sha256": "8773283ef97feee25842b5ea3b7897a2ea866ebb1cfbdd717d728300d4092efb"
+    },
+    "memory_bench.memory.ai_memory_book_subject": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_subject.py",
+      "sha256": "de4e532a46880557417707ca0e463ff453eef3c286c3c940c56f38afc3e1e501"
+    },
+    "memory_bench.memory.ai_memory_book_tagged": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_tagged.py",
+      "sha256": "6324429e0ea2bf89dec1ed3d27f032dd9b34c4d3f5373c4442863d930a593b45"
+    },
+    "memory_bench.memory.base": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/base.py",
+      "sha256": "4929e9d421272569cb06a7d0898b4fcec17b3732576b3c0438f9c80ee2fc3a03"
+    },
+    "memory_bench.memory.bm25": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/bm25.py",
+      "sha256": "d7687dcdef4209e4ab96ad365ad4d4b348ad82b7ebf748b29b9fa89ed0722485"
+    },
+    "memory_bench.memory.claude_memory": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/claude_memory.py",
+      "sha256": "e147e58fff77ef63e057c9f09c37aa8d53178da3c296b81895dd5fe00d0d241f"
+    },
+    "memory_bench.memory.cognee": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/cognee.py",
+      "sha256": "988c4d213da702a70948de8f7db821131b9a104257ca4aac0fdd95e8d740b945"
+    },
+    "memory_bench.memory.hindsight": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/hindsight.py",
+      "sha256": "dd7c484f53a3fc23881c1f929adaf95fc39f6bd61e3d93757f93e153a2da48fa"
+    },
+    "memory_bench.memory.hindsight_knowledge": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/hindsight_knowledge.py",
+      "sha256": "16f43d0aff7d0a42c4b26f8ad1341c978817a77174017d649870775792c8b91f"
+    },
+    "memory_bench.memory.hindsight_support": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/hindsight_support.py",
+      "sha256": "d6bc07fe3019186fb14eb71441f899e9c61e26ff91e9457bd1a7a55b0433ca2a"
+    },
+    "memory_bench.memory.hscoding": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/hscoding.py",
+      "sha256": "47f72f3a24146cb934ec32276a2b623375446350092c172dc2f9821892daa6c0"
+    },
+    "memory_bench.memory.hybrid_search": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/hybrid_search.py",
+      "sha256": "5cbb2f3d2c37fdd49d78e34e358388267238d9afa335deb7d8dc5fa6f6203344"
+    },
+    "memory_bench.memory.mastra": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/mastra.py",
+      "sha256": "8b9bad578e766fddccbc42fc300e16fcf5f4f3b3a1cb53a8cdd4ac33332080c6"
+    },
+    "memory_bench.memory.mastra_om": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/mastra_om.py",
+      "sha256": "dbd7a3b7972d823c00e295d65418bde82939b62ee06245d59f876f5088b0beee"
+    },
+    "memory_bench.memory.mem0": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/mem0.py",
+      "sha256": "775460a2937a6d07791ab14ae779c99a57d7b6404e609434d052f7d8b3d7ac5c"
+    },
+    "memory_bench.memory.mem0_cloud": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/mem0_cloud.py",
+      "sha256": "7c82c696dbc709ea7fec82cd9302e44714addc4b76a61b27f027c3336cdce291"
+    },
+    "memory_bench.memory.none": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/none.py",
+      "sha256": "84ce3194a66e46c4ed3fbca511d0482b9000c18e8b2df102feeecc5a91eb1743"
+    },
+    "memory_bench.memory.ogham": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ogham.py",
+      "sha256": "e43673d7117bf71bd1d0203372e9ac63ab2498747c6b8c2f7ddcd3409e120d97"
+    },
+    "memory_bench.memory.supermemory": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/supermemory.py",
+      "sha256": "5b91245e0fe3ed5526d6d3e04cdbd76553f0d9791c282f3fc1199a6ed8bfc151"
+    },
+    "memory_bench.models": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/models.py",
+      "sha256": "cb4f3414f2bd20d930dde5ece8ded617d0738742335850f42e06fc0b8f028108"
+    },
+    "memory_bench.utils": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/utils.py",
+      "sha256": "3f935a893cbd260ec498f3b5a945cd48ce8dc3b57d75a47c8b0120eddd142ca9"
+    },
+    "memory_book": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/__init__.py",
+      "sha256": "aa31fe48ed04c8878e13536813d1f3332a0e07203c2568f90ffaefea7ba14738"
+    },
+    "memory_book._native": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "2fbe66be10589783a46b982223ac6bbd4a7661cb610d9ddc071a192d4ba2ada1"
+    },
+    "memory_book._text_backend": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_text_backend.py",
+      "sha256": "b8268cbc11d49be34fa83e1c8d7a46b481f2caf159ab7f4425f8198e76063b45"
+    },
+    "memory_book.context_budget": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/context_budget.py",
+      "sha256": "cab5bb22c729a56ab7a0b8464beabe0f619bbcc9219c22246c47367a2b2014d9"
+    },
+    "memory_book.segmentation": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/segmentation.py",
+      "sha256": "4eb0eb70fc3a0751a511811fcf54a147e78a427d93a719cda060cc01c0aa6f8b"
+    },
+    "memory_book.store": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/store.py",
+      "sha256": "7e8157f651204fcbad01e28fb968d8bb22957b8c578189bb36ce4ac981aba8a1"
+    },
+    "memory_book.text": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/text.py",
+      "sha256": "b27b2a4992d1530736b502f00d80b6c442ccaca534b16c1eb6a750e31436b6c7"
+    },
+    "memory_book.token_budget": {
+      "path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/token_budget.py",
+      "sha256": "910de5a73eecbf3b6ebde521c2a274f3d31ba251a90f12a46abd3e0f3d2dbfce"
+    }
+  }
+}

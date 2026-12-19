@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "command": [
+    "/workspace/scratch/bf9f4c61f911/AI-Memory-Book/.venv/bin/python",
+    "-B",
+    "/workspace/scratch/bf9f4c61f911/amb-batched-submission-round9/reports/ai-memory-book-batched-20261214/registry-smoke.py",
+    "--runtime",
+    "/workspace/scratch/bf9f4c61f911/amb-batched-registry-smoke-round9",
+    "--core",
+    "/workspace/scratch/bf9f4c61f911/AI-Memory-Book",
+    "--plan",
+    "/workspace/scratch/bf9f4c61f911/round9-batched-legal-official-49304640228/plan.json",
+    "--report",
+    "/workspace/scratch/bf9f4c61f911/amb-batched-submission-round9/reports/ai-memory-book-batched-20261214/registry-smoke.json"
+  ],
+  "started_at_utc": "2026-12-14T14:16:09.261823+00:00",
+  "isolation": "Fresh source copy; original worktree modules are not patched.",
+  "patched_optional_files": {
+    "src/memory_bench/memory/hybrid_search.py": "5cbb2f3d2c37fdd49d78e34e358388267238d9afa335deb7d8dc5fa6f6203344",
+    "src/memory_bench/memory/mem0.py": "775460a2937a6d07791ab14ae779c99a57d7b6404e609434d052f7d8b3d7ac5c"
+  },
+  "optional_import_patch_sha256": "7b2aad690e11da07f0a13922a9f42f2b48c096b2f30392bbc1f984032b611185",
+  "staged_registry_sha256": "320c869e56620d2842af0d22d1ea941f75f64e7c84654a4c0153ea4ea770e4fd",
+  "copied_source_files": 71,
+  "expected_provider_instances": 1,
+  "benchmark_or_score_runs": 0,
+  "exit_code": 0,
+  "completed_at_utc": "2026-12-14T14:16:12.563944+00:00",
+  "process_seconds_including_imports": 3.3020907790005367,
+  "log_sha256": "80b69462c00607f60c96dd19705ab883cc1b4dcdc085e1a55125800e92571d56",
+  "report_sha256": "80b69462c00607f60c96dd19705ab883cc1b4dcdc085e1a55125800e92571d56"
+}

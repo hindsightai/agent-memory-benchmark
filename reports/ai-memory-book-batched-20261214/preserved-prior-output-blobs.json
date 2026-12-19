@@ -1,0 +1,596 @@
+{
+  "base_commit": "595afd0c78c6721339880a2145b8087db6081310",
+  "tracked_output_files": 117,
+  "compressed_results": 96,
+  "uncompressed_result_files": 21,
+  "preserved_mode_and_git_blob": true,
+  "files": {
+    "outputs/atm-bench-retrieval/hindsight-kb/retrieval/atm-bench.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "a2e329d247d0a8a0903c1194e36d1e798080e11e"
+    },
+    "outputs/beam/hindsight/single-query/100k.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "e440d4dd02fcda914ce824414699538f48f12fc5"
+    },
+    "outputs/beam/hindsight/single-query/10m.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "47429ff0d4604fb4d7970b2fc315a8fef3c00ef4"
+    },
+    "outputs/beam/hindsight/single-query/1m.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "7f7207b359de2b3297cb203e7175688905a9e7d4"
+    },
+    "outputs/beam/hindsight/single-query/500k.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "0254ee1ae9f37318f343ab8617cc0fb1a5731a7d"
+    },
+    "outputs/clbench/hindsight-recall-1k/clbench/database_exploration.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "0973a17bc3e2756512e573a3e4d9131165d2276c"
+    },
+    "outputs/clbench/hindsight-source-text/clbench/database_exploration.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f86b1414fbb78025d79115a63532b7a1027bebb4"
+    },
+    "outputs/clbench/hindsight/clbench/database_exploration.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "dce3ae2ff6061a2e1ee92fbd596a8bcff9fda3a3"
+    },
+    "outputs/clbench/raw-log/clbench/database_exploration.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "8c89ca7637af46e94f84f32785f8f0a793e374e7"
+    },
+    "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/alex.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "77fc585f03d34df74e843f962215ecee095530a7"
+    },
+    "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/morgan.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "4eee3d3750fbf753a5ff465f46edf85fc9d44faa"
+    },
+    "outputs/dolphinbench/hindsight-recall-1k/dolphinbench/riley.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "3c9a3677e6e159fae0922b1e28a6a3fef625b7ba"
+    },
+    "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/alex.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "d93a26034ef933e4739de973c147b8c14783cc82"
+    },
+    "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/morgan.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "88c97f9ed5a8fed1c627715e5aad3cef17a2a28f"
+    },
+    "outputs/dolphinbench/hindsight-recall-8k-repeat/dolphinbench/riley.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "790d259aa29ca044c1e256649c22f2ba8953ab53"
+    },
+    "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/alex.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "33a13b7beb54cda6e3fb0bb508ed8eb4052240f1"
+    },
+    "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/morgan.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f9f41ad8dbdc3718162c278baa7dc637e3f19fc9"
+    },
+    "outputs/dolphinbench/hindsight-recall-8k/dolphinbench/riley.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "12820b983c0c1993584f60960830a0db565866af"
+    },
+    "outputs/dolphinbench/hindsight/dolphinbench/alex.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f05a325a142b7f202445351b0d6cc12e9b353af7"
+    },
+    "outputs/dolphinbench/hindsight/dolphinbench/morgan.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "3c4abf605261fe070919eadcff0d56c3019feb5f"
+    },
+    "outputs/dolphinbench/hindsight/dolphinbench/riley.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f78321662e1eeb5c8564f2270f8fe0da9ebc2eb3"
+    },
+    "outputs/dolphinbench/raw-log-repeat/dolphinbench/alex.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "fd3487ef70852bcdd177104f3ca904188eed114a"
+    },
+    "outputs/dolphinbench/raw-log-repeat/dolphinbench/morgan.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "c120cfead1412f065af4d1e4ebddd2a116b448af"
+    },
+    "outputs/dolphinbench/raw-log-repeat/dolphinbench/riley.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "cd181fec11f43d343df3534469c5e0e311f699d5"
+    },
+    "outputs/dolphinbench/raw-log/dolphinbench/alex.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "bb9a74c38d49a43c7d5fa8bf20b6b752d96c0482"
+    },
+    "outputs/dolphinbench/raw-log/dolphinbench/morgan.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "35633cb161f77346c8801a41de24364f56f6c99a"
+    },
+    "outputs/dolphinbench/raw-log/dolphinbench/riley.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "ef7b53e3565b48389720e1ce4f5acbc3d8a65f9c"
+    },
+    "outputs/legalbench-rag/ai-memory-book-sections-guarded/retrieval/mini.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "64184835700c825b6bab0ef43d668c1ab5467b66"
+    },
+    "outputs/legalbench-rag/ai-memory-book-sections-v2/retrieval/mini.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "9dab918da1866da671ccd50b1bef8504fea1a949"
+    },
+    "outputs/legalbench-rag/ai-memory-book-sections/retrieval/mini.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "31a0581474ede7ae0aae02378e5a07744557d29b"
+    },
+    "outputs/legalbench-rag/hindsight-filenames/retrieval/mini.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b68281cf53e37ab420461a3c7148cc10bb055c86"
+    },
+    "outputs/legalbench-rag/hindsight-no-filenames/retrieval/mini.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "feae520d69585cfaee0a9ebb92cc83d5ff44b7a2"
+    },
+    "outputs/lifebench/hindsight/rag/en.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "1d1e71f8fb24e0709747f054441260d162a02db4"
+    },
+    "outputs/lifebench/hybrid-search/rag/en.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "38570ea79ad1bea19db63c73735faa6d1e763837"
+    },
+    "outputs/locomo-fixed/hindsight-gemma4/agent/locomo10.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "ad6aa567dfe5cba9ba85bbc5d40f96f7f52ad8b6"
+    },
+    "outputs/locomo/cognee/rag/locomo10.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "8dee417678b6ec7fd4c1b658d8e37764433e7b78"
+    },
+    "outputs/locomo/hybrid-search/rag/locomo10.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "a82917f3a1267eb141cfe68753931d566ea17ff2"
+    },
+    "outputs/locomo/locomo-hindsight/rag/locomo10.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f7575b15fc294c45049d6de1b35d5a227e0c458d"
+    },
+    "outputs/longmemeval/hindsight/rag/s.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "c21c1cd29e1783a79083bae19b260aa56f324f7a"
+    },
+    "outputs/longmemeval/hybrid-search/rag/s.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "d23322babdec20edcc9e4cc43d7eeb684abcd35a"
+    },
+    "outputs/personamem/cognee/rag/32k.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f04637718d2c20a7dc12ebef43d1cadbea17b67f"
+    },
+    "outputs/personamem/hindsight/rag/32k.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "6e261ddba12904e8cc74f81bccb298b24e856df3"
+    },
+    "outputs/personamem/hybrid-search/rag/32k.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "cbb927e56cb11fa90f17ccca0e41c671668c3e8e"
+    },
+    "outputs/precisionmembench/ai-memory-book-identity/retrieval/single-turn.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "e243fd15746b02bb19edfaafd727fd7a1917c168"
+    },
+    "outputs/precisionmembench/hindsight/retrieval/single-turn.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b8c2a7d3a2b38d36eb422bcacbb7fd341f193f7a"
+    },
+    "outputs/sdebench/full61-cc-hs-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "fffab51cb7242a0cfe738fe64fe473d58b5b0f88"
+    },
+    "outputs/sdebench/full61-cc-hs-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "ec7779ce47c03ec30d54d2aa152484a7d44d518e"
+    },
+    "outputs/sdebench/full61-cc-none-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "945e140d1a7bf055298d4707494e0b4d8b6e5e98"
+    },
+    "outputs/sdebench/full61-cc-none-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b8c8895eefb2461060fae1348a9512891da47468"
+    },
+    "outputs/sdebench/hindsight-claude-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "2cba6d4a2a124bd49a27d147d3deced0ab469ff6"
+    },
+    "outputs/sdebench/hindsight-claude-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "14a0692df6e50572d1a85c6d27e547aa187e7f0e"
+    },
+    "outputs/sdebench/hindsight-claude-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "2cb2630ccdcf7c4d6204ec1559087f3e590ee9be"
+    },
+    "outputs/sdebench/hindsight-claude-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "c2bc197ab6efd69bdb1d5403cedff66a892d01e9"
+    },
+    "outputs/sdebench/hindsight-claude-3/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "5e68d0009f893331c83aff4c515fb121959cf499"
+    },
+    "outputs/sdebench/hindsight-claude-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "376a130f0b15b40987b3f9ae72ab7becd72a789b"
+    },
+    "outputs/sdebench/hindsight-codex-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "75412ad5048411ea3a9dbddc7b699d05991f3e16"
+    },
+    "outputs/sdebench/hindsight-codex-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "0b631a153260811c2292128b374dd866f2cb1190"
+    },
+    "outputs/sdebench/hindsight-codex-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "68ca70dfaafc28d70ed9e60b4412c89421527b1c"
+    },
+    "outputs/sdebench/hindsight-codex-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "02bc5ea5f89fe136aadd0b8c3efcc814b32d8176"
+    },
+    "outputs/sdebench/hindsight-codex-3/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "e1c2e8c2a42e06b98c3e98710650a084d36ed5cd"
+    },
+    "outputs/sdebench/hindsight-codex-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "7bcf32b50546c311fe9d19834ae5d4c5b220f4e6"
+    },
+    "outputs/sdebench/hindsight-gemma-claude-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "2998da20ac388407a2003003876e409960c1a59e"
+    },
+    "outputs/sdebench/hindsight-gemma-claude-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "81a7a452a03b2a6817e7d9241fbbd8aa2617b03d"
+    },
+    "outputs/sdebench/hindsight-gemma-claude-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "6f48eb4aa566577c9fb0e4a5823acf2a8cb4d9b8"
+    },
+    "outputs/sdebench/hindsight-gemma-codex-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "449c68648c95e4f648d930616283c449074d36fe"
+    },
+    "outputs/sdebench/hindsight-gemma-codex-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "82ffe2e8642a26f4961c2ab1c394231dc6425f77"
+    },
+    "outputs/sdebench/hindsight-gemma-codex-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "f8a99b6a21fd9380749a6d9b64960604bc2743f0"
+    },
+    "outputs/sdebench/hindsight-gemma-opencode-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "982db7f173096aeeafbe57953d6230cca5c659c9"
+    },
+    "outputs/sdebench/hindsight-gemma-opencode-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "97e9ab6bb5b914377ce751b7b6c5a45c08fbe892"
+    },
+    "outputs/sdebench/hindsight-gemma-opencode-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "ed4cfbb1f50b102117389b3245a134809e108352"
+    },
+    "outputs/sdebench/hindsight-opencode-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b7d8f7b1cf80ec5daf88fb04d9e70e178705ee37"
+    },
+    "outputs/sdebench/hindsight-opencode-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "e1606b376e1865a9f1304831ee0a48c0bb26af5e"
+    },
+    "outputs/sdebench/hindsight-opencode-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "292cc56fdfcaa35d96e7b24424abc305b1e482c7"
+    },
+    "outputs/sdebench/hindsight-opencode-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "0037f95426ad4ba6ad7d650f05ca8efb9b495992"
+    },
+    "outputs/sdebench/hindsight-opencode-3/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "39535cbea3b14a6a74dc31c27bc7226934529853"
+    },
+    "outputs/sdebench/hindsight-opencode-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "494d4851edff981fbdacebc3051e47d4586b8aad"
+    },
+    "outputs/sdebench/vanilla-claude-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "662a7818e98b7311bab0386ac7ea4343c3feaaea"
+    },
+    "outputs/sdebench/vanilla-claude-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "644272246051bd0d65663e12ca7c530b4ba4c000"
+    },
+    "outputs/sdebench/vanilla-claude-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "67ba40e8e1faeec19c21c9fa0471df36a552fd8d"
+    },
+    "outputs/sdebench/vanilla-claude-3/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "46873d83b11a2ecc01b46270ea9e28a2b87c76ff"
+    },
+    "outputs/sdebench/vanilla-claude-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "c48a22d62d197cd6e484821b354a00369ef6b93b"
+    },
+    "outputs/sdebench/vanilla-codex-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "3e06c9402a75772db63b5ab319b287f6c3f1fc4a"
+    },
+    "outputs/sdebench/vanilla-codex-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "059ea524f39b30b95ccced5dd9be25f951fac438"
+    },
+    "outputs/sdebench/vanilla-codex-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "fc17d79949e720194f2e18355837d8f712732c4f"
+    },
+    "outputs/sdebench/vanilla-codex-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "a602debfc2c07ea4c79d2609515f95ca5744e1f9"
+    },
+    "outputs/sdebench/vanilla-codex-3/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "5720f076288aa47a6195d7593a60c0e0192e17ef"
+    },
+    "outputs/sdebench/vanilla-codex-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "6566bd81cb0d8b30cd1b2f791a35ee1515416bc7"
+    },
+    "outputs/sdebench/vanilla-opencode-1/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "89ba9a1ec950d81bec1dbaa82a417fa2f355eb50"
+    },
+    "outputs/sdebench/vanilla-opencode-1/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "2f30e9e36394de9289b23ec70d5591eb728e5996"
+    },
+    "outputs/sdebench/vanilla-opencode-2/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "72e7e78117da2ec26b35d56036cbf1d2419c90a4"
+    },
+    "outputs/sdebench/vanilla-opencode-2/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "5a3edc9b23961f54d6c9a4152a4e09ab20f6ea26"
+    },
+    "outputs/sdebench/vanilla-opencode-3/coding/boltons.json": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "c3fd74c1b8c97bbc0924e5d74e3cc79e592ebb1e"
+    },
+    "outputs/sdebench/vanilla-opencode-3/coding/boltons.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "e018123fa8d84ab2b565dba0e47146bb5acdfb83"
+    },
+    "outputs/supportbench/support-knowledge/agent/nextcloud.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "cdc1ba9ea5b42e06f90b856797f1e2624babf9dc"
+    },
+    "outputs/supportbench/support-linked/agent/nextcloud.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "1ab2dd0fb8bf31c0969a5b3303814fe4b8ecdb2e"
+    },
+    "outputs/supportbench/support-memory/agent/nextcloud.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b61c3065e3680040133df185d4f0c02674b462b2"
+    },
+    "outputs/triagebench/hindsight-back-to-back/triage/hidden-1000.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "730fcddd4ab1b8fb0ff31a26086acc01f8a55f5f"
+    },
+    "outputs/triagebench/hindsight-recall-2k-back-to-back/triage/hidden-1000.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b44b275bfe7fb3e21efe01418dd15f61277be5fd"
+    },
+    "outputs/triagebench/hindsight/triage/hidden-500.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "a22eeb41730cc43ed80021cc1902b181745e2ab4"
+    },
+    "outputs/triagebench/raw-log/triage/hidden-1000.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "c0c7ffe6345ec3164198b69d6113242d13de663e"
+    },
+    "outputs/triagebench/raw-log/triage/hidden-500.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "8bb530abf4a34b63ce5ca0563c3b89f4e2e107a2"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/computer_science.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "42ceb5bf9e56eb31491a74b98fd87ad3e44e10ef"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/energy.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "69c3d95897d23831d95872f42140fc42a537b4a5"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/finance_en.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "9c215d6e874e0f1c406f60e9c38b5cf7f80b6796"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/finance_fr.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "2d8717e1553329a23e01a6d425c31edba28d0f63"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/hr.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "a52b3cb3a5050e68adce34213fc3b04319f3da8b"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/industrial.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "28d94008788561860cacd976e0c03810f2af4b73"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/pharmaceuticals.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "77f9fdae9e250f28e8df4f10c7c7d397c0e378ae"
+    },
+    "outputs/vidore-v3-markdown/hindsight-kb/retrieval/physics.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "22fc76782f530c574749bb4cf3631991557bba3f"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/computer_science.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "6d6e6a7d589bf84575ae6eb577a57fbafdc2a7ac"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/energy.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "3f565ddf56307ab567b2e2e1a61ef3445b12bb72"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/finance_en.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b4637d44cb7ac4aada988e9765f46ed86fe75081"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/finance_fr.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "b680f34cbe3053250ab6b1ea1c1e5045ebececbe"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/hr.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "ea3583ffb8faed97cc744a100b717c36c6dd3222"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/industrial.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "be3b67eb4085db3fe693d2a3c3fdd754cb34f7c8"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/pharmaceuticals.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "1c51084265b235448edba80f5fcfedd6c97eccb3"
+    },
+    "outputs/vidore-v3-pdf/hindsight-kb/retrieval/physics.json.gz": {
+      "mode": "100644",
+      "kind": "blob",
+      "git_blob": "8553141bb6732eb3af75d586b4d0209e30bb58bf"
+    }
+  },
+  "materialized_files_sha256": {},
+  "note": "Sparse unmaterialized outputs retain exact original index mode/blob; no output content was regenerated."
+}

@@ -1,0 +1,45 @@
+{
+  "fixture_initial_launcher_correction": {
+    "attempted_interpreter": "/workspace/scratch/bf9f4c61f911/.venv/bin/python",
+    "observed_error": "FileNotFoundError before launching the generator process",
+    "actual_interpreter": "/workspace/scratch/bf9f4c61f911/AI-Memory-Book/.venv/bin/python",
+    "native_provider_tests_executed_during_failed_launch": 0,
+    "optional_provider_modules_restored_after_failed_launch": true
+  },
+  "successful_fixture_generation": {
+    "backend": "python",
+    "original_reference_commit": "fee80a8d0cc390a18d81fb9b25e6bb345bb0da32",
+    "native_provider_tests_executed": 0,
+    "candidate_runtime_used_to_generate_expectations": false
+  },
+  "mandatory_native_suite": {
+    "completed_invocations": 1,
+    "native_backend_confirmed_before_start": true,
+    "independent_fixture_rebuilt_during_test_run": false,
+    "tests_run": 52,
+    "skipped": 0,
+    "new_official_benchmark_invocations": 0,
+    "model_inference_calls": 0
+  },
+  "runtime_metadata_probe": {
+    "first_distribution_name": "memory-book",
+    "first_error": "importlib.metadata.PackageNotFoundError: No package metadata was found for memory-book",
+    "correct_distribution_name": "ai-memory-book",
+    "native_import_succeeded": "The metadata lookup error occurred after importing the real native backend; it did not run provider contracts or change source."
+  },
+  "tokenizer_cache": {
+    "encoding": "cl100k_base",
+    "cache_key": "9b5ad71b2ce5302211f9c61530b329a4922fc6a4",
+    "bytes": 1681126,
+    "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+    "cache_included_in_submission": false,
+    "copied_outside_git_checkout_before_cleanup": true
+  },
+  "temporary_optional_import_patch": {
+    "sha256": "7b2aad690e11da07f0a13922a9f42f2b48c096b2f30392bbc1f984032b611185",
+    "applied_only_for_local_minimal_environment": true,
+    "restored_byte_identically": true,
+    "included_in_submission": false
+  },
+  "timing_scope": "The unittest body took 121.944 seconds; its whole subprocess took 312.53370208699994 seconds, including imports and initialization. These local validation timings are not a controlled performance benchmark."
+}

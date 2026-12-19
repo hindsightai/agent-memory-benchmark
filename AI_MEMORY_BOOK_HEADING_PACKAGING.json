@@ -1,0 +1,60 @@
+{
+  "dataset_archive_sha256": "27431be37db9b1db23f8ab790a42d076adb1f72d7f9e7562e36a10573405f88d",
+  "amb_adapter_parent": "513f5b98e8aaf215bb9f524bb23b8a31da59ee0e",
+  "product": "aeb81a1e6021219d57b400f06710dee8f674cbd5",
+  "upstream": "0bdeccdce268c9ca70330497d459f18a0e8c1f08",
+  "prior_gzip_sha256": "8497629bfd588b86418a622c65d8ecdaeb0cb4509c877385f32276c88828e8a4",
+  "neutral_reference_gzip_sha256": "2b91e1bfe6910901157899428dc923d03fb6265ebdc7bb2cc081e1b19dcea65c",
+  "first_sha256": "4bca0d3dbb886584f633e77993b7a92cede68dc30e3c44a4ba4a81c64fbd88d4",
+  "second_sha256": "9adbb09956968235a69281872818bf5ad47c06424693888a740e309fd7cb55c3",
+  "rows_equal_excluding_timing": 776,
+  "dropped_null_raw_responses": 776,
+  "manifest_existing": 102,
+  "appended": {
+    "path": "outputs/legalbench-rag/ai-memory-book-heading/retrieval/mini.json",
+    "dataset": "legalbench-rag",
+    "run_name": "ai-memory-book-heading",
+    "memory": "ai-memory-book-heading",
+    "mode": "retrieval",
+    "split": "mini",
+    "total_queries": 776,
+    "correct": 717,
+    "accuracy": 0.8850722842763996,
+    "score_type": "recall@5",
+    "ingestion_time_ms": 29079.0,
+    "ingested_docs": 714,
+    "avg_retrieve_time_ms": 84.7,
+    "avg_context_tokens": 3416.7,
+    "category": null,
+    "mean_precision": null,
+    "mean_recall": null,
+    "active_passes": null,
+    "active_total": null,
+    "answer_llm": null
+  },
+  "metrics": {
+    "recall@5": 0.8851,
+    "precision@5": 0.0469
+  },
+  "publication_gzip_sha256": "17223d28279162e78be1b3ff0e0dc06b0569da19c696027f2fe2d4f87c0aa9f8",
+  "publication_json_sha256": "88b95465439cca06eabd629dd189a0bb2806e032a8edf580e54d82c2d72f5858",
+  "publication_gzip_bytes": 1882385,
+  "comparisons": {
+    "ai-memory-book-sections-batched": {
+      "score": 0.8672520422724045,
+      "precision": 0.0451,
+      "improved": 14,
+      "unchanged": 762,
+      "regressed": 0,
+      "change_points": 1.7820242003995133
+    },
+    "hindsight-no-filenames": {
+      "score": 0.8722407028837523,
+      "precision": 0.0383,
+      "improved": 143,
+      "unchanged": 526,
+      "regressed": 107,
+      "change_points": 1.2831581392647242
+    }
+  }
+}

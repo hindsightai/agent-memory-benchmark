@@ -622,6 +622,28 @@
       ],
       "compare_by": [],
       "scoring_note": "nDCG@10 over the paper's qrels (GPT-5.2 judgments of every evaluated system's top 500, plus the extended pool for queries with over 500 relevant), as the paper's evaluator computes it: binary gain, unjudged paragraphs count as not relevant, the 71 queries with no relevant paragraph are left out. P@10, MRR, S@10, R@100 and R@500 are in the metrics. The search returns its top 500 (budget high). Paragraphs a new system finds that no evaluated system returned are unjudged, so its deep recall is a floor. Search only: no LLM."
+    },
+    "dejavubench": {
+      "display_name": "DejaVuBench",
+      "description": "DABStep cross-task stream (NVIDIA DejaVuBench): one agent solves 447 data-analysis tasks in order; memory carries over from task to task. Claude Haiku 5.5, medium effort.",
+      "task": "Pass rate",
+      "splits": [
+        "dabstep"
+      ],
+      "score_type": "accuracy",
+      "mode": "dejavu",
+      "section": "deep-work",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "Pass rate",
+          "unit": "percent",
+          "higher_is_better": true,
+          "per_task": false
+        }
+      ],
+      "compare_by": []
     }
   },
   "providers": {

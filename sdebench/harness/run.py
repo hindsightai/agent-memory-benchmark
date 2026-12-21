@@ -497,6 +497,10 @@ def _setup_hermes(cid: str, env: dict) -> None:
     # so a one-shot task would get no memory at all; this recalls against the current prompt.
     hs = {"mode": "local_external", "api_url": _container_url(env.get("HINDSIGHT_API_URL", HINDSIGHT_URL)),
           "bank_id": env["HINDSIGHT_BANK_ID"], "auto_retain": False, "recall_sync": True}
+    # SDE_HERMES_THOUGHTS=1: the live session follows each turn and tool call and sends thoughts back
+    # (auto_retain off keeps the session from saving anything into the bank: document off).
+    if os.environ.get("SDE_HERMES_THOUGHTS", "").lower() in ("1", "true"):
+        hs["thoughts"] = True
     dex("mkdir -p /root/.hermes/hindsight && cat > /root/.hermes/hindsight/config.json", json.dumps(hs))
 
 

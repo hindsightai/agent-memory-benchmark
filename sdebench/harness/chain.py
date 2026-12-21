@@ -7,7 +7,7 @@ own feedback rounds. Classic (reflect on the session's first prompt) vs thoughts
       [--chains 0,1] [--size 5] [--workers 2]
 Env as run-bench.sh: SDE_HSCODING_PLUGIN_DIR, HINDSIGHT_AUTO_INJECT, SDE_HINDSIGHT_URL, CLAUDE_CODE_OAUTH_TOKEN.
 """
-import argparse, json, random, re, subprocess, sys, time
+import argparse, json, os, random, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -105,6 +105,8 @@ def run_chain(idx: int, tids: list[str], a) -> list[dict]:
             rounds = [claude_turn(cid, bank, model, prompt, resume=pos > 0)]
             interventions = 0
             while True:
+                # files the agent wrote as root (a `git add` it ran) would stop the host's git here
+                dexec(cid, f"chown -R {os.getuid()}:{os.getgid()} /work")
                 patch = R.capture_source_patch(ws)
                 g = R.grade(task, patch, work)
                 if g["resolved"] or interventions >= 5:

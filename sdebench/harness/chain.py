@@ -98,7 +98,7 @@ def run_chain(idx: int, tids: list[str], a) -> list[dict]:
             # Reset it on the switch (a plugin bug: a session that cd's into another repo has it too).
             dexec(cid, RESET_ACK)
             diag0 = len(dexec(cid, f"cat {R.PLUGIN_DIAG} 2>/dev/null").splitlines())
-            cost0 = hs.memory_cost(bank).get("query_usd") or 0.0
+            m0 = hs.memory_cost(bank)
             t_start = time.time()
             prompt = (NEXT if pos else "") + R.PROMPT.format(repo=task["repo"], bug_report=task["bug_report"],
                                                              instruction=R.VARIANTS["base"])
@@ -114,12 +114,13 @@ def run_chain(idx: int, tids: list[str], a) -> list[dict]:
                 rounds.append(claude_turn(cid, bank, model, fb, resume=True))
             diag = [json.loads(l) for l in dexec(cid, f"cat {R.PLUGIN_DIAG} 2>/dev/null").splitlines()[diag0:]
                     if l.strip().startswith("{")]
-            cost1 = hs.memory_cost(bank).get("query_usd") or 0.0
+            m1 = hs.memory_cost(bank)
             says = [s.get("text", "") for r in rounds for s in r["trajectory"] if s.get("k") == "say"]
             res = {"task_id": task["task_id"], "chain": idx, "pos": pos, "bank": bank, "solved": g["resolved"],
                    "interventions": interventions, "first_try": g["resolved"] and interventions == 0,
                    "cost_usd": round(sum(r.get("cost", 0) for r in rounds), 4),
-                   "memory_usd": round(cost1 - cost0, 4), "wall_s": round(sum(r["elapsed"] for r in rounds), 1),
+                   "memory_usd": round((m1.get("query_usd") or 0) - (m0.get("query_usd") or 0), 4),
+                   "memory_usd_total": round((m1.get("usd") or 0) - (m0.get("usd") or 0), 4), "wall_s": round(sum(r["elapsed"] for r in rounds), 1),
                    "t_start": t_start, "t_end": time.time(),
                    "diag_events": [d.get("event") for d in diag],
                    "credits": [m for s in says for m in re.findall(r"Hindsight thought #\d+[^\n]{0,160}", s)]}

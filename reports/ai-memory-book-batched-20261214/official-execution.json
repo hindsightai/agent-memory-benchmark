@@ -1,0 +1,153 @@
+{
+  "source_commit": "945a7163d7584654447f8ca8ada486b2775cda2c",
+  "started_at": "2026-12-14T14:07:36.735162+00:00",
+  "plan_sha256": "16eb08e5aad3e92e11e9cc0de916742dd399212f217376d592fc90dace8086e5",
+  "execution_freeze_sha256": "c1a265d97fc4f8a975e9b5445952877401236e164e53b9b8f6121c027a029c8a",
+  "workflow_run": "49304640228",
+  "workflow_attempt": 1,
+  "fresh_run_path_absent": true,
+  "fresh_corpus_cache_absent": true,
+  "official_run_limit": 1,
+  "disk_before": {
+    "free_bytes": 94807482368,
+    "total_bytes": 154993672192,
+    "minimum_free_bytes": 8589934592
+  },
+  "maximum_paid_model_calls": 0,
+  "completed_at": "2026-12-14T14:09:48.195565+00:00",
+  "duration_seconds": 131.45819407899998,
+  "status": "PASS_FRESH_BATCHED_OFFICIAL_CLI_STORE_RESPONSE_PARITY",
+  "processes": [
+    {
+      "stage": "audit-contracts",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-B",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/test_audit_contracts.py",
+        "--report",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/official-batched-evidence/audit-contracts.json"
+      ],
+      "cwd": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission",
+      "started_at": "2026-12-14T14:07:38.399129+00:00",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "status": "COMPLETE",
+      "duration_seconds": 0.11509920899999315,
+      "completed_at": "2026-12-14T14:07:38.514201+00:00"
+    },
+    {
+      "stage": "host-contracts",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-B",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/test_host_contracts.py",
+        "--report",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/official-batched-evidence/host-contracts.json"
+      ],
+      "cwd": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission",
+      "started_at": "2026-12-14T14:07:38.514735+00:00",
+      "timeout_seconds": 60,
+      "exit_code": 0,
+      "status": "COMPLETE",
+      "duration_seconds": 0.1148813399999824,
+      "completed_at": "2026-12-14T14:07:38.629598+00:00"
+    },
+    {
+      "stage": "provider-contracts",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-B",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/test_provider_contracts.py",
+        "--plan",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/plan.json",
+        "--upstream",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb",
+        "--output",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/official-batched-evidence/provider-contracts"
+      ],
+      "cwd": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission",
+      "started_at": "2026-12-14T14:07:38.630229+00:00",
+      "timeout_seconds": 600,
+      "exit_code": 0,
+      "status": "COMPLETE",
+      "duration_seconds": 5.491901611000003,
+      "completed_at": "2026-12-14T14:07:44.122113+00:00"
+    },
+    {
+      "stage": "official-cli",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-B",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/run_official.py",
+        "run",
+        "--dataset",
+        "legalbench-rag",
+        "--split",
+        "mini",
+        "--memory",
+        "ai-memory-book-sections-batched",
+        "--name",
+        "ai-memory-book-sections-batched"
+      ],
+      "cwd": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb",
+      "started_at": "2026-12-14T14:07:53.680966+00:00",
+      "timeout_seconds": 900,
+      "exit_code": 0,
+      "status": "COMPLETE",
+      "duration_seconds": 80.02962257099998,
+      "completed_at": "2026-12-14T14:09:13.710554+00:00"
+    },
+    {
+      "stage": "response-audit",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-B",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/audit_official.py",
+        "--receipts",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/outputs/legalbench-rag/ai-memory-book-sections-batched/_store/mini/all/ai-memory-book-retrieval.jsonl",
+        "--result",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/outputs/legalbench-rag/ai-memory-book-sections-batched/retrieval/mini.json",
+        "--plan",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/plan.json",
+        "--upstream",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb",
+        "--output",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/official-batched-evidence/response-audit"
+      ],
+      "cwd": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission",
+      "started_at": "2026-12-14T14:09:13.711149+00:00",
+      "timeout_seconds": 600,
+      "exit_code": 0,
+      "status": "COMPLETE",
+      "duration_seconds": 30.59223707800001,
+      "completed_at": "2026-12-14T14:09:44.303352+00:00"
+    },
+    {
+      "stage": "store-audit",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "-B",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/audit_store.py",
+        "--store",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/outputs/legalbench-rag/ai-memory-book-sections-batched/_store/mini/all",
+        "--plan",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/benchmarks/reports/round9-20261214/official-batched/plan.json",
+        "--upstream",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb",
+        "--output",
+        "/home/runner/work/AI-Memory-Book/AI-Memory-Book/official-batched-evidence/store-audit"
+      ],
+      "cwd": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission",
+      "started_at": "2026-12-14T14:09:44.303995+00:00",
+      "timeout_seconds": 180,
+      "exit_code": 0,
+      "status": "COMPLETE",
+      "duration_seconds": 3.67506892199998,
+      "completed_at": "2026-12-14T14:09:47.979038+00:00"
+    }
+  ],
+  "official_cli_invocations": 1,
+  "paid_model_calls": 0,
+  "organizer_acceptance_claimed": false,
+  "disk_free_after_bytes": 93619671040
+}

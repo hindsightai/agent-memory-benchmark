@@ -1,0 +1,459 @@
+{
+  "schema": "ai-memory-book-guarded-synthetic-reference-v1",
+  "origin_repository": "Afloat16/AI-Memory-Book",
+  "origin_commit": "fee80a8d0cc390a18d81fb9b25e6bb345bb0da32",
+  "reference_source_sha256": {
+    "benchmarks/reports/round7-20261213/legal/allocation_candidate.py": "dc9048b3122b146a7f9359d89054f21f881b6f105dc3a84cebb4df86cc3caf8b",
+    "benchmarks/reports/round7-20261213/legal-coverage-guard/coverage_guard.py": "04a1d3816f4b246b45789a89fbf348f8dfcd0b080127819acb8fd017a5ec11da",
+    "benchmarks/amb_sections_v2_provider.py": "8773283ef97feee25842b5ea3b7897a2ea866ebb1cfbdd717d728300d4092efb",
+    "benchmarks/reports/round7-20261213/legal-coverage-guard/full-validation/official-validation/test_provider_contracts.py": "15297052826c0fd4522d7e185fb5b67752541c95a256c62b7f3b547c682cc82f"
+  },
+  "generator": "The original coverage_guard.windows(policy=\"guard-frontload-150\") and coverage_guard.choose; the candidate guarded runtime is never called to produce expectations.",
+  "canonical_hash_format": "SHA256 of UTF-8 json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")). Receipt hashes cover every field, including every query occurrence.",
+  "window_key_format": "[source_text, question, k, budget]",
+  "guard_key_format": "[source_text, question, baseline_spans, adaptive_spans]",
+  "tokenizer": {
+    "package": "tiktoken",
+    "version": "0.12.0",
+    "encoding": "cl100k_base"
+  },
+  "benchmark_data_loaded": false,
+  "model_inference_calls": 0,
+  "windows": {
+    "2723de15afb5e6421c070513ad69cf5f1784531510e35881c7780d446d656de6": {
+      "text_sha256": "65820614f9f59676d46f6fa55582e6733c6ec638a8a8ca32aadb8f34b600b2cf",
+      "question": "Which audit records are retained?",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          6083,
+          11782
+        ],
+        [
+          45818,
+          51524
+        ],
+        [
+          54207,
+          59913
+        ],
+        [
+          14463,
+          20185
+        ],
+        [
+          37400,
+          43136
+        ]
+      ],
+      "receipt_sha256": "584429002b2ca6ee10f752ae58117f6a00c022d490a650adc00b639a1c578f13"
+    },
+    "e220e078cb7670be25826d0d8cce4a5809b7beb861fbe6a73a5053503a43a189": {
+      "text_sha256": "65820614f9f59676d46f6fa55582e6733c6ec638a8a8ca32aadb8f34b600b2cf",
+      "question": "ordinary operations",
+      "k": 5,
+      "budget": 320,
+      "spans": [
+        [
+          2543,
+          2982
+        ],
+        [
+          4782,
+          5222
+        ],
+        [
+          7022,
+          7472
+        ],
+        [
+          9252,
+          9712
+        ],
+        [
+          10912,
+          11388
+        ]
+      ],
+      "receipt_sha256": "6f3450a9862d448f0d43ddc44e26b5ca1660a854fcd38e4602dad553115f9dca"
+    },
+    "60beb75c9ca6058cf9f8a2f74da0e1d45c6fd3173447ba99061efda4ff5dc563": {
+      "text_sha256": "65820614f9f59676d46f6fa55582e6733c6ec638a8a8ca32aadb8f34b600b2cf",
+      "question": "unknownword",
+      "k": 3,
+      "budget": 250,
+      "spans": [
+        [
+          238,
+          812
+        ],
+        [
+          812,
+          1403
+        ],
+        [
+          1403,
+          2012
+        ]
+      ],
+      "receipt_sha256": "2df17ac626cab5fc5fad5c22a687894f7a837e67fd377ff554c4196b487e3b13"
+    },
+    "225db292ea870648c101b84d75d4ad22aac5fa84b7d26f38f484d0ff1eb5396c": {
+      "text_sha256": "65820614f9f59676d46f6fa55582e6733c6ec638a8a8ca32aadb8f34b600b2cf",
+      "question": "records",
+      "k": 0,
+      "budget": 4096,
+      "spans": [],
+      "receipt_sha256": "d688e998f0f6decb1a22a7dfab95fced4b173221957cbc0a29fd1982d9bcf277"
+    },
+    "a757ae88900172cc520b308dbbaae4b2ba7db5130df2cec6767d8b817b060623": {
+      "text_sha256": "65820614f9f59676d46f6fa55582e6733c6ec638a8a8ca32aadb8f34b600b2cf",
+      "question": "records",
+      "k": 5,
+      "budget": 0,
+      "spans": [],
+      "receipt_sha256": "d688e998f0f6decb1a22a7dfab95fced4b173221957cbc0a29fd1982d9bcf277"
+    },
+    "c3b0f7866d1dfd381648381a9c5ca84c58894fac6a01619dc47ab8bbfacf6baf": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5%",
+      "k": 5,
+      "budget": 1,
+      "spans": [],
+      "receipt_sha256": "d163e2f08bd60c67145bf5569ffc2695e49e19c4408b87525f0158520babf7d1"
+    },
+    "d998284c51c99a9cfe343ca1b434cc07d3f8dcadd46dd43b5c88448a315508b0": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5%",
+      "k": 5,
+      "budget": 31,
+      "spans": [
+        [
+          1011,
+          1013
+        ],
+        [
+          2284,
+          2287
+        ],
+        [
+          2543,
+          2553
+        ],
+        [
+          3816,
+          3827
+        ],
+        [
+          5089,
+          5101
+        ]
+      ],
+      "receipt_sha256": "a31b10a0de86fb8f841cc38484c15d15182048711d19b2d20d33cba87f0173fa"
+    },
+    "72771734ec0f6cffb7aced32f4f7fbdef4d0200c4e4705e43945bbc3e9589030": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5%",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          0,
+          6700
+        ]
+      ],
+      "receipt_sha256": "3467e6ae62454da98068bfe71fa3b5d8d124d884669fa5fc30acc9f3dfd38838"
+    },
+    "6e66d7c86253b23ce6e92551110ee7ec234325e2fd8f8ad57a23aff90b640b65": {
+      "text_sha256": "2c2a4145a334740d8b75baa152cf3ae89a985b9c614064938dd9322cbbe30f52",
+      "question": "record",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          0,
+          21
+        ]
+      ],
+      "receipt_sha256": "54962179fc18cdcd74a9932b23dc4a80631a2f06bf92718583146a8d2754dd1e"
+    },
+    "860bbfab348e8b29c38cbe739d630068888060680aa88bd6984632d8aa2d6628": {
+      "text_sha256": "e2ff298ceb39eae4fb20ca9c29513f05bc38647fb0dce28c3f4d02a3bd971c53",
+      "question": "records",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          0,
+          61
+        ]
+      ],
+      "receipt_sha256": "7bbdbbba02b67319c4992ddc54f921df8d630e1dd49a58392a9cb0e5e58d79f0"
+    },
+    "629cfc04006d5a4bfafed1359a7ee2e3049ad3335fa9fa63ec8b2ea5b3c7b03a": {
+      "text_sha256": "a1be2dab775fd923dad76f64dc15af81459ab2ddb2f1b6c3c979f1eb2e3637c4",
+      "question": "records",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          0,
+          59
+        ]
+      ],
+      "receipt_sha256": "ed628e9d0d2b997b77394c783c92ad5ea1043f33b83dbd0c22a0880ea939e28d"
+    },
+    "fb4e7542d23f22a7e0ae5f6a74b7446115977a802ffb9d553e29ca1f5df33e75": {
+      "text_sha256": "15bf613f56f1bce2ea79855fb009b4d96c87f79a2ae0ab8d2af92a24132d9069",
+      "question": "records",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          0,
+          53
+        ]
+      ],
+      "receipt_sha256": "247bb43cbab67b2db06907b6decd9498d63645413575cabe44b1c2230b853e8e"
+    },
+    "291e6da330d4dc6609bfbbb6e117e651f260b27f1caf5b880af2cc3e1f09a761": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 5,
+      "budget": 0,
+      "spans": [],
+      "receipt_sha256": "04a76335df83c57cf4a7299795afb5fc7db457555aabe75756f42f34dbdc96f8"
+    },
+    "490b279aaca99691c3acd6db47bd7b98860550785532bf2bab31be83865dd9a5": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 0,
+      "budget": 4096,
+      "spans": [],
+      "receipt_sha256": "04a76335df83c57cf4a7299795afb5fc7db457555aabe75756f42f34dbdc96f8"
+    },
+    "7f79e93c82f5d6b28e0cfe52ba7393e0da5983d4e8f2839b08b781c2c4e4af46": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 5,
+      "budget": 1,
+      "spans": [],
+      "receipt_sha256": "04a76335df83c57cf4a7299795afb5fc7db457555aabe75756f42f34dbdc96f8"
+    },
+    "d3b67a3d28996b469d03785e0c677f57287da4af67d788845515352c74a24dd4": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 5,
+      "budget": 2,
+      "spans": [],
+      "receipt_sha256": "04a76335df83c57cf4a7299795afb5fc7db457555aabe75756f42f34dbdc96f8"
+    },
+    "80ba2d7dc6ac9334ececa0cb1c5ab9df8f62649616e93c683fb883ae8b72bb0f": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 5,
+      "budget": 9,
+      "spans": [],
+      "receipt_sha256": "04a76335df83c57cf4a7299795afb5fc7db457555aabe75756f42f34dbdc96f8"
+    },
+    "de315925d11a30b0963c62ae9c34525518f86c2a343d4adb184309f40134a4ee": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 5,
+      "budget": 42,
+      "spans": [
+        [
+          1010,
+          1014
+        ],
+        [
+          2284,
+          2296
+        ],
+        [
+          2542,
+          2554
+        ],
+        [
+          3815,
+          3827
+        ],
+        [
+          5087,
+          5115
+        ]
+      ],
+      "receipt_sha256": "fd81efb742154259f330ac1c9ca1e835a0b7d5673c874275d1c7695ab8cefa8f"
+    },
+    "51c4d4ab9b222b3e94066a6030b233a2250892ac3b7c328f3ccfbfe3fbc3aa6e": {
+      "text_sha256": "82c8073aeeabea53407deba789af30ba879a092e5b741cae3bf560c872afe27a",
+      "question": "audit 12.5% records",
+      "k": 5,
+      "budget": 4096,
+      "spans": [
+        [
+          0,
+          6700
+        ]
+      ],
+      "receipt_sha256": "423d565e614f7887eba8bb1043cd6d34f00c7b600e1f0cd1bf479f5ca68c4da4"
+    }
+  },
+  "guards": {
+    "8c19bca4d3ff8f3b9ef512f99ad8edc88b096e347ae89bac275ba427c20f1e5a": {
+      "text": "alpha filler alpha",
+      "question": "alpha",
+      "baseline": [
+        [
+          0,
+          5
+        ],
+        [
+          13,
+          18
+        ]
+      ],
+      "adaptive": [
+        [
+          0,
+          5
+        ]
+      ],
+      "spans": [
+        [
+          0,
+          5
+        ],
+        [
+          13,
+          18
+        ]
+      ],
+      "receipt_sha256": "afd42f4efec818fb031bd6d2cfd826e16605adad8562a4f94648b8ec056258ea"
+    },
+    "8260ca0bdd272c4c1ee711d3f33538b53f530a66632aad83898d189c59c219ae": {
+      "text": "alpha filler alpha",
+      "question": "alpha",
+      "baseline": [
+        [
+          0,
+          5
+        ],
+        [
+          13,
+          18
+        ]
+      ],
+      "adaptive": [
+        [
+          0,
+          18
+        ]
+      ],
+      "spans": [
+        [
+          0,
+          18
+        ]
+      ],
+      "receipt_sha256": "3e88985612ebd1d867ed88357302aec6e06fbaa2bcf6f1fd3720cd448e2d15e0"
+    },
+    "5f524984e762309c606be21a381fe9eec08879230a8baf1da6a3ee932541861f": {
+      "text": "12.5% and 12.5%",
+      "question": "12.5%",
+      "baseline": [
+        [
+          0,
+          15
+        ]
+      ],
+      "adaptive": [
+        [
+          0,
+          5
+        ],
+        [
+          10,
+          14
+        ]
+      ],
+      "spans": [
+        [
+          0,
+          15
+        ]
+      ],
+      "receipt_sha256": "fa30ec6a34883af153b440d873791f44d8053989ff7df2364303dfb1d7648893"
+    },
+    "8e526c5fb024bf97decabe8740f8b0378f73b1d0fda1ea0fe17cff91c10fdc7b": {
+      "text": "retaining source",
+      "question": "ret",
+      "baseline": [
+        [
+          0,
+          3
+        ]
+      ],
+      "adaptive": [
+        [
+          0,
+          4
+        ]
+      ],
+      "spans": [
+        [
+          0,
+          3
+        ]
+      ],
+      "receipt_sha256": "77ed8b8b3d2dc772bbdff09a16dc599b51bb7b7e8a20eeeb76e92de064cf709b"
+    },
+    "0dd158ba2016182d00438e65e4b058dd1adb65e01d8a8837b548b31cae0c8e07": {
+      "text": "retaining source",
+      "question": "retain",
+      "baseline": [
+        [
+          0,
+          9
+        ]
+      ],
+      "adaptive": [
+        [
+          0,
+          6
+        ]
+      ],
+      "spans": [
+        [
+          0,
+          9
+        ]
+      ],
+      "receipt_sha256": "055b111b9eaf3937cdb485373b1ad9b738f2fbe914ad1ae9fc86e1c1f23c7e2c"
+    },
+    "4f0b525c37105c4fd3ff721d083728aae05a6f249d715c779fc1be4e7d3d85ee": {
+      "text": "records available",
+      "question": "absentword",
+      "baseline": [
+        [
+          0,
+          7
+        ]
+      ],
+      "adaptive": [
+        [
+          0,
+          17
+        ]
+      ],
+      "spans": [
+        [
+          0,
+          7
+        ]
+      ],
+      "receipt_sha256": "5d49267602442f2836c3799de92dfc7e4f61b1d663d1219369210a9454dac339"
+    }
+  }
+}

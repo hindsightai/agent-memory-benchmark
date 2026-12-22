@@ -1,0 +1,44 @@
+{
+  "status": "PASS_COMPLETE_ACTUAL_NATIVE_STORE",
+  "documents": 714,
+  "native_sessions_equal_originals": true,
+  "directory_equals_originals": true,
+  "full_original_content_verified": true,
+  "source_mapping_sha256": "3243d850cc8535ab52db4b0d3bbb372389ffef817f8f1398d84f8495724bb934",
+  "document_content_receipt_sha256": "4114dad7fdedff203766fa28427d29a618afb25ead9082a9895aa3480f650732",
+  "native_sqlite_sha256": "820ae43f30f63541fbdbff91c35a13682404dcafb61f511aac6be439c3f18b89",
+  "directory_sqlite_sha256": "6a9b917d6e361bc7d75f4cc2a5fa5e59a9cd83c898ca986ce4ff54fc4ef6332a",
+  "native_sqlite_bytes": 862617600,
+  "directory_sqlite_bytes": 109015040,
+  "actual_table_counts": {
+    "sessions": 714,
+    "pages": 96820,
+    "turns": 714,
+    "projects": 714
+  },
+  "sidecars": {
+    "ai-memory-book.sqlite3-wal": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ai-memory-book.sqlite3-shm": {
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb"
+    }
+  },
+  "plan_sha256": "16eb08e5aad3e92e11e9cc0de916742dd399212f217376d592fc90dace8086e5",
+  "source_provenance": {
+    "project_sources": 26,
+    "evidence_files": 6,
+    "upstream_sources": 66,
+    "upstream_tests_and_fixtures": 17,
+    "patched_optional_modules": 2,
+    "distributed_provider_files": 3,
+    "current_core_sources": 33,
+    "native_backend": "native",
+    "native_path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so",
+    "native_sha256": "2fbe66be10589783a46b982223ac6bbd4a7661cb610d9ddc071a192d4ba2ada1",
+    "provider_module": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_batched.py"
+  },
+  "scope": "All714 actual native raw sessions and actual directory full text read and compared to originals. Read-only SQLite; no new store, ingestion, retrieval, or shadow copy."
+}

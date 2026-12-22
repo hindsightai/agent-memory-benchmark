@@ -1,0 +1,157 @@
+{
+  "status": "PASS_ALL776_ACTUAL_OFFICIAL_RESPONSES",
+  "plan_sha256": "16eb08e5aad3e92e11e9cc0de916742dd399212f217376d592fc90dace8086e5",
+  "provider": "ai-memory-book-sections-batched",
+  "documents": 714,
+  "questions": 776,
+  "exact_reference_row_parity": true,
+  "all_original_source_slices_verified": true,
+  "all_official_scores_correctness_reasons_verified": true,
+  "partitions": {
+    "all776": {
+      "questions": 776,
+      "score": 0.8672520422724044,
+      "baseline_score": 0.8640706447935782,
+      "mean_delta": 0.0031813974788262272,
+      "groups": {
+        "contractnli": {
+          "questions": 194,
+          "score": 0.8917525773195877,
+          "baseline_score": 0.8917525773195877,
+          "delta": 0.0
+        },
+        "cuad": {
+          "questions": 194,
+          "score": 0.8684873228113982,
+          "baseline_score": 0.8585637174654327,
+          "delta": 0.00992360534596548
+        },
+        "maud": {
+          "questions": 194,
+          "score": 0.8194730144635988,
+          "baseline_score": 0.8170946685877266,
+          "delta": 0.0023783458758721565
+        },
+        "privacy_qa": {
+          "questions": 194,
+          "score": 0.8892952544950332,
+          "baseline_score": 0.8888716158015658,
+          "delta": 0.0004236386934673986
+        }
+      },
+      "positive_overlap": 703,
+      "complete_coverage": 538,
+      "paired_vs_v2": {
+        "wins": 17,
+        "losses": 15,
+        "ties": 744
+      }
+    },
+    "development267": {
+      "questions": 267,
+      "score": 0.8807298613177945,
+      "baseline_score": 0.8778526631968395,
+      "mean_delta": 0.0028771981209550603,
+      "groups": {
+        "contractnli": {
+          "questions": 68,
+          "score": 1.0,
+          "baseline_score": 1.0,
+          "delta": 0.0
+        },
+        "cuad": {
+          "questions": 70,
+          "score": 0.8758454651175626,
+          "baseline_score": 0.8693577930322747,
+          "delta": 0.006487672085287888
+        },
+        "maud": {
+          "questions": 57,
+          "score": 0.8354701917989947,
+          "baseline_score": 0.8328789459824159,
+          "delta": 0.00259124581657888
+        },
+        "privacy_qa": {
+          "questions": 72,
+          "score": 0.8086651316816537,
+          "baseline_score": 0.8063543838930447,
+          "delta": 0.002310747788608958
+        }
+      },
+      "positive_overlap": 251,
+      "complete_coverage": 173,
+      "paired_vs_v2": {
+        "wins": 6,
+        "losses": 8,
+        "ties": 253
+      }
+    },
+    "historical509": {
+      "questions": 509,
+      "score": 0.860182145052131,
+      "baseline_score": 0.8568411773796867,
+      "mean_delta": 0.003340967672444305,
+      "groups": {
+        "contractnli": {
+          "questions": 126,
+          "score": 0.8333333333333334,
+          "baseline_score": 0.8333333333333334,
+          "delta": 0.0
+        },
+        "cuad": {
+          "questions": 124,
+          "score": 0.8643335327998537,
+          "baseline_score": 0.8524702877099575,
+          "delta": 0.011863245089896224
+        },
+        "maud": {
+          "questions": 137,
+          "score": 0.8128172545503318,
+          "baseline_score": 0.8105274874819071,
+          "delta": 0.002289767068424764
+        },
+        "privacy_qa": {
+          "questions": 122,
+          "score": 0.9368802450078473,
+          "baseline_score": 0.9375703100426602,
+          "delta": -0.0006900650348129478
+        }
+      },
+      "positive_overlap": 452,
+      "complete_coverage": 365,
+      "paired_vs_v2": {
+        "wins": 11,
+        "losses": 7,
+        "ties": 491
+      }
+    }
+  },
+  "individual_losses": 15,
+  "current_run_cost": {
+    "ingestion_time_ms": 22907.3,
+    "ingested_docs": 714,
+    "avg_retrieve_time_ms": 69.0,
+    "avg_context_tokens": 3435.6
+  },
+  "joined_token_max": 4096,
+  "joined_token_mean": 3379.6507731958764,
+  "rendered_context_token_max": 4172,
+  "token_scope": "4096 applies only to joined original excerpts; original official rendered headers are counted separately and may exceed4096.",
+  "source_provenance": {
+    "project_sources": 26,
+    "evidence_files": 6,
+    "upstream_sources": 66,
+    "upstream_tests_and_fixtures": 17,
+    "patched_optional_modules": 2,
+    "distributed_provider_files": 3,
+    "current_core_sources": 33,
+    "native_backend": "native",
+    "native_path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so",
+    "native_sha256": "2fbe66be10589783a46b982223ac6bbd4a7661cb610d9ddc071a192d4ba2ada1",
+    "provider_module": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_batched.py"
+  },
+  "receipts_sha256": "a7e86b0cf751289b1f26665306b842c1d046c089b650ebbba130f11fe1634dda",
+  "result_sha256": "b1f93ce27bc45144e388d026eff06e9409e2abfab76a09d3fb534567ecc77e0b",
+  "guard_receipts_retained": 776,
+  "scope": "Actual official responses and independent deterministic source-ranker replay on exposed historical776; fresh execution and full stored content require host and separate actual-store audits. No hidden-data or organizer-rank claim."
+}

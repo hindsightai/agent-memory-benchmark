@@ -1,0 +1,13 @@
+{
+  "project_sources": 26,
+  "evidence_files": 6,
+  "upstream_sources": 66,
+  "upstream_tests_and_fixtures": 17,
+  "patched_optional_modules": 2,
+  "distributed_provider_files": 3,
+  "current_core_sources": 33,
+  "native_backend": "native",
+  "native_path": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/submission/src/memory_book/_native.cpython-312-x86_64-linux-gnu.so",
+  "native_sha256": "2fbe66be10589783a46b982223ac6bbd4a7661cb610d9ddc071a192d4ba2ada1",
+  "provider_module": "/home/runner/work/AI-Memory-Book/AI-Memory-Book/amb/src/memory_bench/memory/ai_memory_book_sections_batched.py"
+}

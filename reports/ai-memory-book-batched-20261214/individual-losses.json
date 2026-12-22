@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "privacy_qa-5",
+    "group": "privacy_qa",
+    "delta": -0.12111517367458857,
+    "baseline": {
+      "id": "privacy_qa-5",
+      "group": "privacy_qa",
+      "score": 0.9995429616087751,
+      "correct": true,
+      "route": 709,
+      "spans": [
+        [
+          21216,
+          25422
+        ],
+        [
+          8061,
+          12404
+        ],
+        [
+          15332,
+          19635
+        ],
+        [
+          0,
+          4260
+        ],
+        [
+          4260,
+          8061
+        ]
+      ],
+      "tokens": 3966,
+      "reason": "2187/2188 marked characters in the top 5 (20907 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-5",
+      "group": "privacy_qa",
+      "score": 0.8784277879341865,
+      "correct": true,
+      "route": 709,
+      "spans": [
+        [
+          19569,
+          25422
+        ],
+        [
+          8275,
+          12202
+        ],
+        [
+          15529,
+          19441
+        ],
+        [
+          0,
+          3874
+        ],
+        [
+          4138,
+          8275
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1922/2188 marked characters in the top 5 (21695 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-83",
+    "group": "privacy_qa",
+    "delta": -0.19909672563041025,
+    "baseline": {
+      "id": "privacy_qa-83",
+      "group": "privacy_qa",
+      "score": 0.8073014678208505,
+      "correct": true,
+      "route": 710,
+      "spans": [
+        [
+          17919,
+          22295
+        ],
+        [
+          4119,
+          8548
+        ],
+        [
+          13400,
+          17919
+        ],
+        [
+          22295,
+          26910
+        ],
+        [
+          9059,
+          13400
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "2145/2657 marked characters in the top 5 (22277 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-83",
+      "group": "privacy_qa",
+      "score": 0.6082047421904403,
+      "correct": true,
+      "route": 710,
+      "spans": [
+        [
+          17114,
+          23123
+        ],
+        [
+          4322,
+          8353
+        ],
+        [
+          13033,
+          17114
+        ],
+        [
+          423,
+          4322
+        ],
+        [
+          23123,
+          27322
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1616/2657 marked characters in the top 5 (22216 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-88",
+    "group": "privacy_qa",
+    "delta": -0.15135135135135136,
+    "baseline": {
+      "id": "privacy_qa-88",
+      "group": "privacy_qa",
+      "score": 1.0,
+      "correct": true,
+      "route": 710,
+      "spans": [
+        [
+          22817,
+          27447
+        ],
+        [
+          0,
+          4251
+        ],
+        [
+          10947,
+          15401
+        ],
+        [
+          17902,
+          22312
+        ],
+        [
+          4251,
+          8697
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "555/555 marked characters in the top 5 (22188 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-88",
+      "group": "privacy_qa",
+      "score": 0.8486486486486486,
+      "correct": true,
+      "route": 710,
+      "spans": [
+        [
+          21322,
+          27447
+        ],
+        [
+          0,
+          3882
+        ],
+        [
+          11127,
+          15191
+        ],
+        [
+          17264,
+          21322
+        ],
+        [
+          4303,
+          8367
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "471/555 marked characters in the top 5 (22188 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-89",
+    "group": "privacy_qa",
+    "delta": -0.08262967430639334,
+    "baseline": {
+      "id": "privacy_qa-89",
+      "group": "privacy_qa",
+      "score": 0.5934861278648975,
+      "correct": true,
+      "route": 714,
+      "spans": [
+        [
+          12149,
+          16613
+        ],
+        [
+          6171,
+          10483
+        ],
+        [
+          0,
+          4140
+        ],
+        [
+          21566,
+          25994
+        ],
+        [
+          17585,
+          21566
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1968/3316 marked characters in the top 5 (21323 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-89",
+      "group": "privacy_qa",
+      "score": 0.5108564535585042,
+      "correct": true,
+      "route": 714,
+      "spans": [
+        [
+          11328,
+          17175
+        ],
+        [
+          6349,
+          10295
+        ],
+        [
+          0,
+          3724
+        ],
+        [
+          21774,
+          25808
+        ],
+        [
+          17978,
+          21774
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1694/3316 marked characters in the top 5 (21338 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-94",
+    "group": "privacy_qa",
+    "delta": -0.3706056755612029,
+    "baseline": {
+      "id": "privacy_qa-94",
+      "group": "privacy_qa",
+      "score": 0.8326980093180856,
+      "correct": true,
+      "route": 714,
+      "spans": [
+        [
+          1940,
+          6255
+        ],
+        [
+          19037,
+          23360
+        ],
+        [
+          11244,
+          15690
+        ],
+        [
+          6930,
+          11244
+        ],
+        [
+          23594,
+          28090
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1966/2361 marked characters in the top 5 (21891 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-94",
+      "group": "privacy_qa",
+      "score": 0.4620923337568827,
+      "correct": true,
+      "route": 714,
+      "spans": [
+        [
+          1160,
+          7061
+        ],
+        [
+          19204,
+          23130
+        ],
+        [
+          16176,
+          19204
+        ],
+        [
+          11456,
+          15512
+        ],
+        [
+          7490,
+          11456
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1091/2361 marked characters in the top 5 (20865 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-146",
+    "group": "privacy_qa",
+    "delta": -0.03845268247755007,
+    "baseline": {
+      "id": "privacy_qa-146",
+      "group": "privacy_qa",
+      "score": 0.6474787013585079,
+      "correct": true,
+      "route": 708,
+      "spans": [
+        [
+          34397,
+          39011
+        ],
+        [
+          22939,
+          27484
+        ],
+        [
+          6255,
+          10586
+        ],
+        [
+          0,
+          4290
+        ],
+        [
+          39011,
+          43532
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "2812/4343 marked characters in the top 5 (22299 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-146",
+      "group": "privacy_qa",
+      "score": 0.6090260188809579,
+      "correct": true,
+      "route": 708,
+      "spans": [
+        [
+          33533,
+          39924
+        ],
+        [
+          23149,
+          27289
+        ],
+        [
+          6421,
+          10381
+        ],
+        [
+          160,
+          4030
+        ],
+        [
+          27289,
+          31408
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "2645/4343 marked characters in the top 5 (22476 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-179",
+    "group": "privacy_qa",
+    "delta": -0.09465020576131689,
+    "baseline": {
+      "id": "privacy_qa-179",
+      "group": "privacy_qa",
+      "score": 0.23319615912208505,
+      "correct": true,
+      "route": 713,
+      "spans": [
+        [
+          743,
+          4825
+        ],
+        [
+          22537,
+          26774
+        ],
+        [
+          5169,
+          9194
+        ],
+        [
+          16697,
+          20965
+        ],
+        [
+          10790,
+          15096
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "170/729 marked characters in the top 5 (20913 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-179",
+      "group": "privacy_qa",
+      "score": 0.13854595336076816,
+      "correct": true,
+      "route": 713,
+      "spans": [
+        [
+          24,
+          5589
+        ],
+        [
+          22723,
+          26595
+        ],
+        [
+          5589,
+          9249
+        ],
+        [
+          16912,
+          20742
+        ],
+        [
+          10971,
+          14886
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "101/729 marked characters in the top 5 (20840 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-186",
+    "group": "privacy_qa",
+    "delta": -0.09465020576131689,
+    "baseline": {
+      "id": "privacy_qa-186",
+      "group": "privacy_qa",
+      "score": 0.23319615912208505,
+      "correct": true,
+      "route": 713,
+      "spans": [
+        [
+          743,
+          4825
+        ],
+        [
+          22537,
+          26774
+        ],
+        [
+          5169,
+          9194
+        ],
+        [
+          16697,
+          20965
+        ],
+        [
+          10790,
+          15096
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "170/729 marked characters in the top 5 (20913 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-186",
+      "group": "privacy_qa",
+      "score": 0.13854595336076816,
+      "correct": true,
+      "route": 713,
+      "spans": [
+        [
+          24,
+          5589
+        ],
+        [
+          22723,
+          26595
+        ],
+        [
+          5589,
+          9249
+        ],
+        [
+          16912,
+          20742
+        ],
+        [
+          10971,
+          14886
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "101/729 marked characters in the top 5 (20840 characters returned)"
+    }
+  },
+  {
+    "id": "privacy_qa-189",
+    "group": "privacy_qa",
+    "delta": -0.0875955320399765,
+    "baseline": {
+      "id": "privacy_qa-189",
+      "group": "privacy_qa",
+      "score": 1.0,
+      "correct": true,
+      "route": 713,
+      "spans": [
+        [
+          20853,
+          25086
+        ],
+        [
+          7109,
+          11282
+        ],
+        [
+          15842,
+          20103
+        ],
+        [
+          11511,
+          15842
+        ],
+        [
+          0,
+          4068
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1701/1701 marked characters in the top 5 (21062 characters returned)"
+    },
+    "candidate": {
+      "id": "privacy_qa-189",
+      "group": "privacy_qa",
+      "score": 0.9124044679600235,
+      "correct": true,
+      "route": 713,
+      "spans": [
+        [
+          20082,
+          25950
+        ],
+        [
+          7292,
+          11078
+        ],
+        [
+          16033,
+          19914
+        ],
+        [
+          11803,
+          15742
+        ],
+        [
+          0,
+          3655
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1552/1701 marked characters in the top 5 (21126 characters returned)"
+    }
+  },
+  {
+    "id": "maud-430",
+    "group": "maud",
+    "delta": -0.4795221843003413,
+    "baseline": {
+      "id": "maud-430",
+      "group": "maud",
+      "score": 0.9914675767918089,
+      "correct": true,
+      "route": 568,
+      "spans": [
+        [
+          242613,
+          246554
+        ],
+        [
+          225536,
+          229538
+        ],
+        [
+          221695,
+          225536
+        ],
+        [
+          231480,
+          235471
+        ],
+        [
+          209786,
+          213806
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "581/586 marked characters in the top 5 (19644 characters returned)"
+    },
+    "candidate": {
+      "id": "maud-430",
+      "group": "maud",
+      "score": 0.5119453924914675,
+      "correct": true,
+      "route": 568,
+      "spans": [
+        [
+          241850,
+          247063
+        ],
+        [
+          225748,
+          229380
+        ],
+        [
+          221934,
+          225467
+        ],
+        [
+          231668,
+          235270
+        ],
+        [
+          209975,
+          213613
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "300/586 marked characters in the top 5 (19458 characters returned)"
+    }
+  },
+  {
+    "id": "maud-443",
+    "group": "maud",
+    "delta": -0.0018621973929237035,
+    "baseline": {
+      "id": "maud-443",
+      "group": "maud",
+      "score": 0.9851024208566108,
+      "correct": true,
+      "route": 629,
+      "spans": [
+        [
+          263777,
+          267598
+        ],
+        [
+          267598,
+          271422
+        ],
+        [
+          259892,
+          263777
+        ],
+        [
+          55525,
+          59307
+        ],
+        [
+          295715,
+          299775
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "529/537 marked characters in the top 5 (19133 characters returned)"
+    },
+    "candidate": {
+      "id": "maud-443",
+      "group": "maud",
+      "score": 0.9832402234636871,
+      "correct": true,
+      "route": 629,
+      "spans": [
+        [
+          263117,
+          268367
+        ],
+        [
+          259522,
+          263117
+        ],
+        [
+          268367,
+          271785
+        ],
+        [
+          55707,
+          59119
+        ],
+        [
+          295899,
+          299586
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "528/537 marked characters in the top 5 (19132 characters returned)"
+    }
+  },
+  {
+    "id": "maud-516",
+    "group": "maud",
+    "delta": -0.10416666666666663,
+    "baseline": {
+      "id": "maud-516",
+      "group": "maud",
+      "score": 0.8498263888888888,
+      "correct": true,
+      "route": 625,
+      "spans": [
+        [
+          23296,
+          27264
+        ],
+        [
+          37941,
+          42053
+        ],
+        [
+          29617,
+          33703
+        ],
+        [
+          42053,
+          46353
+        ],
+        [
+          33940,
+          37941
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "979/1152 marked characters in the top 5 (20324 characters returned)"
+    },
+    "candidate": {
+      "id": "maud-516",
+      "group": "maud",
+      "score": 0.7456597222222222,
+      "correct": true,
+      "route": 625,
+      "spans": [
+        [
+          22627,
+          28007
+        ],
+        [
+          38111,
+          41869
+        ],
+        [
+          29803,
+          33507
+        ],
+        [
+          41869,
+          45779
+        ],
+        [
+          34521,
+          38111
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "859/1152 marked characters in the top 5 (20187 characters returned)"
+    }
+  },
+  {
+    "id": "maud-558",
+    "group": "maud",
+    "delta": -0.07167572911517539,
+    "baseline": {
+      "id": "maud-558",
+      "group": "maud",
+      "score": 0.9164607019278299,
+      "correct": true,
+      "route": 648,
+      "spans": [
+        [
+          210073,
+          213930
+        ],
+        [
+          206153,
+          210073
+        ],
+        [
+          200038,
+          204002
+        ],
+        [
+          47806,
+          51694
+        ],
+        [
+          72507,
+          76668
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1854/2023 marked characters in the top 5 (19602 characters returned)"
+    },
+    "candidate": {
+      "id": "maud-558",
+      "group": "maud",
+      "score": 0.8447849728126545,
+      "correct": true,
+      "route": 648,
+      "spans": [
+        [
+          209393,
+          214701
+        ],
+        [
+          205793,
+          209393
+        ],
+        [
+          200183,
+          203790
+        ],
+        [
+          47965,
+          51477
+        ],
+        [
+          72683,
+          76503
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "1709/2023 marked characters in the top 5 (19667 characters returned)"
+    }
+  },
+  {
+    "id": "cuad-659",
+    "group": "cuad",
+    "delta": -0.001225490196078427,
+    "baseline": {
+      "id": "cuad-659",
+      "group": "cuad",
+      "score": 1.0,
+      "correct": true,
+      "route": 418,
+      "spans": [
+        [
+          10921,
+          14755
+        ],
+        [
+          7007,
+          10921
+        ],
+        [
+          14755,
+          18979
+        ],
+        [
+          1697,
+          5403
+        ],
+        [
+          5403,
+          7007
+        ]
+      ],
+      "tokens": 3640,
+      "reason": "816/816 marked characters in the top 5 (16929 characters returned)"
+    },
+    "candidate": {
+      "id": "cuad-659",
+      "group": "cuad",
+      "score": 0.9987745098039216,
+      "correct": true,
+      "route": 418,
+      "spans": [
+        [
+          10329,
+          15485
+        ],
+        [
+          6646,
+          10329
+        ],
+        [
+          15485,
+          19290
+        ],
+        [
+          1856,
+          5217
+        ],
+        [
+          0,
+          1856
+        ]
+      ],
+      "tokens": 3697,
+      "reason": "815/816 marked characters in the top 5 (17406 characters returned)"
+    }
+  },
+  {
+    "id": "cuad-690",
+    "group": "cuad",
+    "delta": -0.13760806916426516,
+    "baseline": {
+      "id": "cuad-690",
+      "group": "cuad",
+      "score": 0.6613832853025937,
+      "correct": true,
+      "route": 414,
+      "spans": [
+        [
+          12626,
+          16163
+        ],
+        [
+          24862,
+          28563
+        ],
+        [
+          17220,
+          20938
+        ],
+        [
+          4910,
+          8564
+        ],
+        [
+          0,
+          3563
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "918/1388 marked characters in the top 5 (18066 characters returned)"
+    },
+    "candidate": {
+      "id": "cuad-690",
+      "group": "cuad",
+      "score": 0.5237752161383286,
+      "correct": true,
+      "route": 414,
+      "spans": [
+        [
+          11913,
+          16899
+        ],
+        [
+          25028,
+          28400
+        ],
+        [
+          17416,
+          20785
+        ],
+        [
+          5101,
+          8397
+        ],
+        [
+          0,
+          3249
+        ]
+      ],
+      "tokens": 4096,
+      "reason": "727/1388 marked characters in the top 5 (18164 characters returned)"
+    }
+  }
+]

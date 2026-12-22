@@ -747,5 +747,93 @@
   "outputs/dejavubench/hindsight-s44/dejavu/dabstep.json.gz": {
     "sha": "ec9945d79036429fefdaae90873d94bb7734998c922d9f49cfa528b59f5314ad",
     "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/dejavubench/hindsight-s44/dejavu/dabstep.json-8FM29ksFACPVMBV87dHj8LPBFhado7.gz"
+  },
+  "outputs/sdebench/hindsight-classic-chain5-claude-1/coding/boltons.json.gz": {
+    "sha": "54793bb8b02d0f84e9d0b3dce5dbcc21eae80a193082467478e27e713eab0439",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-classic-chain5-claude-1/coding/boltons.json-4fE3xT5yzK3577ATG9xP3gbwyPwtLZ.gz"
+  },
+  "outputs/sdebench/hindsight-classic-chain5-claude-2/coding/boltons.json.gz": {
+    "sha": "62c74e4181100f39ae4ffbddf75eb09423d57841b6a38e9b05b8693ff7f6bd9f",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-classic-chain5-claude-2/coding/boltons.json-bthz0v24y7Ega4vxdiuJRybX0Upwp2.gz"
+  },
+  "outputs/sdebench/hindsight-classic-chain5-claude-3/coding/boltons.json.gz": {
+    "sha": "8828b7ea0501c54b4d1dabd741bbde8905d6ea5d7aef87956c3db1a8756fcde6",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-classic-chain5-claude-3/coding/boltons.json-iDTMGnw1qaBcyQZPBQdDEKP6thxiId.gz"
+  },
+  "outputs/sdebench/hindsight-classic-claude-1/coding/boltons.json.gz": {
+    "sha": "59f514e039a7b3db8dc0773674b378b62b744a26b861eefee879dec8ea540cdc",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-classic-claude-1/coding/boltons.json-suzuci1RK7nsqfI5UUKfLrcx9tbwmU.gz"
+  },
+  "outputs/sdebench/hindsight-classic-claude-2/coding/boltons.json.gz": {
+    "sha": "ab413fb7335409bb53cbcd98044e3fd1cd4dcc00bdb883827e2583d8bcd617d4",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-classic-claude-2/coding/boltons.json-7kXeUoMSKP2GgAGqSuE8ILD7lrFTsN.gz"
+  },
+  "outputs/sdebench/hindsight-classic-claude-3/coding/boltons.json.gz": {
+    "sha": "aceb7af03477bc8d349b93f17ddd4cffbf03b0f6b137ecff30104917b9a0c7b6",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-classic-claude-3/coding/boltons.json-Z0hItt8RxpesEbX71pLUwFydFskkx9.gz"
+  },
+  "outputs/sdebench/hindsight-recall-hermes-1/coding/boltons.json.gz": {
+    "sha": "f644d1a7ad1118d78fcc6f44ff5b5b0b03f00ac32abae503c36447ddb324849a",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-recall-hermes-1/coding/boltons.json-iyoBC8F4VM8n31zOtovtz3U2bjZq3E.gz"
+  },
+  "outputs/sdebench/hindsight-recall-hermes-2/coding/boltons.json.gz": {
+    "sha": "502b8dd717c529d56e6228f5b0d97817b6cc8f8819259f21c3569c1b2200279e",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-recall-hermes-2/coding/boltons.json-SbDenwIey00PplS6HMF3SPFn9Aiq1J.gz"
+  },
+  "outputs/sdebench/hindsight-recall-hermes-3/coding/boltons.json.gz": {
+    "sha": "cde46813fe08f3b1e4f678b24cad4c694aa0644ea064b150506ce69bf05f3aec",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-recall-hermes-3/coding/boltons.json-ACeUZrjMdvLWlb3BOfxywNn1BoLiPZ.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-chain5-claude-1/coding/boltons.json.gz": {
+    "sha": "f86e8a8888c66f0d87ea7cce29653764846bec7f2cfeb1640cb26c461436390a",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-chain5-claude-1/coding/boltons.json-W2WAFI8r8nK6GkFwQENaL8CLechAxO.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-chain5-claude-2/coding/boltons.json.gz": {
+    "sha": "9d4430e64a9015040d2ce30f2ed71c116e3ca0d2cac75c055ee9355de34075cf",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-chain5-claude-2/coding/boltons.json-vhG7tgAW6oOu3H7EIm4u99l3VmkoqH.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-chain5-claude-3/coding/boltons.json.gz": {
+    "sha": "83f06438fd2a0e2a4763aa31c8a598131c4dfbd2781b31a7b9f76be8e75007dc",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-chain5-claude-3/coding/boltons.json-j89BuHlgOH3fXPWxIjiqyfe8iLuYCH.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-claude-1/coding/boltons.json.gz": {
+    "sha": "80b4628dc65e4403bb1be922b80f89ed4d23bc751209101c14ca366b5b1599bd",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-claude-1/coding/boltons.json-NHkmH35fxyGm275KJhpydIDwh4ppjY.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-claude-2/coding/boltons.json.gz": {
+    "sha": "a5228ed2a03442ef62193e34755a16ad6a8d76c6cc0ccc9ed9e2ed5d164534af",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-claude-2/coding/boltons.json-Gyw01Cy6kP6m177bujNfZMPABYmeZ8.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-claude-3/coding/boltons.json.gz": {
+    "sha": "b114cc9d62f12e06c454ddaed3eb529da15ef7c1f3f5a6d409312d2c01007054",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-claude-3/coding/boltons.json-i0Dv8zwsbTMu0sBzwa6CseQmfFRleu.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-hermes-1/coding/boltons.json.gz": {
+    "sha": "ee85c2f8bf455e3cf7f96c6887743793ecc36f843d1728d707aa22605c1b52a2",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-hermes-1/coding/boltons.json-WKOKflQYUQU4ZZPwLKQAuRvRN4PSif.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-hermes-2/coding/boltons.json.gz": {
+    "sha": "0b33f88c2992f5b2501be703204a27f76721f29abd02807ee05e55ea688cad4b",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-hermes-2/coding/boltons.json-k2iZ0pBgY1n17q97KvFEi2104juxBf.gz"
+  },
+  "outputs/sdebench/hindsight-thoughts-hermes-3/coding/boltons.json.gz": {
+    "sha": "ce2fbcfd2fbaf872c4a83845e32f113913ae986c636d42312baa661d63a3bce8",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/hindsight-thoughts-hermes-3/coding/boltons.json-pFQmv2Hka3qLKDskhDwiCs6f3u5W91.gz"
+  },
+  "outputs/sdebench/vanilla-dated-claude-1/coding/boltons.json.gz": {
+    "sha": "9b24a6445da92d9acc96087f5edb11ddb90b7abd2ab332378af86baa4a4b9b53",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-dated-claude-1/coding/boltons.json-9Hx0UdMig28DI9MtVYMsRmi6XxzwIL.gz"
+  },
+  "outputs/sdebench/vanilla-hermes-1/coding/boltons.json.gz": {
+    "sha": "d441e1ac25d035d81a8247a975f98299e97a9d4f8d5f1734c5295e590aeba016",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-hermes-1/coding/boltons.json-1IMJEF9IYbLfw2DO1kHz06B4BpJHOR.gz"
+  },
+  "outputs/sdebench/vanilla-hermes-2/coding/boltons.json.gz": {
+    "sha": "e41a6d58055ae33f5a9a5dbde871c4ba6e407a7f2e57d272ca2f9b7880bdf310",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-hermes-2/coding/boltons.json-Sv03IBBCCi6WYNpTThuFay9oCwor0A.gz"
+  },
+  "outputs/sdebench/vanilla-hermes-3/coding/boltons.json.gz": {
+    "sha": "7b0b6958fb2ef65fbb1a0804f71090a6a6a01cb759635ba3ae51d8fc8809552f",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-hermes-3/coding/boltons.json-wcfJJ9BygFUDxJWBIvgohp09q7fNSb.gz"
   }
 }

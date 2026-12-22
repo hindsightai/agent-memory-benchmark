@@ -12,5 +12,5 @@ ARG HERMES_SHA=5eb99eb2844b22ebb723711b8e6a0bbb80bb5f04
 # the server with (not a core Hermes dependency).
 RUN git clone --filter=blob:none https://github.com/NousResearch/hermes-agent /opt/hermes \
     && git -C /opt/hermes checkout -q ${HERMES_SHA} \
-    && pip install --no-cache-dir -e /opt/hermes "hindsight-client>=0.10.1,<1"
+    && pip install --no-cache-dir -e /opt/hermes "hindsight-client>=1.3.2,<2"
 WORKDIR /work

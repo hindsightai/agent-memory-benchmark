@@ -835,5 +835,17 @@
   "outputs/sdebench/vanilla-hermes-3/coding/boltons.json.gz": {
     "sha": "7b0b6958fb2ef65fbb1a0804f71090a6a6a01cb759635ba3ae51d8fc8809552f",
     "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-hermes-3/coding/boltons.json-wcfJJ9BygFUDxJWBIvgohp09q7fNSb.gz"
+  },
+  "outputs/sdebench/vanilla-chain5-claude-1/coding/boltons.json.gz": {
+    "sha": "fd55e5201c0b81934695cf78379e879146b0dfc8c8dbed73369ba977ae506ebc",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-chain5-claude-1/coding/boltons.json-McX3qFY2XLQ1q0i5VXyTi0BHsZKXXl.gz"
+  },
+  "outputs/sdebench/vanilla-chain5-claude-2/coding/boltons.json.gz": {
+    "sha": "48c060de8678ef4e8cae09793687585721c094183cdcb0367127557eb84bfc6c",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-chain5-claude-2/coding/boltons.json-0z1tOeAwGU5HX0rQDJEJUy0C1jd6Sk.gz"
+  },
+  "outputs/sdebench/vanilla-chain5-claude-3/coding/boltons.json.gz": {
+    "sha": "a9f607a011a335bed0deea8cabf76b46285ec36e6abb0a5ac464211acf094f6a",
+    "url": "https://l4cy6iaq2c4g2ldt.public.blob.vercel-storage.com/outputs/sdebench/vanilla-chain5-claude-3/coding/boltons.json-w68lj3vkZDlESOM6RCkAxYlAgn1Jlw.gz"
   }
 }

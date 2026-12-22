@@ -3,7 +3,7 @@ the way real work goes. Each task gets a fresh checkout of its own repo in the s
 memory bank (the plugin is pointed at it per task), and is graded on its own hidden test with its
 own feedback rounds. Classic (reflect on the session's first prompt) vs thoughts (follows every step).
 
-  uv run python sdebench/harness/chain.py --arm classic|thoughts --bank-prefix sde-pub-r1 --name ch-c1 \
+  uv run python sdebench/harness/chain.py --arm classic|thoughts|none --bank-prefix sde-pub-r1 --name ch-c1 \
       [--chains 0,1] [--size 5] [--workers 2]
 Env as run-bench.sh: SDE_HSCODING_PLUGIN_DIR, HINDSIGHT_AUTO_INJECT, SDE_HINDSIGHT_URL, CLAUDE_CODE_OAUTH_TOKEN.
 """
@@ -78,7 +78,8 @@ def run_chain(idx: int, tids: list[str], a) -> list[dict]:
     ws.mkdir(parents=True)
     tasks = [load_task(t) for t in tids]
     banks = [f"{a.bank_prefix}-{t['task_id']}" for t in tasks]
-    env = R.load_env(banks[0])
+    none = a.arm == "none"  # no memory: no plugin, the past conversations as files (run.py's vanilla arm)
+    env = R.load_env(None if none else banks[0])
     cid = R.start_agent_container(ws, env, "claude-code")
     out = []
     try:
@@ -90,15 +91,20 @@ def run_chain(idx: int, tids: list[str], a) -> list[dict]:
             R.build_repo(task, work / "repo", "full")
             subprocess.run(["cp", "-a", f"{work / 'repo'}/.", str(ws)], check=True)
             subprocess.run(["rm", "-rf", str(work / "repo")])
-            cfg = json.loads(dexec(cid, "cat /root/.hindsight/coding-agent.json") or "{}")
-            cfg["bankId"] = bank
-            dexec(cid, "cat > /root/.hindsight/coding-agent.json", json.dumps(cfg))
-            # The plugin keeps the last thought number it delivered (`ack`) across a bank switch, but
-            # numbers are per bank: the new bank's lower-numbered thoughts would never be delivered.
-            # Reset it on the switch (a plugin bug: a session that cd's into another repo has it too).
-            dexec(cid, RESET_ACK)
+            if none:
+                # this task's past conversations replace the previous task's, reachable but not pointed at
+                dexec(cid, "rm -rf /root/project-history")
+                R.seed_transcript_files(cid, task.get("conversations") or [])
+            else:
+                cfg = json.loads(dexec(cid, "cat /root/.hindsight/coding-agent.json") or "{}")
+                cfg["bankId"] = bank
+                dexec(cid, "cat > /root/.hindsight/coding-agent.json", json.dumps(cfg))
+                # The plugin keeps the last thought number it delivered (`ack`) across a bank switch, but
+                # numbers are per bank: the new bank's lower-numbered thoughts would never be delivered.
+                # Reset it on the switch (a plugin bug: a session that cd's into another repo has it too).
+                dexec(cid, RESET_ACK)
             diag0 = len(dexec(cid, f"cat {R.PLUGIN_DIAG} 2>/dev/null").splitlines())
-            m0 = hs.memory_cost(bank)
+            m0 = {} if none else hs.memory_cost(bank)
             t_start = time.time()
             prompt = (NEXT if pos else "") + R.PROMPT.format(repo=task["repo"], bug_report=task["bug_report"],
                                                              instruction=R.VARIANTS["base"])
@@ -116,7 +122,7 @@ def run_chain(idx: int, tids: list[str], a) -> list[dict]:
                 rounds.append(claude_turn(cid, bank, model, fb, resume=True))
             diag = [json.loads(l) for l in dexec(cid, f"cat {R.PLUGIN_DIAG} 2>/dev/null").splitlines()[diag0:]
                     if l.strip().startswith("{")]
-            m1 = hs.memory_cost(bank)
+            m1 = {} if none else hs.memory_cost(bank)
             says = [s.get("text", "") for r in rounds for s in r["trajectory"] if s.get("k") == "say"]
             res = {"task_id": task["task_id"], "chain": idx, "pos": pos, "bank": bank, "solved": g["resolved"],
                    "interventions": interventions, "first_try": g["resolved"] and interventions == 0,

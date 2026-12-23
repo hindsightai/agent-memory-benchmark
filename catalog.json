@@ -782,6 +782,17 @@
         }
       }
     },
+    "ame": {
+      "link": "https://artificialmind.me",
+      "logo": null,
+      "variants": {
+        "http-aml": {
+          "key": "ame",
+          "description": "AME (Artificial Mind Engine) via HTTP AML adapter.",
+          "kind": "cloud"
+        }
+      }
+    },
     "bm25": {
       "key": "bm25",
       "description": "Keyword search baseline. No embeddings \u2014 splits docs into chunks and uses BM25 ranking.",

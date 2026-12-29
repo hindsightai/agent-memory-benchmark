@@ -372,6 +372,13 @@
         "source_url": "https://blog.plasticlabs.ai/research/Benchmarking-Honcho",
         "source_label": "Honcho Benchmarking Blog (Plastic Labs)",
         "comment": "Self-reported by Plastic Labs. LongMemEval S split. LLM-as-a-judge with GPT-4o as judge (following the LongMemEval paper's methodology). Uses Claude Haiku 4.5 as backbone. Score on LongMem M (500 questions): 88.8%."
+      },
+      {
+        "memory": "Maximem Synap",
+        "accuracy": 0.956,
+        "source_url": "https://maximem.ai/evals",
+        "source_label": "Maximem Synap benchmark page",
+        "comment": "Self-reported. LongMemEval_S (cleaned release), 478/500. Answer model Gemini 3.8 Flash, judge gpt-4o. Mean context about 7.4K tokens per question. Same retrieval with gpt-5.4 as answer model: 0.952 (476/500). Open harness: https://github.com/maximem-ai/memory_and_context_eval_harness. Per-question outputs: https://github.com/maximem-ai/eval_benchmark_runs_output (results/longmemeval)."
       }
     ]
   },

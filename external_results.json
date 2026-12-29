@@ -394,6 +394,13 @@
         "accuracy": 0.323,
         "source_url": "https://arxiv.org/abs/2510.27246",
         "source_label": "BEAM Paper (arXiv:2510.27246)"
+      },
+      {
+        "memory": "StudioMeyer Memory",
+        "accuracy": 0.8388,
+        "source_url": "https://huggingface.co/datasets/studiomeyer-io/studiomeyer-memory-beam-100k",
+        "source_label": "StudioMeyer Memory BEAM 100K dataset (Hugging Face)",
+        "comment": "Self-reported. 400 questions, 20 conversations, single run. StudioMeyer Memory 3.82.0 with knowledge graph written by Claude Opus 5.6. Answer model GPT-6.2 Sol (high effort), judge Gemini 3 Flash. Mean of ten abilities; rubric points 0, 0.5 or 1; event ordering by Kendall tau-b. With event ordering counted by rubric points: 0.8596."
       }
     ],
     "500k": [
@@ -434,6 +441,13 @@
         "accuracy": 0.307,
         "source_url": "https://arxiv.org/abs/2510.27246",
         "source_label": "BEAM Paper (arXiv:2510.27246)"
+      },
+      {
+        "memory": "StudioMeyer Memory",
+        "accuracy": 0.8478,
+        "source_url": "https://huggingface.co/datasets/studiomeyer-io/studiomeyer-memory-beam-1m",
+        "source_label": "StudioMeyer Memory BEAM 1M dataset (Hugging Face)",
+        "comment": "Self-reported. 700 questions, 35 conversations, single run. StudioMeyer Memory 3.87.0 with knowledge graph written by GPT-6.2 Sol (Memory 3.83.0). Answer model GPT-6.2 Sol (high effort), judge Gemini 3 Flash. Mean of ten abilities; rubric points 0, 0.5 or 1; event ordering by Kendall tau-b. With event ordering counted by rubric points: 0.8512. Without the knowledge graph: 0.8327."
       }
     ],
     "10m": [

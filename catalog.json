@@ -654,6 +654,17 @@
       "link": null,
       "logo": null
     },
+    "ame": {
+      "link": "https://artificialmind.me",
+      "logo": null,
+      "variants": {
+        "http": {
+          "key": "ame",
+          "description": "Artificial Mind Engine (AME) cognitive memory kernel via HTTP API (generic protocol pass-through, Ed25519 D3 erasure).",
+          "kind": "local"
+        }
+      }
+    },
     "hindsight": {
       "link": "https://github.com/vectorize-io/hindsight",
       "logo": "/img/hindsight.png",

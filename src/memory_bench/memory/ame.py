@@ -2154,6 +2154,7 @@ class AmeMemoryProvider(MemoryProvider):
         raw = self._request("POST", f"/v1/minds/{enc}/memories/search", body=body)
         mind_aliases = self._doc_id_aliases_by_mind.get(mind_id, {})
         scored_docs: list[tuple[Document, float | None]] = []
+        summary_fallback_doc_ids: set[int] = set()
         for idx, row in enumerate(raw.get("results") or raw.get("memories") or ()):
             if not isinstance(row, dict):
                 continue
@@ -2175,7 +2176,9 @@ class AmeMemoryProvider(MemoryProvider):
             raw_meta_doc_id = str(meta["docId"]) if meta.get("docId") else None
             meta_doc_id = mind_aliases.get(raw_meta_doc_id, raw_meta_doc_id) if raw_meta_doc_id else None
             mem_id = str(row.get("memoryId") or row.get("id") or f"ame_{idx}")
-            text = str(row.get("content") or row.get("rawText") or row.get("summary") or "")
+            raw_content = row.get("content") or row.get("rawText")
+            used_summary_fallback = (not raw_content) and bool(row.get("summary"))
+            text = str(raw_content or row.get("summary") or "")
             summary = row.get("summary")
             ts = row.get("eventTimestampIso") or row.get("occurredAt") or None
             page_raw = meta.get("page")
@@ -2185,26 +2188,28 @@ class AmeMemoryProvider(MemoryProvider):
                 if isinstance(raw_score, (int, float)) and not isinstance(raw_score, bool) and math.isfinite(float(raw_score))
                 else None
             )
-            scored_docs.append((
-                Document(
-                    id=src_ids[0] if src_ids else (meta_doc_id or mem_id),
-                    content=text,
-                    user_id=user_id,
-                    timestamp=str(ts) if ts else None,
-                    context=str(summary) if isinstance(summary, str) and summary and summary != text else None,
-                    source_ids=src_ids or ([meta_doc_id] if meta_doc_id else [mem_id]),
-                    tags=tags or None,
-                    filename=str(meta["filename"]) if meta.get("filename") else None,
-                    path=str(meta["path"]) if meta.get("path") else None,
-                    page=int(page_raw) if isinstance(page_raw, int) and not isinstance(page_raw, bool) else None,
-                ),
-                score_val,
-            ))
+            doc_obj = Document(
+                id=src_ids[0] if src_ids else (meta_doc_id or mem_id),
+                content=text,
+                user_id=user_id,
+                timestamp=str(ts) if ts else None,
+                context=str(summary) if isinstance(summary, str) and summary and summary != text else None,
+                source_ids=src_ids or ([meta_doc_id] if meta_doc_id else [mem_id]),
+                tags=tags or None,
+                filename=str(meta["filename"]) if meta.get("filename") else None,
+                path=str(meta["path"]) if meta.get("path") else None,
+                page=int(page_raw) if isinstance(page_raw, int) and not isinstance(page_raw, bool) else None,
+            )
+            if used_summary_fallback:
+                summary_fallback_doc_ids.add(id(doc_obj))
+            scored_docs.append((doc_obj, score_val))
         compact_meta: dict[str, Any] = {
             "mindId": mind_id,
             "totalMatches": int(raw.get("totalMatches") or len(scored_docs)),
             "resultCount": len(scored_docs),
         }
+        if summary_fallback_doc_ids:
+            compact_meta["_summary_fallback_doc_ids"] = summary_fallback_doc_ids
         if raw.get("truncatedByMaxTokens") is True:
             compact_meta["truncatedByMaxTokens"] = True
         return scored_docs, compact_meta
@@ -2214,8 +2219,196 @@ class AmeMemoryProvider(MemoryProvider):
         return (doc.id, hashlib.sha256(doc.content.encode("utf-8", errors="replace")).hexdigest())
 
     @staticmethod
+    def _find_iso_date_spans_linear(text: str) -> list[tuple[int, int]]:
+        """Find complete YYYY-MM-DD date spans linearly (zero regex)."""
+        spans: list[tuple[int, int]] = []
+        n = len(text)
+        i = 0
+        while i + 10 <= n:
+            if (
+                text[i : i + 4].isascii()
+                and text[i : i + 4].isdigit()
+                and text[i + 4] == "-"
+                and text[i + 5 : i + 7].isascii()
+                and text[i + 5 : i + 7].isdigit()
+                and text[i + 7] == "-"
+                and text[i + 8 : i + 10].isascii()
+                and text[i + 8 : i + 10].isdigit()
+                and (i == 0 or not (text[i - 1].isascii() and text[i - 1].isdigit()))
+                and (i + 10 == n or not (text[i + 10].isascii() and text[i + 10].isdigit()))
+            ):
+                spans.append((i, i + 10))
+                i += 10
+            else:
+                i += 1
+        return spans
+
+    @classmethod
+    def _sanitize_llm_context_text(
+        cls,
+        raw_text: str,
+        doc: Document,
+        memory_index: int,
+        *,
+        is_filename: bool = False,
+    ) -> str:
+        """Redact -> whole-token linear ID scrub -> redact so doc IDs/gold markers and secrets stay out of LLM prompts."""
+        cleaned = _redact_raw_credentials(raw_text)
+        tokens: set[str] = set()
+        for cand in [doc.id, *(doc.source_ids or ())]:
+            if isinstance(cand, str):
+                s = cand.strip()
+                if s:
+                    tokens.add(s)
+                if "~" in s:
+                    base_part, tail = s.rsplit("~", 1)
+                    if tail.isdigit() and base_part:
+                        tokens.add(base_part)
+        if not tokens:
+            return cleaned
+
+        by_first: dict[str, list[str]] = {}
+        for tok in sorted(tokens, key=len, reverse=True):
+            by_first.setdefault(tok[0], []).append(tok)
+
+        def _is_ascii_alnum(ch: str) -> bool:
+            return ch.isascii() and ch.isalnum()
+
+        date_spans = cls._find_iso_date_spans_linear(cleaned)
+        span_idx = 0
+        n_spans = len(date_spans)
+        n = len(cleaned)
+        replacement = f"memory-{memory_index}"
+        out: list[str] = []
+        i = 0
+        while i < n:
+            while span_idx < n_spans and date_spans[span_idx][1] <= i:
+                span_idx += 1
+            ch = cleaned[i]
+            cands = by_first.get(ch)
+            matched: str | None = None
+            if cands:
+                prev_ch = cleaned[i - 1] if i > 0 else ""
+                for tok in cands:
+                    end = i + len(tok)
+                    if end > n or cleaned[i:end] != tok:
+                        continue
+                    next_ch = cleaned[end] if end < n else ""
+                    # Preserve ISO date spans (incl. '02-10' or '2023-02-10'), but still scrub longer IDs that contain a date (e.g. 'q7_answer_2023-02-10').
+                    overlaps_date = False
+                    k_sp = span_idx
+                    while k_sp < n_spans and date_spans[k_sp][0] < end:
+                        ds, de = date_spans[k_sp]
+                        if not (i <= ds and de <= end and len(tok) > de - ds):
+                            overlaps_date = True
+                            break
+                        k_sp += 1
+                    if overlaps_date:
+                        continue
+                    is_pure_digit = tok.isascii() and tok.isdigit()
+                    # Treat ASCII alnum as word chars; allow '_' as boundary for non-numeric IDs (e.g. report_q1_answer_x_v2.pdf)
+                    # and filenames, and keep '_' attached for numeric IDs so 100 doesn't split 100_2.
+                    if is_pure_digit:
+                        if prev_ch and (_is_ascii_alnum(prev_ch) or prev_ch == "_"):
+                            continue
+                        if next_ch and (_is_ascii_alnum(next_ch) or next_ch == "_"):
+                            continue
+                        if not is_filename:
+                            prefix_low = cleaned[max(0, i - 13) : i].lower()
+                            in_id_slot = (
+                                prefix_low.endswith("session ")
+                                or prefix_low.endswith("conversation ")
+                                or (prev_ch == "[" and next_ch == "]")
+                                or (prev_ch == "(" and next_ch == ")")
+                            )
+                            if not in_id_slot:
+                                continue
+                    else:
+                        if _is_ascii_alnum(prev_ch):
+                            continue
+                        if _is_ascii_alnum(next_ch):
+                            continue
+                        # Short non-numeric tokens still require non-'_' boundary outside filenames to avoid prose hits.
+                        if not is_filename and len(tok) < 4 and (prev_ch == "_" or next_ch == "_"):
+                            continue
+                    matched = tok
+                    break
+            if matched is not None:
+                out.append(replacement)
+                i += len(matched)
+            else:
+                out.append(ch)
+                i += 1
+        return _redact_raw_credentials("".join(out))
+
+    @classmethod
+    def _sanitize_media_or_fallback_text(cls, raw_text: str, doc: Document, memory_index: int) -> str:
+        """Sanitize `[media:<mime>] <filename> — <context>` or summary-only text with filename rules on filename only."""
+        if raw_text.startswith("[media:") and "]" in raw_text:
+            close_idx = raw_text.find("]")
+            prefix = raw_text[: close_idx + 1]
+            rest = raw_text[close_idx + 1 :]
+            if doc.filename and doc.filename in rest:
+                fn_start = rest.find(doc.filename)
+                fn_end = fn_start + len(doc.filename)
+            else:
+                lead_ws = len(rest) - len(rest.lstrip(" "))
+                sep_idx = rest.find(" — ", lead_ws)
+                if sep_idx < 0:
+                    sep_idx = rest.find(" - ", lead_ws)
+                fn_start = lead_ws
+                fn_end = sep_idx if sep_idx >= lead_ws else len(rest)
+            return (
+                prefix
+                + cls._sanitize_llm_context_text(rest[:fn_start], doc, memory_index, is_filename=False)
+                + cls._sanitize_llm_context_text(rest[fn_start:fn_end], doc, memory_index, is_filename=True)
+                + cls._sanitize_llm_context_text(rest[fn_end:], doc, memory_index, is_filename=False)
+            )
+        return cls._sanitize_llm_context_text(raw_text, doc, memory_index, is_filename=False)
+
+    @classmethod
+    def _build_llm_entry(cls, doc: Document, memory_index: int, *, scrub_text: bool = False) -> dict[str, Any]:
+        """Build one neutral, ID-free memory entry safe to serialize into an answer LLM prompt."""
+        needs_text_scrub = scrub_text or doc.content.startswith("[media:")
+        safe_text = (
+            cls._sanitize_media_or_fallback_text(doc.content, doc, memory_index)
+            if needs_text_scrub
+            else doc.content
+        )
+        entry: dict[str, Any] = {
+            "memory": memory_index,
+            "text": safe_text,
+            "source": "shared" if doc.user_id is None else "user",
+        }
+        if doc.timestamp:
+            entry["timestamp"] = doc.timestamp
+        if doc.context:
+            safe_ctx = cls._sanitize_llm_context_text(doc.context, doc, memory_index).strip()
+            if safe_ctx:
+                entry["context"] = safe_ctx
+        if doc.filename:
+            safe_fn = cls._sanitize_llm_context_text(doc.filename, doc, memory_index, is_filename=True).strip()
+            if safe_fn:
+                entry["filename"] = safe_fn
+        if doc.page is not None:
+            entry["page"] = doc.page
+        return entry
+
+    @staticmethod
+    def _max_raw_response_json_chars() -> int:
+        raw_cap = os.environ.get("AME_MAX_RAW_RESPONSE_CHARS", "").strip()
+        if raw_cap:
+            try:
+                parsed = int(raw_cap)
+                if parsed > 0:
+                    return parsed
+            except ValueError:
+                pass
+        return 512_000
+
+    @staticmethod
     def _apply_combined_token_budget(docs: list[Document], max_tokens: int) -> tuple[list[Document], bool]:
-        """Enforce one combined token budget across merged user + shared results (skip oversized hits like kernel)."""
+        """Enforce one combined content-token budget across merged user + shared docs (matches server packing)."""
         kept: list[Document] = []
         used = 0
         truncated = False
@@ -2307,39 +2500,262 @@ class AmeMemoryProvider(MemoryProvider):
         merged.sort(key=lambda t: (-t[1], t[2]))
         return [d for d, _, _ in merged[:cap]]
 
-    def retrieve(
+    @classmethod
+    def _build_llm_raw_response(
+        cls,
+        docs: list[Document],
+        *,
+        total_matches: int,
+        truncated: bool,
+        max_tokens: int | None = None,
+        max_items: int | None = None,
+        summary_fallback_doc_ids: set[int] | None = None,
+    ) -> tuple[dict[str, Any] | None, bool, bool]:
+        """Build a neutral, ID-free memory payload for AMB datasets that serialize `_raw_response`.
+
+        Applies serialized JSON limits (including wrapper, separators, flags, and `ensure_ascii=True` escapes)
+        ONLY to the LLM payload so retrieval-only `docs` are never dropped. Returns
+        `(payload_or_none, truncated_by_max_tokens, truncated_by_payload_cap)`.
+        """
+        log = logging.getLogger(__name__)
+        trunc_tok = bool(truncated)
+        trunc_cap = False
+        if not docs:
+            if trunc_tok:
+                log.warning(
+                    "AME retrieve truncated all %d match(es) under token budget; returning None raw_response.",
+                    total_matches,
+                )
+            return None, trunc_tok, trunc_cap
+
+        fallback_ids = summary_fallback_doc_ids or set()
+        max_json_chars = cls._max_raw_response_json_chars()
+        cap_items = len(docs) if max_items is None else max(0, int(max_items))
+        base_chars = len('{"memories": []}')
+        tok_flag_chars = len(', "truncatedByMaxTokens": true')
+        cap_flag_chars = len(', "truncatedByPayloadCap": true')
+
+        # Prioritize one fitting doc from each source when k>=2 and both sources exist, then fill in rank order.
+        has_user = any(d.user_id is not None for d in docs)
+        has_shared = any(d.user_id is None for d in docs)
+        want_both_sources = cap_items >= 2 and has_user and has_shared
+
+        def _pack(t_tok: bool, t_cap: bool) -> tuple[list[dict[str, Any]], int, bool, bool]:
+            flag_chars = (tok_flag_chars if t_tok else 0) + (cap_flag_chars if t_cap else 0)
+            out_tok, out_cap = t_tok, t_cap
+            picked_indices: list[int] = []
+            picked_set: set[int] = set()
+
+            def _measure(indices: list[int]) -> tuple[list[dict[str, Any]], int, int]:
+                ordered = sorted(indices)
+                entries: list[dict[str, Any]] = []
+                c_toks = 0
+                c_chars = base_chars
+                for pos, d_idx in enumerate(ordered, start=1):
+                    d_obj = docs[d_idx]
+                    e = cls._build_llm_entry(d_obj, pos, scrub_text=(id(d_obj) in fallback_ids))
+                    c_toks += _estimate_passage_tokens_linear(str(e.get("text", "")))
+                    c_chars += len(json.dumps(e, ensure_ascii=True)) + (2 if entries else 0)
+                    entries.append(e)
+                return entries, c_toks, c_chars + flag_chars
+
+            def _fits(c_toks: int, total_chars: int) -> tuple[bool, bool, bool]:
+                tok_over = max_tokens is not None and (c_toks > max_tokens or max(1, (total_chars + 3) // 4) > max_tokens)
+                cap_over = total_chars > max_json_chars
+                return (not tok_over and not cap_over), tok_over, cap_over
+
+            if want_both_sources:
+                user_idxs = [idx_c for idx_c, d_c in enumerate(docs) if d_c.user_id is not None]
+                shared_idxs = [idx_c for idx_c, d_c in enumerate(docs) if d_c.user_id is None]
+                # Pre-filter individually fitting candidates for O(U+S) fast path, then select best joint pair.
+                fit_users: list[tuple[int, int, int]] = []
+                for u_i in user_idxs:
+                    _, ut, uc = _measure([u_i])
+                    ok, to, co = _fits(ut, uc)
+                    if ok:
+                        fit_users.append((u_i, ut, uc))
+                    else:
+                        out_tok = out_tok or to
+                        out_cap = out_cap or co
+                fit_shared: list[tuple[int, int, int]] = []
+                for s_i in shared_idxs:
+                    _, st, sc = _measure([s_i])
+                    ok, to, co = _fits(st, sc)
+                    if ok:
+                        fit_shared.append((s_i, st, sc))
+                    else:
+                        out_tok = out_tok or to
+                        out_cap = out_cap or co
+                best_pair: tuple[int, int] | None = None
+                for u_i, _, _ in fit_users:
+                    for s_i, _, _ in fit_shared:
+                        _, pt, pc = _measure([u_i, s_i])
+                        ok, to, co = _fits(pt, pc)
+                        if ok:
+                            best_pair = (u_i, s_i)
+                            break
+                        out_tok = out_tok or to
+                        out_cap = out_cap or co
+                    if best_pair is not None:
+                        break
+                if best_pair is not None:
+                    picked_indices.extend(best_pair)
+                    picked_set.update(best_pair)
+
+            for idx_c in range(len(docs)):
+                if len(picked_indices) >= cap_items:
+                    break
+                if idx_c in picked_set:
+                    continue
+                _, ct, cc = _measure([*picked_indices, idx_c])
+                ok, to, co = _fits(ct, cc)
+                if ok:
+                    picked_indices.append(idx_c)
+                    picked_set.add(idx_c)
+                else:
+                    out_tok = out_tok or to
+                    out_cap = out_cap or co
+
+            packed, _, total_chars = _measure(picked_indices)
+            return packed, total_chars, out_tok, out_cap
+
+        # Monotonic fixed-point repack (max 3 passes since trunc_tok/trunc_cap only move False -> True).
+        memories: list[dict[str, Any]] = []
+        final_len = base_chars
+        for _ in range(3):
+            memories, final_len, new_tok, new_cap = _pack(trunc_tok, trunc_cap)
+            if (new_tok, new_cap) == (trunc_tok, trunc_cap):
+                break
+            trunc_tok, trunc_cap = new_tok, new_cap
+
+        if trunc_tok or trunc_cap:
+            log.warning(
+                "AME retrieve payload capped: kept=%d/%d (totalMatches=%d, max_tokens=%s, truncTok=%s, truncCap=%s, chars=%d/%d).",
+                len(memories),
+                len(docs),
+                total_matches,
+                max_tokens,
+                trunc_tok,
+                trunc_cap,
+                final_len,
+                max_json_chars,
+            )
+        if not memories:
+            return None, trunc_tok, trunc_cap
+        payload: dict[str, Any] = {"memories": memories}
+        if trunc_tok:
+            payload["truncatedByMaxTokens"] = True
+        if trunc_cap:
+            payload["truncatedByPayloadCap"] = True
+        return payload, trunc_tok, trunc_cap
+
+    def _retrieve_with_meta(
         self,
         query: str,
         k: int = 10,
         user_id: str | None = None,
         query_timestamp: str | None = None,
         filters: Any | None = None,
-    ) -> tuple[list[Document], dict[str, Any] | None]:
+        *,
+        build_payload: bool = True,
+    ) -> tuple[list[Document], dict[str, Any] | None, dict[str, Any]]:
         self._ensure_initialized()
         tag_filters, max_tokens = _translate_filters(filters)
         validated_uid = _validate_user_id(user_id)
         if validated_uid is None:
             if not self._shared_mind_id:
-                return [], {"mindId": None, "totalMatches": 0}
+                return [], None, {"mindId": None, "totalMatches": 0, "resultCount": 0}
             hits, meta = self._search_mind(
                 self._shared_mind_id, query, k, None, query_timestamp, tag_filters, max_tokens
             )
-            return [d for d, _ in hits], meta
+            fallback_ids: set[int] = meta.pop("_summary_fallback_doc_ids", set())
+            docs = [d for d, _ in hits]
+            trunc_tok = bool(meta.get("truncatedByMaxTokens"))
+            trunc_cap = False
+            payload = None
+            if build_payload:
+                payload, trunc_tok, trunc_cap = self._build_llm_raw_response(
+                    docs,
+                    total_matches=meta["totalMatches"],
+                    truncated=trunc_tok,
+                    max_tokens=max_tokens,
+                    summary_fallback_doc_ids=fallback_ids,
+                )
+            compact_meta: dict[str, Any] = {
+                "mindId": self._shared_mind_id,
+                "totalMatches": meta["totalMatches"],
+                "resultCount": len(docs),
+            }
+            if trunc_tok:
+                compact_meta["truncatedByMaxTokens"] = True
+            if trunc_cap:
+                compact_meta["truncatedByPayloadCap"] = True
+            if fallback_ids:
+                compact_meta["_summary_fallback_doc_ids"] = fallback_ids
+            return docs, payload, compact_meta
 
         user_mind_id = self._minds_by_user.get(validated_uid)
         shared_mind_id = self._shared_mind_id
         if not user_mind_id and not shared_mind_id:
-            return [], {"mindId": None, "totalMatches": 0}
+            return [], None, {"mindId": None, "totalMatches": 0, "resultCount": 0}
         if user_mind_id and not shared_mind_id:
             hits, meta = self._search_mind(
                 user_mind_id, query, k, validated_uid, query_timestamp, tag_filters, max_tokens
             )
-            return [d for d, _ in hits], meta
+            fallback_ids = meta.pop("_summary_fallback_doc_ids", set())
+            docs = [d for d, _ in hits]
+            trunc_tok = bool(meta.get("truncatedByMaxTokens"))
+            trunc_cap = False
+            payload = None
+            if build_payload:
+                payload, trunc_tok, trunc_cap = self._build_llm_raw_response(
+                    docs,
+                    total_matches=meta["totalMatches"],
+                    truncated=trunc_tok,
+                    max_tokens=max_tokens,
+                    summary_fallback_doc_ids=fallback_ids,
+                )
+            compact_meta = {
+                "mindId": user_mind_id,
+                "totalMatches": meta["totalMatches"],
+                "resultCount": len(docs),
+            }
+            if trunc_tok:
+                compact_meta["truncatedByMaxTokens"] = True
+            if trunc_cap:
+                compact_meta["truncatedByPayloadCap"] = True
+            if fallback_ids:
+                compact_meta["_summary_fallback_doc_ids"] = fallback_ids
+            return docs, payload, compact_meta
         if not user_mind_id and shared_mind_id:
             hits, meta = self._search_mind(
                 shared_mind_id, query, k, None, query_timestamp, tag_filters, max_tokens
             )
-            return [d for d, _ in hits], meta
+            fallback_ids = meta.pop("_summary_fallback_doc_ids", set())
+            docs = [d for d, _ in hits]
+            trunc_tok = bool(meta.get("truncatedByMaxTokens"))
+            trunc_cap = False
+            payload = None
+            if build_payload:
+                payload, trunc_tok, trunc_cap = self._build_llm_raw_response(
+                    docs,
+                    total_matches=meta["totalMatches"],
+                    truncated=trunc_tok,
+                    max_tokens=max_tokens,
+                    summary_fallback_doc_ids=fallback_ids,
+                )
+            compact_meta = {
+                "mindId": shared_mind_id,
+                "totalMatches": meta["totalMatches"],
+                "resultCount": len(docs),
+            }
+            if trunc_tok:
+                compact_meta["truncatedByMaxTokens"] = True
+            if trunc_cap:
+                compact_meta["truncatedByPayloadCap"] = True
+            if fallback_ids:
+                compact_meta["_summary_fallback_doc_ids"] = fallback_ids
+            return docs, payload, compact_meta
 
         assert user_mind_id is not None and shared_mind_id is not None
         user_hits, user_meta = self._search_mind(
@@ -2348,11 +2764,34 @@ class AmeMemoryProvider(MemoryProvider):
         shared_hits, shared_meta = self._search_mind(
             shared_mind_id, query, k, None, query_timestamp, tag_filters, max_tokens
         )
-        docs = self._merge_scored_docs(user_hits, shared_hits, k)
+        fallback_ids = set(user_meta.pop("_summary_fallback_doc_ids", set())) | set(
+            shared_meta.pop("_summary_fallback_doc_ids", set())
+        )
+        # Preserve per-source floor in primary `k` results; append remaining ranked candidates for payload backfill only.
+        k_cap = max(1, int(k))
+        primary = self._merge_scored_docs(user_hits, shared_hits, k_cap)
+        picked_keys = {self._doc_dedupe_key(d) for d in primary}
+        full_candidates = self._merge_scored_docs(user_hits, shared_hits, max(1, len(user_hits) + len(shared_hits)))
+        all_merged_docs = primary + [d for d in full_candidates if self._doc_dedupe_key(d) not in picked_keys]
+        docs = primary
         locally_truncated = False
         if max_tokens is not None:
             docs, locally_truncated = self._apply_combined_token_budget(docs, max_tokens)
-        compact_meta: dict[str, Any] = {
+        trunc_tok = bool(
+            user_meta.get("truncatedByMaxTokens") or shared_meta.get("truncatedByMaxTokens") or locally_truncated
+        )
+        trunc_cap = False
+        payload = None
+        if build_payload:
+            payload, trunc_tok, trunc_cap = self._build_llm_raw_response(
+                all_merged_docs,
+                total_matches=user_meta["totalMatches"] + shared_meta["totalMatches"],
+                truncated=trunc_tok,
+                max_tokens=max_tokens,
+                max_items=k_cap,
+                summary_fallback_doc_ids=fallback_ids,
+            )
+        compact_meta = {
             "mindId": user_mind_id,
             "sharedMindId": shared_mind_id,
             "totalMatches": user_meta["totalMatches"] + shared_meta["totalMatches"],
@@ -2360,9 +2799,26 @@ class AmeMemoryProvider(MemoryProvider):
             "userResultCount": len(user_hits),
             "sharedResultCount": len(shared_hits),
         }
-        if user_meta.get("truncatedByMaxTokens") or shared_meta.get("truncatedByMaxTokens") or locally_truncated:
+        if trunc_tok:
             compact_meta["truncatedByMaxTokens"] = True
-        return docs, compact_meta
+        if trunc_cap:
+            compact_meta["truncatedByPayloadCap"] = True
+        if fallback_ids:
+            compact_meta["_summary_fallback_doc_ids"] = fallback_ids
+        return docs, payload, compact_meta
+
+    def retrieve(
+        self,
+        query: str,
+        k: int = 10,
+        user_id: str | None = None,
+        query_timestamp: str | None = None,
+        filters: Any | None = None,
+    ) -> tuple[list[Document], dict[str, Any] | None]:
+        docs, payload, _ = self._retrieve_with_meta(
+            query, k=k, user_id=user_id, query_timestamp=query_timestamp, filters=filters
+        )
+        return docs, payload
 
     def _resolve_answer_llm_and_schema(self) -> tuple[Any, Any]:
         if self._explicit_answer_llm is not None:
@@ -2398,20 +2854,32 @@ class AmeMemoryProvider(MemoryProvider):
                     top_k = min(100, parsed_k)
             except ValueError:
                 pass
-        docs, raw_meta = self.retrieve(query, k=top_k, user_id=user_id, query_timestamp=query_timestamp)
+        docs, _, compact_meta = self._retrieve_with_meta(
+            query, k=top_k, user_id=user_id, query_timestamp=query_timestamp, build_payload=False
+        )
+        fallback_ids: set[int] = compact_meta.pop("_summary_fallback_doc_ids", set())
         blocks: list[str] = []
         for idx, doc in enumerate(docs, start=1):
             source_label = "shared" if doc.user_id is None else "user"
             header_parts = [f"Document {idx}", f"source={source_label}"]
             if doc.filename:
-                header_parts.append(f"file={doc.filename}")
+                safe_fn = self._sanitize_llm_context_text(doc.filename, doc, idx, is_filename=True).strip()
+                if safe_fn:
+                    header_parts.append(f"file={safe_fn}")
             if doc.page is not None:
                 header_parts.append(f"page={doc.page}")
             if doc.timestamp:
                 header_parts.append(f"date={doc.timestamp}")
             if doc.context:
-                header_parts.append(f"note={doc.context}")
-            blocks.append(f"## {' | '.join(header_parts)}\n{doc.content}")
+                safe_ctx = self._sanitize_llm_context_text(doc.context, doc, idx).strip()
+                if safe_ctx:
+                    header_parts.append(f"note={safe_ctx}")
+            body_text = (
+                self._sanitize_media_or_fallback_text(doc.content, doc, idx)
+                if (id(doc) in fallback_ids or doc.content.startswith("[media:"))
+                else doc.content
+            )
+            blocks.append(f"## {' | '.join(header_parts)}\n{body_text}")
         context_text = "\n\n".join(blocks) if blocks else "(No relevant memories or documents found.)"
 
         qdate_line = f"QUESTION DATE: {_sanitize_utf8(query_timestamp).strip()}\n" if (query_timestamp and _sanitize_utf8(query_timestamp).strip()) else ""
@@ -2442,7 +2910,7 @@ class AmeMemoryProvider(MemoryProvider):
         if not answer_text:
             raise RuntimeError("direct_answer LLM returned an empty answer")
         return answer_text, context_text, {
-            "mindMeta": raw_meta,
+            "mindMeta": compact_meta,
             "answerModel": getattr(llm, "model_id", None),
         }
 

@@ -281,7 +281,19 @@ def test_initialize_prepare_ingest_retrieve_cleanup(monkeypatch: pytest.MonkeyPa
         path="chats/chat.txt",
         page=2,
     )
-    assert meta == {"mindId": "mind-1", "totalMatches": 1, "resultCount": 1}
+    assert meta == {
+        "memories": [
+            {
+                "memory": 1,
+                "text": "Alice moved to Seattle.",
+                "source": "user",
+                "timestamp": "2026-06-01T12:00:00Z",
+                "context": "Seattle move",
+                "filename": "chat.txt",
+                "page": 2,
+            }
+        ]
+    }
 
     search_call = next(c for c in calls if c["path"].endswith("/memories/search"))
     assert search_call["headers"]["x-ame-api-key"] == "unit-test-key"
@@ -379,13 +391,19 @@ def test_shared_corpus_and_user_isolation(monkeypatch: pytest.MonkeyPatch) -> No
     assert any(d.user_id == "alice" for d in merged_docs)
     assert any(d.user_id is None for d in merged_docs)
     assert meta is not None
-    assert meta["userResultCount"] == 1
-    assert meta["sharedResultCount"] == 2
+    assert len(meta["memories"]) == 3
+    assert all("id" not in m for m in meta["memories"])
+    assert [m["memory"] for m in meta["memories"]] == [1, 2, 3]
+    assert {m["source"] for m in meta["memories"]} == {"user", "shared"}
+    assert {m["text"] for m in meta["memories"]} == {d.content for d in merged_docs}
 
-    # Combined max_tokens budget trims across merged sources
-    trimmed_docs, trimmed_meta = provider.retrieve("rule", k=3, user_id="alice", filters={"max_tokens": 20})
+    # Combined max_tokens budget trims across merged sources; tiny budget returns None raw_response
+    trimmed_docs, trimmed_meta = provider.retrieve("rule", k=3, user_id="alice", filters={"max_tokens": 55})
     assert len(trimmed_docs) < len(merged_docs)
     assert trimmed_meta is not None and trimmed_meta.get("truncatedByMaxTokens") is True
+    assert len(json.dumps(trimmed_meta, ensure_ascii=True)) <= 55 * 4
+    _, tiny_meta = provider.retrieve("rule", k=3, user_id="alice", filters={"max_tokens": 5})
+    assert tiny_meta is None
 
     # Blank/NUL/surrogate user_id fails closed
     for bad_uid in ("", "   ", "a\x00b", "\ud800"):
@@ -517,7 +535,7 @@ def test_http_400_credential_retry_doc_alias_roundtrip_and_filter_translation(
     assert f"amb_doc:{alias}" in redacted_item["tags"]
     assert fake_sk not in redacted_item["content"]
 
-    docs, _ = provider.retrieve(
+    docs, raw_resp = provider.retrieve(
         "find doc",
         k=5,
         user_id="u1",
@@ -542,6 +560,11 @@ def test_http_400_credential_retry_doc_alias_roundtrip_and_filter_translation(
     assert docs[0].id == orig_doc_id
     assert docs[0].source_ids == [orig_doc_id]
     assert docs[0].tags == [f"amb_doc:{orig_doc_id}", f"media_root:{orig_doc_id}"]
+    assert raw_resp is not None
+    serialized_raw = json.dumps(raw_resp)
+    assert orig_doc_id not in serialized_raw
+    assert fake_sk not in serialized_raw
+    assert "id" not in raw_resp["memories"][0]
 
     # Invalid filter shapes fail closed
     for bad_filter in (
@@ -675,6 +698,8 @@ def test_direct_answer_with_question_date(monkeypatch: pytest.MonkeyPatch) -> No
     assert "QUESTION:\nWhat is my refund window?" in prompt
     assert schema.required == ["reasoning", "answer"]
     assert meta is not None and meta["answerModel"] == "fake-answer-model"
+    assert "mindMeta" in meta and "mindId" in meta["mindMeta"]
+    assert "memories" not in meta["mindMeta"]
 
     # Async wrapper and omitted query_timestamp
     async_answer, _, _ = asyncio.run(provider.async_direct_answer("What is my refund window?", user_id="alice"))
@@ -736,3 +761,100 @@ def test_transient_retry_fail_closed_and_containment(monkeypatch: pytest.MonkeyP
     astral = "😀" * 5
     assert _estimate_passage_tokens_linear(astral) == (5 * 16 + 11) // 12
     assert _split_utf16_chunks("hello\n\nworld", max_units=8) == ["hello", "world"]
+
+
+def test_raw_response_id_scrubbing_media_descriptor_and_payload_caps(monkeypatch: pytest.MonkeyPatch) -> None:
+    def handler(req: dict[str, Any]) -> dict[str, Any]:
+        if req["method"] == "GET" and req["path"] == "/v1/health":
+            return _health_ok(rerank="none", visual=False)
+        if req["method"] == "POST" and req["path"].endswith("/memories/search"):
+            mind_id = req["path"].split("/")[3]
+            if mind_id == "m-lme":
+                return {
+                    "totalMatches": 3,
+                    "results": [
+                        {
+                            "memoryId": "r1",
+                            "content": "Went skiing in Aspen.",
+                            "summary": "Session q7_answer_2023-02-10 - happened on 2023-02-10 UTC.",
+                            "tags": ["amb_doc:q7_answer_2023-02-10"],
+                            "metadata": {"docId": "q7_answer_2023-02-10", "filename": "q7_answer_2023-02-10.md"},
+                        },
+                        {
+                            "memoryId": "r2",
+                            "summary": "Fallback summary citing exc_answer_42 policy.",
+                            "tags": ["amb_doc:exc_answer_42"],
+                            "metadata": {"docId": "exc_answer_42"},
+                        },
+                        {
+                            "memoryId": "r3",
+                            "content": "[media:image/png] report-10-final.png — Session 10 on 2023-02-10 with 10 GB (page 10)",
+                            "tags": ["amb_doc:10"],
+                            "metadata": {"docId": "10", "filename": "report-10-final.png"},
+                        },
+                    ],
+                }
+            raise AssertionError(f"Unexpected search mind: {mind_id}")
+        raise AssertionError(f"Unexpected call: {req['method']} {req['path']}")
+
+    _install_mock_urlopen(monkeypatch, handler)
+    llm = _FakeAnswerLLM({"reasoning": "Grounded.", "answer": "Aspen"})
+    provider = AmeMemoryProvider(base_url="https://ame.example.invalid", api_key="k", answer_llm=llm)
+    provider._minds_by_user["u-lme"] = "m-lme"
+
+    docs, raw = provider.retrieve("skiing", k=5, user_id="u-lme")
+    assert [d.id for d in docs] == ["q7_answer_2023-02-10", "exc_answer_42", "10"]
+    assert raw is not None
+    raw_json = json.dumps(raw)
+    assert "answer_" not in raw_json
+    assert "q7_answer_2023-02-10" not in raw_json
+    assert "exc_answer_42" not in raw_json
+    assert "2023-02-10" in raw_json
+    assert "with 10 GB" in raw_json
+    assert "(page 10)" in raw_json
+    assert "report-memory-3-final.png" in raw_json
+
+    # direct_answer applies the exact same media & ID scrubbing without reporting unused payload-cap truncation
+    monkeypatch.setenv("AME_MAX_RAW_RESPONSE_CHARS", "1")
+    ans, ctx, da_meta = provider.direct_answer("skiing", user_id="u-lme")
+    assert ans == "Aspen"
+    assert "answer_" not in ctx
+    assert "report-memory-3-final.png" in ctx
+    assert "with 10 GB" in ctx
+    assert "(page 10)" in ctx
+    assert da_meta is not None and "truncatedByPayloadCap" not in da_meta["mindMeta"]
+
+    # Payload cap leaves retrieval docs intact, sets truncatedByPayloadCap (not truncatedByMaxTokens), 0-byte overrun
+    monkeypatch.setenv("AME_MAX_RAW_RESPONSE_CHARS", "260")
+    cap_docs, cap_raw = provider.retrieve("skiing", k=5, user_id="u-lme")
+    assert len(cap_docs) == 3
+    assert cap_raw is not None
+    assert cap_raw.get("truncatedByPayloadCap") is True
+    assert "truncatedByMaxTokens" not in cap_raw
+    assert len(json.dumps(cap_raw, ensure_ascii=True)) <= 260
+
+    # Late-flag repack keeps smaller fitting candidate instead of dropping to None
+    abc_docs = [
+        Document(id="a1", content="A" * 18, user_id="u"),
+        Document(id="b1", content="B" * 80, user_id="u"),
+        Document(id="c1", content="hi", user_id="u"),
+    ]
+    monkeypatch.setenv("AME_MAX_RAW_RESPONSE_CHARS", "103")
+    abc_raw, _, abc_cap = AmeMemoryProvider._build_llm_raw_response(abc_docs, total_matches=3, truncated=False)
+    assert abc_cap is True and abc_raw is not None
+    assert [m["text"] for m in abc_raw["memories"]] == ["hi"]
+    assert len(json.dumps(abc_raw, ensure_ascii=True)) <= 103
+
+    # Joint pair packing preserves per-source floor when shorter user+shared pair fits
+    pair_docs = [
+        Document(id="u_long", content="U" * 70, user_id="alice"),
+        Document(id="u_short", content="u_ok", user_id="alice"),
+        Document(id="s_short", content="s_ok", user_id=None),
+    ]
+    monkeypatch.setenv("AME_MAX_RAW_RESPONSE_CHARS", "170")
+    pair_raw, _, pair_cap = AmeMemoryProvider._build_llm_raw_response(
+        pair_docs, total_matches=3, truncated=False, max_items=2
+    )
+    assert pair_cap is True and pair_raw is not None
+    assert {m["source"] for m in pair_raw["memories"]} == {"user", "shared"}
+    assert len(json.dumps(pair_raw, ensure_ascii=True)) <= 170

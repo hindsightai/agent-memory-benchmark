@@ -227,8 +227,12 @@ class ShiluMemoryProvider(MemoryProvider):
                 raise RuntimeError(f"Missing raw bytes in witness {witness_id}")
             if len(part) != row.get("length") or hashlib.sha256(part).hexdigest() != row.get("range_sha256"):
                 raise RuntimeError(f"Range SHA-256 mismatch for witness {witness_id}")
-            data.extend(part)
             total_bytes = int(row.get("total_bytes", 0))
+            if not part and total_bytes > len(data):
+                raise RuntimeError(
+                    f"Empty chunk returned for witness {witness_id} at offset {len(data)}/{total_bytes}"
+                )
+            data.extend(part)
             if len(data) >= total_bytes:
                 if len(data) != total_bytes or hashlib.sha256(data).hexdigest() != expected_sha256:
                     raise RuntimeError(f"Quote SHA-256 mismatch for witness {witness_id}")
@@ -291,6 +295,9 @@ class ShiluMemoryProvider(MemoryProvider):
             "fields": "index",
             "limit": limit,
         }
+        ts_us = _parse_epoch_us(query_timestamp)
+        if ts_us > 0:
+            req["time_to"] = ts_us
         with self._lock_for(unit):
             frame = json.loads(self._run(unit_dir, "locate", "--json", "-", stdin_text=json.dumps(req)))
             cursor = frame.get("cursor", "")

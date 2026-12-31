@@ -144,3 +144,62 @@ def test_ingest_and_retrieve_per_user_isolation(
     assert bob_raw is not None and bob_raw["witness_ids"] == [1]
 
     provider.cleanup()
+
+
+def test_retrieve_forwards_query_timestamp_and_guards_empty_chunk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_bin = _make_fake_binary(tmp_path)
+    provider = ShiluMemoryProvider(binary=str(fake_bin))
+    provider.prepare(tmp_path / "store", reset=True)
+    unit_dir = provider._unit_dir("alice")
+    unit_dir.mkdir(parents=True)
+    (unit_dir / "canonical.db").write_text("", encoding="utf-8")
+    (unit_dir / "trust").mkdir()
+
+    seen_locate_reqs: list[dict] = []
+
+    def fake_run(cmd, *, input=None, **_kw):
+        subcmd = cmd[cmd.index("--allow") + 2]
+        if subcmd == "locate":
+            req = json.loads(input or "{}")
+            seen_locate_reqs.append(req)
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps({"cursor": "c1", "evidence": [{"w": 1, "source": "s1", "quote_sha256": "0" * 64}]}),
+                stderr="",
+            )
+        if subcmd == "open":
+            empty_sha = hashlib.sha256(b"").hexdigest()
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps(
+                    {
+                        "cursor": "c1",
+                        "evidence": [
+                            {
+                                "w": 1,
+                                "derived": False,
+                                "offset": 0,
+                                "length": 0,
+                                "total_bytes": 10,
+                                "range_sha256": empty_sha,
+                                "quote_sha256": "0" * 64,
+                                "text": "",
+                            }
+                        ],
+                    }
+                ),
+                stderr="",
+            )
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="bad cmd")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="Empty chunk returned"):
+        provider.retrieve("hello", k=5, user_id="alice", query_timestamp="2026-01-10T09:00:00Z")
+
+    assert len(seen_locate_reqs) == 1
+    assert seen_locate_reqs[0]["time_to"] == 1768035600_000_000
+    provider.cleanup()

@@ -837,6 +837,17 @@
         }
       }
     },
+    "shilu": {
+      "link": "https://github.com/shilu-rs/shilu",
+      "logo": null,
+      "variants": {
+        "local": {
+          "key": "shilu",
+          "description": "Shilu (v0.3.3): single-binary Rust + SQLite local AI memory. 0 write-time LLM tokens, 0 plain-text vectors; stores verbatim originals with bitemporal coordinates and SHA-256-verified raw-byte retrieval.",
+          "kind": "local"
+        }
+      }
+    },
     "hybrid-search": {
       "key": "qdrant",
       "description": "Hybrid dense + sparse vector search via Qdrant with RRF fusion. Dense: Qwen3-Embedding-0.6B (1024d, asymmetric query/doc encoding). Sparse: BM42 (bm42-all-minilm-l6-v2-attentions). Documents chunked into 512-token windows before indexing. Retrieves top-k=50 chunks (prefetch 100 per branch).",

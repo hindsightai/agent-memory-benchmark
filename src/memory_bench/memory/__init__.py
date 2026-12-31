@@ -10,6 +10,7 @@ from .mem0 import Mem0MemoryProvider
 from .mem0_cloud import Mem0CloudMemoryProvider
 from .hybrid_search import HybridSearchMemoryProvider
 from .ogham import OghamMemoryProvider
+from .shilu import ShiluMemoryProvider
 from .supermemory import SupermemoryMemoryProvider
 from .none import NoMemoryProvider
 from .hscoding import HsCodingProvider
@@ -52,6 +53,7 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
     "mem0-cloud": Mem0CloudMemoryProvider,
     "ogham": OghamMemoryProvider,
     "qdrant": HybridSearchMemoryProvider,
+    "shilu": ShiluMemoryProvider,
     "supermemory": SupermemoryMemoryProvider,
 }
 # legacy aliases (docs/scripts used these); canonical names above

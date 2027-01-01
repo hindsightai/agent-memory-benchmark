@@ -26,11 +26,14 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timezone
+from bisect import bisect_left
+from collections import deque
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -95,7 +98,9 @@ _MAX_PDF_FILE_BYTES = 128 * 1024 * 1024  # Local file ceiling for binary-only PD
 _MAX_PDF_PAGES = 2_000
 _MAX_PDF_EXTRACTED_BYTES = 32 * 1024 * 1024
 _PDF_EXTRACT_TIMEOUT_S = 60.0
-_DEFAULT_DIRECT_ANSWER_TOP_K = 16
+_DEFAULT_RETRIEVE_TOP_K = 24
+_DEFAULT_RAG_MAX_TOKENS = 16_000
+_DEFAULT_DIRECT_ANSWER_TOP_K = 24
 _NARROW_ANY_EXACT_TAG_CAP = 512  # Matches server exact narrowAny cap
 _NARROW_ANY_FUZZY_TAG_CAP = 128  # Matches server fuzzy narrowAny cap (DoS bound)
 _NARROW_ANY_TOTAL_TAG_CAP = 1024
@@ -863,19 +868,417 @@ def _format_document_content(doc: Document) -> str:
     return "\n".join(lines)
 
 
+_MONTH_MAP: dict[str, int] = {
+    "jan": 1, "january": 1,
+    "feb": 2, "february": 2,
+    "mar": 3, "march": 3,
+    "apr": 4, "april": 4,
+    "may": 5,
+    "jun": 6, "june": 6,
+    "jul": 7, "july": 7,
+    "aug": 8, "august": 8,
+    "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10,
+    "nov": 11, "november": 11,
+    "dec": 12, "december": 12,
+}
+
+
+def _resolve_default_retrieve_top_k() -> int:
+    raw = os.environ.get("AME_RETRIEVE_DEFAULT_TOP_K", "").strip()
+    if raw:
+        try:
+            parsed = int(raw)
+            if parsed > 0:
+                return min(100, parsed)
+        except ValueError:
+            pass
+    return _DEFAULT_RETRIEVE_TOP_K
+
+
+def _resolve_default_rag_max_tokens() -> int | None:
+    raw = os.environ.get("AME_RETRIEVE_MAX_TOKENS", "").strip()
+    if raw:
+        try:
+            parsed = int(raw)
+            if parsed <= 0:
+                return None
+            return min(200_000, parsed)
+        except ValueError:
+            pass
+    return _DEFAULT_RAG_MAX_TOKENS
+
+
+def _normalize_ampm_token(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    cleaned = raw.lower().replace(".", "").strip()
+    return cleaned if cleaned in ("am", "pm") else None
+
+
+def _parse_utc_offset_token(token: str) -> timezone | None:
+    t = token.strip()
+    low = t.lower()
+    if low in ("z", "utc", "gmt"):
+        return timezone.utc
+    if (low.startswith("utc") or low.startswith("gmt")) and len(t) > 3 and t[3] in "+-":
+        t = t[3:]
+    if len(t) in (3, 5, 6) and t[0] in "+-":
+        sign = 1 if t[0] == "+" else -1
+        rest = t[1:]
+        if len(rest) == 2:
+            if not (rest.isascii() and rest.isdigit()):
+                return None
+            oh, om = int(rest), 0
+        elif ":" in rest:
+            parts = rest.split(":")
+            if len(parts) != 2 or not (parts[0].isascii() and parts[0].isdigit() and len(parts[0]) == 2 and parts[1].isascii() and parts[1].isdigit() and len(parts[1]) == 2):
+                return None
+            oh, om = int(parts[0]), int(parts[1])
+        else:
+            if not (rest.isascii() and rest.isdigit() and len(rest) == 4):
+                return None
+            oh, om = int(rest[:2]), int(rest[2:])
+        total_mins = oh * 60 + om
+        if 0 <= oh <= 14 and 0 <= om <= 59 and total_mins <= 14 * 60:
+            return timezone(timedelta(minutes=sign * total_mins))
+    return None
+
+
+_CALENDAR_FILLER_TOKENS: frozenset[str] = frozenset({
+    "on", "at",
+    "mon", "monday", "tue", "tues", "tuesday", "wed", "weds", "wednesday",
+    "thu", "thur", "thurs", "thursday", "fri", "friday", "sat", "saturday", "sun", "sunday",
+})
+
+
+def _parse_hhmmss_linear(token: str, ampm: str | None = None) -> tuple[int, int, int, int] | None:
+    # Support attached am/pm/a.m./p.m. suffixes like `8:00pm`, `8:00p.m.`, `8pm`, `8p.m.`
+    work = token.strip()
+    attached_ap: str | None = None
+    low_work = work.lower()
+    for suf, norm in (("a.m.", "am"), ("p.m.", "pm"), ("a.m", "am"), ("p.m", "pm"), ("am", "am"), ("pm", "pm")):
+        if low_work.endswith(suf) and len(work) > len(suf):
+            attached_ap = norm
+            work = work[: -len(suf)]
+            break
+    eff_ap = attached_ap or _normalize_ampm_token(ampm)
+    if attached_ap and ampm and _normalize_ampm_token(ampm):
+        return None  # conflicting duplicate am/pm
+
+    # Parse optional trailing fractional seconds `.250` -> microseconds (1..9 digits)
+    us = 0
+    if "." in work:
+        main_part, frac_part = work.split(".", 1)
+        if not (frac_part.isascii() and frac_part.isdigit() and 1 <= len(frac_part) <= 9):
+            return None
+        us = int(frac_part[:6].ljust(6, "0"))
+        work = main_part
+
+    if ":" in work:
+        parts = work.split(":")
+        if len(parts) not in (2, 3):
+            return None
+        if not all(p.isascii() and p.isdigit() and 1 <= len(p) <= 2 for p in parts):
+            return None
+        hh = int(parts[0])
+        mm = int(parts[1])
+        ss = int(parts[2]) if len(parts) == 3 else 0
+    elif eff_ap and work.isascii() and work.isdigit() and 1 <= len(work) <= 2:
+        # Compact hour-only 12-hour time such as `8pm` or `8 pm`
+        hh, mm, ss = int(work), 0, 0
+    else:
+        return None
+
+    if eff_ap:
+        if hh < 1 or hh > 12:
+            return None
+        if eff_ap == "am":
+            hh = 0 if hh == 12 else hh
+        elif eff_ap == "pm":
+            hh = 12 if hh == 12 else hh + 12
+        else:
+            return None
+    if not (0 <= hh <= 23 and 0 <= mm <= 59 and 0 <= ss <= 59):
+        return None
+    return hh, mm, ss, us
+
+
+def _extract_time_and_tz_from_tokens(
+    tokens: list[str], skip_indices: set[int]
+) -> tuple[int, int, int, int, timezone] | None:
+    """Parse optional time & numeric UTC offset strictly; allow ONLY known filler words (weekdays, 'on', 'at')
+    and return None for ANY unknown/unsupported timezone, duplicate timezone, or malformed token."""
+    hh, mm, ss, us = 0, 0, 0, 0
+    tz_obj: timezone = timezone.utc
+    saw_time = False
+    saw_tz = False
+    i = 0
+    n = len(tokens)
+    while i < n:
+        if i in skip_indices:
+            i += 1
+            continue
+        tok = tokens[i]
+        low_tok = tok.lower().rstrip(".")
+        if low_tok in _CALENDAR_FILLER_TOKENS:
+            i += 1
+            continue
+
+        # 1. Numeric UTC offset / Z / UTC / GMT token
+        parsed_off = _parse_utc_offset_token(tok)
+        if parsed_off is not None:
+            if saw_tz:
+                return None  # Reject duplicate/conflicting timezone tokens
+            tz_obj = parsed_off
+            saw_tz = True
+            i += 1
+            continue
+
+        # 2. Time token (`HH:MM[:SS][.fff][am/pm][+HH:MM]` or compact `8pm` / `8 pm`)
+        next_ap = (
+            tokens[i + 1]
+            if (i + 1 < n and (i + 1) not in skip_indices and _normalize_ampm_token(tokens[i + 1]))
+            else None
+        )
+        is_compact_ampm = bool(
+            (next_ap is not None and tok.isascii() and tok.isdigit() and 1 <= len(tok) <= 2)
+            or any(
+                tok.lower().endswith(s) and tok[: -len(s)].isascii() and tok[: -len(s)].isdigit()
+                for s in ("am", "pm", "a.m.", "p.m.", "a.m", "p.m")
+            )
+        )
+        if (":" in tok and not (tok[0] in "+-")) or is_compact_ampm:
+            if saw_time:
+                return None
+            time_part = tok
+            inline_tz: timezone | None = None
+            if ":" in time_part:
+                if time_part.endswith(("Z", "z")):
+                    inline_tz = timezone.utc
+                    time_part = time_part[:-1]
+                else:
+                    for sign_pos in range(1, len(time_part)):
+                        if time_part[sign_pos] in "+-":
+                            parsed_inline = _parse_utc_offset_token(time_part[sign_pos:])
+                            if parsed_inline is None:
+                                return None
+                            inline_tz = parsed_inline
+                            time_part = time_part[:sign_pos]
+                            break
+            parsed_t = _parse_hhmmss_linear(time_part, next_ap)
+            if parsed_t is None:
+                return None
+            hh, mm, ss, us = parsed_t
+            saw_time = True
+            if inline_tz is not None:
+                if saw_tz:
+                    return None
+                tz_obj = inline_tz
+                saw_tz = True
+            i += 2 if next_ap is not None else 1
+            continue
+
+        # 3. Any unrecognized leftover token (ET, MSK, Asia/Seoul, Europe/Paris, 2530, etc.) MUST fail closed!
+        return None
+    return hh, mm, ss, us, tz_obj
+
+
+def _validate_iso_offset_strict(text: str) -> bool:
+    """Validate ISO-8601 date-time separator (calendar, week incl. reduced, ordinal) and numeric timezone offset strictly ([-14:00, +14:00])."""
+    sep_pos = -1
+    if len(text) > 10 and text[4:5] == "-" and text[7:8] == "-":
+        # Calendar extended: YYYY-MM-DD<sep>HH...
+        if text[10] not in ("T", "t", " "):
+            return False
+        sep_pos = 10
+    elif len(text) > 10 and text[4:6] in ("-W", "-w") and text[8:9] == "-":
+        # ISO week extended with day: YYYY-Www-D<sep>HH...
+        if text[10] not in ("T", "t", " "):
+            return False
+        sep_pos = 10
+    elif (
+        len(text) > 8
+        and text[4:6] in ("-W", "-w")
+        and text[6:8].isascii()
+        and text[6:8].isdigit()
+        and text[8:9] != "-"
+    ):
+        # ISO week extended reduced (no day): YYYY-Www<sep>HH...
+        if text[8] not in ("T", "t", " "):
+            return False
+        sep_pos = 8
+    elif (
+        len(text) > 8
+        and text[:4].isascii()
+        and text[:4].isdigit()
+        and text[4:5] in ("W", "w")
+        and text[5:8].isascii()
+        and text[5:8].isdigit()
+    ):
+        # ISO week basic with day: YYYYWwwD<sep>HH...
+        if text[8] not in ("T", "t", " "):
+            return False
+        sep_pos = 8
+    elif (
+        len(text) > 7
+        and text[:4].isascii()
+        and text[:4].isdigit()
+        and text[4:5] in ("W", "w")
+        and text[5:7].isascii()
+        and text[5:7].isdigit()
+        and not text[7:8].isdigit()
+    ):
+        # ISO week basic reduced (no day): YYYYWww<sep>HH...
+        if text[7] not in ("T", "t", " "):
+            return False
+        sep_pos = 7
+    elif len(text) > 8 and text[:4].isascii() and text[:4].isdigit() and text[4:5] == "-" and text[5:8].isascii() and text[5:8].isdigit():
+        # ISO ordinal extended: YYYY-DDD<sep>HH...
+        if text[8] not in ("T", "t", " "):
+            return False
+        sep_pos = 8
+    elif len(text) > 8 and text[:8].isascii() and text[:8].isdigit():
+        # Calendar basic: YYYYMMDD<sep>HH...
+        if text[8] not in ("T", "t", " "):
+            return False
+        sep_pos = 8
+    else:
+        sep_pos = max(text.find("T"), text.find("t"), text.find(" "))
+    if sep_pos < 0:
+        return True
+    tail = text[sep_pos + 1 :]
+    for idx, ch in enumerate(tail):
+        if ch in "+-":
+            off = _parse_utc_offset_token(tail[idx:])
+            return off is not None
+    return True
+
+
 def _normalize_iso_timestamp(raw: str | None) -> str | None:
     text = _sanitize_utf8(raw).strip() if raw else ""
-    if not text:
+    if not text or len(text) > 128:
         return None
-    try:
-        dt = datetime.fromisoformat(f"{text[:-1]}+00:00" if text.endswith("Z") else text)
-    except ValueError:
+    # 1. Fast path: standard ISO-8601 (with strict separator and numeric offset validation)
+    if _validate_iso_offset_strict(text):
+        try:
+            iso_in = f"{text[:-1]}+00:00" if text.endswith(("Z", "z")) else text
+            dt = datetime.fromisoformat(iso_in)
+            if dt.year < 1969 or dt.year > 2101:
+                return None
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            else:
+                off = dt.utcoffset()
+                if off is not None and abs(off) > timedelta(hours=14):
+                    return None
+            dt_utc = dt.astimezone(timezone.utc)
+            if 1970 <= dt_utc.year <= 2100:
+                return dt_utc.isoformat().replace("+00:00", "Z")
+            return None
+        except (ValueError, OverflowError):
+            pass
+
+    # 2. Linear token-based calendar parser (zero backtracking regex):
+    #    Handles `YYYY/MM/DD (Dow) HH:MM[:SS]`, `YYYY/MM/DD`, `H:MM am/pm/p.m. on D Month, YYYY`,
+    #    `D Month YYYY`, `Month D, YYYY`, plus numeric UTC offsets; rejects ambiguous/invalid time or tz.
+    cleaned_chars = []
+    for ch in text:
+        if ch in "(),":
+            cleaned_chars.append(" ")
+        else:
+            cleaned_chars.append(ch)
+    tokens = "".join(cleaned_chars).split()
+    if not tokens:
         return None
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    if dt.year < 1970 or dt.year > 2100:
-        return None
-    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+    # 2a. Leading YYYY/MM/DD or YYYY-MM-DD token
+    first = tokens[0]
+    sep = "/" if "/" in first else ("-" if "-" in first else "")
+    if sep:
+        dparts = first.split(sep)
+        if (
+            len(dparts) == 3
+            and dparts[0].isascii()
+            and dparts[0].isdigit()
+            and len(dparts[0]) == 4
+            and dparts[1].isascii()
+            and dparts[1].isdigit()
+            and 1 <= len(dparts[1]) <= 2
+            and dparts[2].isascii()
+            and dparts[2].isdigit()
+            and 1 <= len(dparts[2]) <= 2
+        ):
+            year, month, day = int(dparts[0]), int(dparts[1]), int(dparts[2])
+            t_res = _extract_time_and_tz_from_tokens(tokens, {0})
+            if t_res is None:
+                return None
+            hh, mm, ss, us, tz_obj = t_res
+            if 1969 <= year <= 2101:
+                try:
+                    dt = datetime(year, month, day, hh, mm, ss, us, tzinfo=tz_obj)
+                    dt_utc = dt.astimezone(timezone.utc)
+                    if 1970 <= dt_utc.year <= 2100:
+                        return dt_utc.isoformat().replace("+00:00", "Z")
+                    return None
+                except (ValueError, OverflowError):
+                    return None
+
+    # 2b. Named month formats: `... D Month YYYY` or `... Month D YYYY` with optional time & tz
+    month_idx = -1
+    month_num = 0
+    for idx, tok in enumerate(tokens):
+        m = _MONTH_MAP.get(tok.lower().rstrip("."))
+        if m is not None:
+            month_idx = idx
+            month_num = m
+            break
+    if month_idx >= 0:
+        day_num: int | None = None
+        year_num: int | None = None
+        used_indices: set[int] = {month_idx}
+        # Check `D Month YYYY`
+        if (
+            month_idx > 0
+            and tokens[month_idx - 1].isascii()
+            and tokens[month_idx - 1].isdigit()
+            and 1 <= int(tokens[month_idx - 1]) <= 31
+            and month_idx + 1 < len(tokens)
+            and tokens[month_idx + 1].isascii()
+            and tokens[month_idx + 1].isdigit()
+            and len(tokens[month_idx + 1]) == 4
+        ):
+            day_num = int(tokens[month_idx - 1])
+            year_num = int(tokens[month_idx + 1])
+            used_indices.update({month_idx - 1, month_idx + 1})
+        # Check `Month D YYYY`
+        elif (
+            month_idx + 2 < len(tokens)
+            and tokens[month_idx + 1].isascii()
+            and tokens[month_idx + 1].isdigit()
+            and 1 <= int(tokens[month_idx + 1]) <= 31
+            and tokens[month_idx + 2].isascii()
+            and tokens[month_idx + 2].isdigit()
+            and len(tokens[month_idx + 2]) == 4
+        ):
+            day_num = int(tokens[month_idx + 1])
+            year_num = int(tokens[month_idx + 2])
+            used_indices.update({month_idx + 1, month_idx + 2})
+        if day_num is not None and year_num is not None and 1969 <= year_num <= 2101:
+            t_res = _extract_time_and_tz_from_tokens(tokens, used_indices)
+            if t_res is None:
+                return None
+            hh, mm, ss, us, tz_obj = t_res
+            try:
+                dt = datetime(year_num, month_num, day_num, hh, mm, ss, us, tzinfo=tz_obj)
+                dt_utc = dt.astimezone(timezone.utc)
+                if 1970 <= dt_utc.year <= 2100:
+                    return dt_utc.isoformat().replace("+00:00", "Z")
+                return None
+            except (ValueError, OverflowError):
+                return None
+
+    return None
 
 
 def _idem_key(prefix: str, *parts: str) -> str:
@@ -1174,6 +1577,12 @@ class AmeMemoryProvider(MemoryProvider):
         self.retry_base_delay_s = max(0.01, float(retry_base_delay_s))
         self._minds_by_user: dict[str, str] = {}
         self._shared_mind_id: str | None = None
+        self._shared_vocab_df: dict[str, int] = {}
+        self._shared_vocab_canonical: dict[str, str] = {}
+        self._shared_vocab_doc_terms: dict[str, set[str]] = {}
+        self._shared_vocab_memberships: int = 0
+        self._shared_doc_count: int = 0
+        self._bridge_checked_user_docs: dict[tuple[str, str], bool] = {}
         self._doc_id_aliases_by_mind: dict[str, dict[str, str]] = {}
         self._orig_to_alias_by_mind: dict[str, dict[str, str]] = {}
         self._created_mind_ids: list[str] = []
@@ -1820,7 +2229,14 @@ class AmeMemoryProvider(MemoryProvider):
         return translated
 
     def _ingest_media(
-        self, mind_id: str, doc: Document, mime: str, tags: list[str], iso_ts: str | None
+        self,
+        mind_id: str,
+        doc: Document,
+        mime: str,
+        tags: list[str],
+        iso_ts: str | None,
+        *,
+        is_shared: bool = False,
     ) -> tuple[str | None, list[str]]:
         full_text = _redact_pem_private_keys_linear(_format_document_content(doc))
         if mime.startswith("video/") and not full_text:
@@ -1851,6 +2267,7 @@ class AmeMemoryProvider(MemoryProvider):
         enc = urllib.parse.quote(mind_id, safe="")
         media_idem = _idem_key("amb-media", mind_id, str(doc.id), filename, page_key, content_hash)
         extra_overflow: list[str] = []
+        accepted_media_text = str(payload.get("textContent") or "")
         try:
             res = self._request(
                 "POST",
@@ -1875,6 +2292,9 @@ class AmeMemoryProvider(MemoryProvider):
                 body=redacted_payload,
                 idempotency_key=_idem_key("amb-media-redacted", mind_id, str(doc.id), filename, page_key, content_hash),
             )
+            accepted_media_text = str(redacted_payload.get("textContent") or "")
+        if is_shared and accepted_media_text:
+            self._index_shared_vocab_doc(accepted_media_text, doc_key=str(payload.get("docId") or "") or None)
         media_mem_id = str(res["memoryId"]) if isinstance(res.get("memoryId"), str) and res["memoryId"] else None
         return media_mem_id, extra_overflow + text_chunks[1:]
 
@@ -1946,14 +2366,25 @@ class AmeMemoryProvider(MemoryProvider):
                                 )
                             pdf_filename = (_sanitize_utf8(doc.filename or resolved_pdf.name).strip() or resolved_pdf.name)[:256]
                             pdf_summary = _clamp_utf16(_sanitize_utf8(doc.context).strip(), 1_000) if doc.context else None
+                            if not is_shared and uid:
+                                self._record_user_doc_bridge_safety(
+                                    uid,
+                                    doc_id,
+                                    *(pt for _, pt in pdf_pages),
+                                    doc.context or "",
+                                    pdf_filename,
+                                )
                             ts_prefix = f"[{_sanitize_utf8(doc.timestamp).strip()}] " if (doc.timestamp and not iso_ts) else ""
                             for page_num, page_text in pdf_pages:
                                 formatted_page = _redact_pem_private_keys_linear(f"{ts_prefix}[Page {page_num}]\n{page_text}")
                                 page_chunks = _split_utf16_chunks(formatted_page)
                                 for p_chunk_idx, p_chunk in enumerate(page_chunks):
-                                    p_meta: dict[str, Any] = {**base_meta, "filename": pdf_filename, "page": page_num}
-                                    if len(page_chunks) > 1:
-                                        p_meta["chunkIdx"] = p_chunk_idx
+                                    p_meta: dict[str, Any] = {
+                                        **base_meta,
+                                        "filename": pdf_filename,
+                                        "page": page_num,
+                                        "chunkIdx": p_chunk_idx,
+                                    }
                                     p_item: dict[str, Any] = {
                                         "content": p_chunk,
                                         "epistemicTier": "T0a_tool_result",
@@ -1971,7 +2402,17 @@ class AmeMemoryProvider(MemoryProvider):
                             raise ValueError(
                                 f"Unsupported binary-only media document {doc_id!r} ({mime}): extracted textContent is required"
                             )
-                        media_parent_id, overflow_chunks = self._ingest_media(mind_id, doc, mime, tags, iso_ts)
+                        if not is_shared and uid:
+                            self._record_user_doc_bridge_safety(
+                                uid,
+                                doc_id,
+                                text_for_media or "",
+                                doc.context or "",
+                                doc.filename or "",
+                            )
+                        media_parent_id, overflow_chunks = self._ingest_media(
+                            mind_id, doc, mime, tags, iso_ts, is_shared=is_shared
+                        )
                         ingested_any = True
                         media_ingested_since_flush += 1
                         if media_ingested_since_flush >= _FLUSH_EVERY_MEDIA:
@@ -1992,6 +2433,14 @@ class AmeMemoryProvider(MemoryProvider):
                     content = _format_document_content(doc)
                     if not content:
                         continue
+                    if not is_shared and uid:
+                        self._record_user_doc_bridge_safety(
+                            uid,
+                            doc_id,
+                            content,
+                            doc.context or "",
+                            doc.filename or "",
+                        )
                     if doc.timestamp and not iso_ts:
                         content = f"[{_sanitize_utf8(doc.timestamp).strip()}] {content}"
                     # Pre-redact multi-line PEM blocks BEFORE splitting so continuation chunks are never stored raw.
@@ -2007,7 +2456,7 @@ class AmeMemoryProvider(MemoryProvider):
                 )
                 for local_idx, chunk in enumerate(chunks):
                     c_idx = local_idx + idx_offset
-                    meta = {**base_meta, "chunkIdx": c_idx} if (len(chunks) > 1 or idx_offset > 0) else dict(base_meta)
+                    meta = {**base_meta, "chunkIdx": c_idx}
                     if is_media_overflow:
                         meta["rootAssetId"] = root_id
                     # Decision D6 + D3: media overflow chunks stay T0a_tool_result and link via media_root + sourceMemoryIds.
@@ -2067,9 +2516,13 @@ class AmeMemoryProvider(MemoryProvider):
                                 idempotency_key=_idem_key("amb-item-redacted", mind_id, f"{offset}:{sub_i}", red_digest),
                             )
                             ingested_any = True
+                            if is_shared:
+                                self._index_accepted_shared_items([piece_item])
                             _record_and_maybe_flush(1, len(piece_item.get("content", "")))
                     else:
                         ingested_any = True
+                        if is_shared:
+                            self._index_accepted_shared_items([chunk_items[0]])
                         _record_and_maybe_flush(1, len(chunk_items[0].get("content", "")))
                 else:
                     try:
@@ -2089,10 +2542,13 @@ class AmeMemoryProvider(MemoryProvider):
                                 sub_res = self._request("POST", f"/v1/minds/{enc}/memories/batch", body={"items": sub_items}, idempotency_key=sub_idem)
                                 _validate_batch_response(sub_res, len(sub_items), mind_id)
                             ingested_any = True
+                            if is_shared:
+                                self._index_accepted_shared_items(sub_items)
                             _record_and_maybe_flush(1, sum(len(it.get("content", "")) for it in sub_items))
                     else:
                         failed_entries = _reconcile_partial_credential_batch(res, len(chunk_items))
                         if failed_entries is not None:
+                            failed_idx_set = {int(e["index"]) for e in failed_entries}
                             rules = _extract_credential_rule_labels(failed_entries)
                             _LOG.warning(
                                 "AME batch ingest redacted %d credential-bearing item(s) in mind %s (rules=%s)",
@@ -2101,7 +2557,10 @@ class AmeMemoryProvider(MemoryProvider):
                                 ",".join(rules),
                             )
                             ingested_any = True
-                            _record_and_maybe_flush(1, sum(len(it.get("content", "")) for i, it in enumerate(chunk_items) if i not in {int(e["index"]) for e in failed_entries}))
+                            accepted_batch_items = [it for i, it in enumerate(chunk_items) if i not in failed_idx_set]
+                            if is_shared and accepted_batch_items:
+                                self._index_accepted_shared_items(accepted_batch_items)
+                            _record_and_maybe_flush(1, sum(len(it.get("content", "")) for it in accepted_batch_items))
                             for entry in sorted(failed_entries, key=lambda e: int(e["index"])):
                                 idx = int(entry["index"])
                                 redacted_pieces = _split_redacted_item(_redact_item_for_mind(chunk_items[idx]))
@@ -2115,10 +2574,14 @@ class AmeMemoryProvider(MemoryProvider):
                                         body=piece_item,
                                         idempotency_key=_idem_key("amb-item-redacted", mind_id, f"{offset + idx}:{sub_i}", red_digest),
                                     )
+                                    if is_shared:
+                                        self._index_accepted_shared_items([piece_item])
                                     _record_and_maybe_flush(1, len(piece_item.get("content", "")))
                         else:
                             _validate_batch_response(res, len(chunk_items), mind_id)
                             ingested_any = True
+                            if is_shared:
+                                self._index_accepted_shared_items(chunk_items)
                             _record_and_maybe_flush(1, sum(len(it.get("content", "")) for it in chunk_items))
                 offset += len(batch)
 
@@ -2135,7 +2598,7 @@ class AmeMemoryProvider(MemoryProvider):
         tag_filters: dict[str, Any] | None,
         max_tokens: int | None,
     ) -> tuple[list[tuple[Document, float | None]], dict[str, Any]]:
-        body: dict[str, Any] = {"query": _sanitize_utf8(query)[:4_000], "topK": max(1, min(1_000, int(k))), "includeRevoked": False}
+        body: dict[str, Any] = {"query": _clamp_utf16(_sanitize_utf8(query), 4_000), "topK": max(1, min(1_000, int(k))), "includeRevoked": False}
         if norm_qts := _normalize_iso_timestamp(query_timestamp):
             body["queryTimestampIso"] = norm_qts
         if self._rerank_enabled:
@@ -2155,6 +2618,9 @@ class AmeMemoryProvider(MemoryProvider):
         mind_aliases = self._doc_id_aliases_by_mind.get(mind_id, {})
         scored_docs: list[tuple[Document, float | None]] = []
         summary_fallback_doc_ids: set[int] = set()
+        weak_doc_ids: set[int] = set()
+        weak_doc_keys: set[tuple[str, str]] = set()
+        confident_doc_keys: set[tuple[str, str]] = set()
         for idx, row in enumerate(raw.get("results") or raw.get("memories") or ()):
             if not isinstance(row, dict):
                 continue
@@ -2202,7 +2668,54 @@ class AmeMemoryProvider(MemoryProvider):
             )
             if used_summary_fallback:
                 summary_fallback_doc_ids.add(id(doc_obj))
-            scored_docs.append((doc_obj, score_val))
+            raw_rr = row.get("rawRerankScore")
+            rr_val = (
+                float(raw_rr)
+                if isinstance(raw_rr, (int, float))
+                and not isinstance(raw_rr, bool)
+                and math.isfinite(float(raw_rr))
+                else None
+            )
+            is_subfloor_rr = rr_val is not None and rr_val < 0.02
+            has_confident_rr = rr_val is not None and rr_val >= 0.02
+            is_visual_only = row.get("visualOnly") is True
+            raw_vis = row.get("visualScore")
+            vis_val = (
+                float(raw_vis)
+                if isinstance(raw_vis, (int, float))
+                and not isinstance(raw_vis, bool)
+                and math.isfinite(float(raw_vis))
+                and float(raw_vis) >= 0.0
+                else None
+            )
+            is_strong_visual = vis_val is not None and vis_val >= 0.25
+            cal_vis = (
+                min(1.0, 0.05 + 0.95 * ((vis_val - 0.25) / 0.75))
+                if is_strong_visual and vis_val is not None
+                else None
+            )
+            if is_visual_only and not has_confident_rr:
+                effective_score = cal_vis if cal_vis is not None else score_val
+            elif cal_vis is not None:
+                effective_score = max(score_val, cal_vis) if score_val is not None else cal_vis
+            else:
+                effective_score = score_val
+            sig = self._doc_dedupe_key(doc_obj)
+            is_weak_hit = (
+                (not is_strong_visual)
+                if (is_visual_only and not has_confident_rr)
+                else (
+                    not is_strong_visual
+                    and (is_subfloor_rr or (score_val is not None and score_val < 0.05))
+                )
+            )
+            if is_weak_hit:
+                weak_doc_ids.add(id(doc_obj))
+                weak_doc_keys.add(sig)
+            else:
+                confident_doc_keys.add(sig)
+            scored_docs.append((doc_obj, effective_score))
+        weak_doc_keys -= confident_doc_keys
         compact_meta: dict[str, Any] = {
             "mindId": mind_id,
             "totalMatches": int(raw.get("totalMatches") or len(scored_docs)),
@@ -2210,8 +2723,16 @@ class AmeMemoryProvider(MemoryProvider):
         }
         if summary_fallback_doc_ids:
             compact_meta["_summary_fallback_doc_ids"] = summary_fallback_doc_ids
+        if weak_doc_ids:
+            compact_meta["_weak_doc_ids"] = weak_doc_ids
+        if weak_doc_keys:
+            compact_meta["_weak_doc_keys"] = weak_doc_keys
         if raw.get("truncatedByMaxTokens") is True:
             compact_meta["truncatedByMaxTokens"] = True
+        if raw.get("lowEvidence") is True or (
+            len(scored_docs) > 0 and len(weak_doc_ids) == len(scored_docs)
+        ):
+            compact_meta["lowEvidence"] = True
         return scored_docs, compact_meta
 
     @staticmethod
@@ -2244,16 +2765,7 @@ class AmeMemoryProvider(MemoryProvider):
         return spans
 
     @classmethod
-    def _sanitize_llm_context_text(
-        cls,
-        raw_text: str,
-        doc: Document,
-        memory_index: int,
-        *,
-        is_filename: bool = False,
-    ) -> str:
-        """Redact -> whole-token linear ID scrub -> redact so doc IDs/gold markers and secrets stay out of LLM prompts."""
-        cleaned = _redact_raw_credentials(raw_text)
+    def _collect_doc_scrub_tokens(cls, doc: Document) -> set[str]:
         tokens: set[str] = set()
         for cand in [doc.id, *(doc.source_ids or ())]:
             if isinstance(cand, str):
@@ -2264,81 +2776,150 @@ class AmeMemoryProvider(MemoryProvider):
                     base_part, tail = s.rsplit("~", 1)
                     if tail.isdigit() and base_part:
                         tokens.add(base_part)
-        if not tokens:
-            return cleaned
+        return tokens
 
-        by_first: dict[str, list[str]] = {}
-        for tok in sorted(tokens, key=len, reverse=True):
-            by_first.setdefault(tok[0], []).append(tok)
+    @classmethod
+    def _build_id_scrub_ac(
+        cls,
+        tokens: set[str] | list[str],
+    ) -> tuple[list[dict[str, int]], list[int], list[list[str] | None]]:
+        """Build a linear-time Aho-Corasick multi-pattern automaton over exact ID strings."""
+        goto: list[dict[str, int]] = [{}]
+        fail: list[int] = [0]
+        outputs: list[list[str] | None] = [None]
+        for tok in tokens:
+            if not tok:
+                continue
+            state = 0
+            for ch in tok:
+                nxt = goto[state].get(ch)
+                if nxt is None:
+                    nxt = len(goto)
+                    goto[state][ch] = nxt
+                    goto.append({})
+                    fail.append(0)
+                    outputs.append(None)
+                state = nxt
+            if outputs[state] is None:
+                outputs[state] = [tok]
+            else:
+                outputs[state].append(tok)
+        q: deque[int] = deque()
+        for nxt in goto[0].values():
+            fail[nxt] = 0
+            q.append(nxt)
+        while q:
+            r = q.popleft()
+            for ch, s in goto[r].items():
+                q.append(s)
+                f = fail[r]
+                while f and ch not in goto[f]:
+                    f = fail[f]
+                fs = goto[f].get(ch, 0)
+                fail[s] = fs
+                if outputs[fs]:
+                    if outputs[s] is None:
+                        outputs[s] = list(outputs[fs])
+                    else:
+                        outputs[s].extend(outputs[fs])
+        return goto, fail, outputs
 
-        def _is_ascii_alnum(ch: str) -> bool:
-            return ch.isascii() and ch.isalnum()
+    @classmethod
+    def _sanitize_llm_context_text(
+        cls,
+        raw_text: str,
+        doc: Document,
+        memory_index: int,
+        *,
+        is_filename: bool = False,
+        prebuilt_ac: tuple[list[dict[str, int]], list[int], list[list[str] | None]] | None = None,
+    ) -> str:
+        """Redact -> O(L) Aho-Corasick whole-token ID scrub -> redact so doc IDs/gold markers and secrets stay out of LLM prompts."""
+        cleaned = _redact_raw_credentials(raw_text)
+        if prebuilt_ac is not None:
+            goto, fail, outputs = prebuilt_ac
+        else:
+            tokens = cls._collect_doc_scrub_tokens(doc)
+            if not tokens:
+                return cleaned
+            goto, fail, outputs = cls._build_id_scrub_ac(tokens)
 
         date_spans = cls._find_iso_date_spans_linear(cleaned)
-        span_idx = 0
+        date_ends = [de for _, de in date_spans]
         n_spans = len(date_spans)
         n = len(cleaned)
-        replacement = f"memory-{memory_index}"
-        out: list[str] = []
-        i = 0
-        while i < n:
-            while span_idx < n_spans and date_spans[span_idx][1] <= i:
-                span_idx += 1
-            ch = cleaned[i]
-            cands = by_first.get(ch)
-            matched: str | None = None
-            if cands:
-                prev_ch = cleaned[i - 1] if i > 0 else ""
-                for tok in cands:
-                    end = i + len(tok)
-                    if end > n or cleaned[i:end] != tok:
+        best_end_by_start: dict[int, int] = {}
+        state = 0
+        for pos, ch in enumerate(cleaned):
+            nxt = goto[state].get(ch)
+            while nxt is None and state:
+                state = fail[state]
+                nxt = goto[state].get(ch)
+            state = nxt if nxt is not None else 0
+            outs = outputs[state]
+            if outs is None:
+                continue
+            end = pos + 1
+            next_ch = cleaned[end] if end < n else ""
+            # Every valid boundary (numeric and non-numeric) forbids an ASCII alphanumeric next_ch.
+            if next_ch and next_ch.isascii() and next_ch.isalnum():
+                continue
+            for tok in outs:
+                start = end - len(tok)
+                if start < 0:
+                    continue
+                prev_ch = cleaned[start - 1] if start > 0 else ""
+                is_pure_digit = tok.isascii() and tok.isdigit()
+                if is_pure_digit:
+                    if prev_ch and ((prev_ch.isascii() and prev_ch.isalnum()) or prev_ch == "_"):
                         continue
-                    next_ch = cleaned[end] if end < n else ""
-                    # Preserve ISO date spans (incl. '02-10' or '2023-02-10'), but still scrub longer IDs that contain a date (e.g. 'q7_answer_2023-02-10').
+                    if next_ch == "_":
+                        continue
+                    if not is_filename:
+                        prefix_low = cleaned[max(0, start - 13) : start].lower()
+                        in_id_slot = (
+                            prefix_low.endswith("session ")
+                            or prefix_low.endswith("conversation ")
+                            or (prev_ch == "[" and next_ch == "]")
+                            or (prev_ch == "(" and next_ch == ")")
+                        )
+                        if not in_id_slot:
+                            continue
+                else:
+                    if prev_ch and prev_ch.isascii() and prev_ch.isalnum():
+                        continue
+                    # Short non-numeric tokens still require non-'_' boundary outside filenames to avoid prose hits.
+                    if not is_filename and len(tok) < 4 and (prev_ch == "_" or next_ch == "_"):
+                        continue
+                # Preserve ISO date spans (incl. '02-10' or '2023-02-10'), but still scrub longer IDs that contain a date (e.g. 'q7_answer_2023-02-10').
+                if n_spans:
                     overlaps_date = False
-                    k_sp = span_idx
+                    k_sp = bisect_left(date_ends, start + 1)
                     while k_sp < n_spans and date_spans[k_sp][0] < end:
                         ds, de = date_spans[k_sp]
-                        if not (i <= ds and de <= end and len(tok) > de - ds):
+                        if not (start <= ds and de <= end and len(tok) > de - ds):
                             overlaps_date = True
                             break
                         k_sp += 1
                     if overlaps_date:
                         continue
-                    is_pure_digit = tok.isascii() and tok.isdigit()
-                    # Treat ASCII alnum as word chars; allow '_' as boundary for non-numeric IDs (e.g. report_q1_answer_x_v2.pdf)
-                    # and filenames, and keep '_' attached for numeric IDs so 100 doesn't split 100_2.
-                    if is_pure_digit:
-                        if prev_ch and (_is_ascii_alnum(prev_ch) or prev_ch == "_"):
-                            continue
-                        if next_ch and (_is_ascii_alnum(next_ch) or next_ch == "_"):
-                            continue
-                        if not is_filename:
-                            prefix_low = cleaned[max(0, i - 13) : i].lower()
-                            in_id_slot = (
-                                prefix_low.endswith("session ")
-                                or prefix_low.endswith("conversation ")
-                                or (prev_ch == "[" and next_ch == "]")
-                                or (prev_ch == "(" and next_ch == ")")
-                            )
-                            if not in_id_slot:
-                                continue
-                    else:
-                        if _is_ascii_alnum(prev_ch):
-                            continue
-                        if _is_ascii_alnum(next_ch):
-                            continue
-                        # Short non-numeric tokens still require non-'_' boundary outside filenames to avoid prose hits.
-                        if not is_filename and len(tok) < 4 and (prev_ch == "_" or next_ch == "_"):
-                            continue
-                    matched = tok
-                    break
-            if matched is not None:
-                out.append(replacement)
-                i += len(matched)
-            else:
-                out.append(ch)
-                i += 1
+                if end > best_end_by_start.get(start, 0):
+                    best_end_by_start[start] = end
+
+        if not best_end_by_start:
+            return cleaned
+        replacement = f"memory-{memory_index}"
+        out: list[str] = []
+        cursor = 0
+        for start in sorted(best_end_by_start):
+            if start < cursor:
+                continue
+            if start > cursor:
+                out.append(cleaned[cursor:start])
+            out.append(replacement)
+            cursor = best_end_by_start[start]
+        if cursor < n:
+            out.append(cleaned[cursor:])
         return _redact_raw_credentials("".join(out))
 
     @classmethod
@@ -2427,78 +3008,751 @@ class AmeMemoryProvider(MemoryProvider):
         user_hits: list[tuple[Document, float | None]],
         shared_hits: list[tuple[Document, float | None]],
         k: int,
+        *,
+        user_low_evidence: bool = False,
+        shared_low_evidence: bool = False,
+        user_weak_keys: set[tuple[str, str]] | frozenset[tuple[str, str]] | None = None,
+        shared_weak_keys: set[tuple[str, str]] | frozenset[tuple[str, str]] | None = None,
+        user_weak_ids: set[int] | frozenset[int] | None = None,
+        shared_weak_ids: set[int] | frozenset[int] | None = None,
     ) -> list[Document]:
-        """Merge isolated user-mind hits with shared-corpus hits without starving either source."""
+        """Merge isolated user-mind hits with shared-corpus hits preserving absolute relevance
+        (never inflating low-score noise to 1.0) and per-document floor diversity."""
         cap = max(1, int(k))
 
-        def _dedupe(hits: list[tuple[Document, float | None]]) -> list[tuple[Document, float | None]]:
-            seen_keys: set[tuple[str, str]] = set()
-            out: list[tuple[Document, float | None]] = []
-            for doc, sc in hits:
+        def _dedupe(
+            hits: list[tuple[Document, float | None]],
+            is_low_ev: bool,
+            weak_keys: set[tuple[str, str]] | frozenset[tuple[str, str]] | None,
+            weak_ids: set[int] | frozenset[int] | None,
+        ) -> list[tuple[Document, float | None]]:
+            best_by_key: dict[tuple[str, str], tuple[tuple[bool, float, int], Document, float | None, int]] = {}
+            for idx, (doc, sc) in enumerate(hits):
                 sig = cls._doc_dedupe_key(doc)
-                if sig in seen_keys:
-                    continue
-                seen_keys.add(sig)
-                out.append((doc, sc))
+                sc_val = max(0.0, float(sc)) if sc is not None else -1.0
+                row_low = (
+                    is_low_ev
+                    or (weak_ids is not None and id(doc) in weak_ids)
+                    or (weak_keys is not None and sig in weak_keys)
+                    or (sc is not None and sc_val < 0.05)
+                )
+                qual = (not row_low, sc_val, -idx)
+                prev = best_by_key.get(sig)
+                if prev is None or qual > prev[0]:
+                    best_by_key[sig] = (qual, doc, sc, idx)
+            # Keep winning rows in their original relative rank order.
+            winners = sorted(best_by_key.values(), key=lambda x: x[3])
+            return [(doc, sc) for _, doc, sc, _ in winners]
+
+        u_dedup = _dedupe(user_hits, user_low_evidence, user_weak_keys, user_weak_ids)
+        s_dedup = _dedupe(shared_hits, shared_low_evidence, shared_weak_keys, shared_weak_ids)
+        if not u_dedup and not s_dedup:
+            return []
+
+        all_raw_scores = [
+            max(0.0, float(sc))
+            for src_list in (u_dedup, s_dedup)
+            for _, sc in src_list
+            if sc is not None
+        ]
+        common_denom = max(1.0, max(all_raw_scores)) if all_raw_scores else 1.0
+        any_scored_across_both = bool(all_raw_scores)
+        global_min_pos_abs = (
+            min((s / common_denom for s in all_raw_scores if s > 0.0), default=0.05)
+            if any_scored_across_both
+            else 0.05
+        )
+
+        def _calibrate(
+            src: list[tuple[Document, float | None]],
+            is_low_ev: bool,
+            weak_keys: set[tuple[str, str]] | frozenset[tuple[str, str]] | None = None,
+            weak_ids: set[int] | frozenset[int] | None = None,
+        ) -> list[tuple[Document, float, int, float, bool]]:
+            has_any_scored = any(sc is not None for _, sc in src)
+            min_pos_abs = (
+                min(
+                    (max(0.0, float(s)) / common_denom for _, s in src if s is not None and float(s) > 0.0),
+                    default=0.05,
+                )
+                if has_any_scored
+                else global_min_pos_abs
+            )
+            out: list[tuple[Document, float, int, float, bool]] = []
+            for idx, (doc, sc) in enumerate(src):
+                rrf_s = 1.0 / (idx + 1.0)
+                if sc is not None:
+                    raw_val = max(0.0, float(sc))
+                    abs_s = raw_val / common_denom
+                    hit_low = (
+                        is_low_ev
+                        or (weak_ids is not None and id(doc) in weak_ids)
+                        or (weak_keys is not None and cls._doc_dedupe_key(doc) in weak_keys)
+                        or raw_val < 0.05
+                    )
+                    if hit_low:
+                        cal = 0.85 * abs_s + 0.15 * min(abs_s * 2.0, 0.05) * rrf_s
+                    else:
+                        cal = 0.65 * abs_s + 0.35 * rrf_s
+                    out.append((doc, cal, idx, abs_s, hit_low))
+                else:
+                    hit_low = (
+                        is_low_ev
+                        or (weak_ids is not None and id(doc) in weak_ids)
+                        or (weak_keys is not None and cls._doc_dedupe_key(doc) in weak_keys)
+                    )
+                    if any_scored_across_both:
+                        fallback_abs = (
+                            min(min_pos_abs * 0.5, 0.04)
+                            if hit_low
+                            else min(min_pos_abs * 0.95, 0.5) * rrf_s
+                        )
+                        out.append((doc, fallback_abs * rrf_s, idx, fallback_abs, hit_low))
+                    else:
+                        scale = 0.05 if hit_low else 1.0
+                        out.append((doc, scale * rrf_s, idx, scale, hit_low))
             return out
 
-        u_dedup = _dedupe(user_hits)
-        s_dedup = _dedupe(shared_hits)
-        if not u_dedup:
-            return [d for d, _ in s_dedup[:cap]]
-        if not s_dedup:
-            return [d for d, _ in u_dedup[:cap]]
+        u_cal = _calibrate(u_dedup, user_low_evidence, user_weak_keys, user_weak_ids) if u_dedup else []
+        s_cal = _calibrate(s_dedup, shared_low_evidence, shared_weak_keys, shared_weak_ids) if s_dedup else []
+        # Resolve cross-source `(doc_id, content)` duplicates by per-hit confidence BEFORE slot
+        # reservation so a weak hit in one mind never suppresses its confident copy in the other.
+        # User source wins exact quality ties.
+        if u_cal and s_cal:
+            u_by_sig = {cls._doc_dedupe_key(t[0]): t for t in u_cal}
+            s_by_sig = {cls._doc_dedupe_key(t[0]): t for t in s_cal}
+            drop_from_u: set[tuple[str, str]] = set()
+            drop_from_s: set[tuple[str, str]] = set()
+            for sig in u_by_sig.keys() & s_by_sig.keys():
+                ut = u_by_sig[sig]
+                st = s_by_sig[sig]
+                u_qual = (not ut[4], ut[3], ut[1])
+                s_qual = (not st[4], st[3], st[1])
+                if s_qual > u_qual:
+                    drop_from_u.add(sig)
+                else:
+                    drop_from_s.add(sig)
+            if drop_from_u:
+                u_cal = [t for t in u_cal if cls._doc_dedupe_key(t[0]) not in drop_from_u]
+            if drop_from_s:
+                s_cal = [t for t in s_cal if cls._doc_dedupe_key(t[0]) not in drop_from_s]
 
-        use_ranks = any(sc is None for _, sc in u_dedup) or any(sc is None for _, sc in s_dedup)
+        def _rank_single_source(
+            cal_list: list[tuple[Document, float, int, float, bool]],
+        ) -> list[Document]:
+            ranked = sorted(cal_list, key=lambda t: (1 if t[4] else 0, -t[3], -t[1], t[2]))
+            return [t[0] for t in ranked[:cap]]
+
+        if not u_cal:
+            return _rank_single_source(s_cal)
+        if not s_cal:
+            return _rank_single_source(u_cal)
+
+        # For k=1, pick the highest-confidence winner across calibrated & deduplicated candidates
+        # (user wins exact quality ties) so k=1 and k>=2 never disagree on weak vs confident hits.
+        if cap == 1:
+            best_u = max(u_cal, key=lambda t: (not t[4], t[3], t[1], -t[2]))
+            best_s = max(s_cal, key=lambda t: (not t[4], t[3], t[1], -t[2]))
+            u_q = (not best_u[4], best_u[3], best_u[1])
+            s_q = (not best_s[4], best_s[3], best_s[1])
+            return [best_s[0] if s_q > u_q else best_u[0]]
+
+        conf_abs = [t[3] for t in u_cal if not t[4]] + [t[3] for t in s_cal if not t[4]]
+        top_abs = (
+            max(conf_abs)
+            if conf_abs
+            else max([t[3] for t in u_cal] + [t[3] for t in s_cal] + [0.0])
+        )
+        rel_floor = top_abs * 0.55
         picked_keys: set[tuple[str, str]] = set()
+        doc_counts_by_source: dict[tuple[int, str], int] = {}
 
-        def _take_unique(src: list[tuple[Document, float | None]], target_count: int) -> list[tuple[Document, float, int]]:
-            taken: list[tuple[Document, float, int]] = []
-            for rank_idx, (doc, sc) in enumerate(src):
+        def _take_diverse_floor(
+            src_id: int,
+            src: list[tuple[Document, float, int, float, bool]],
+            target_count: int,
+            *,
+            is_low_ev: bool,
+            other_low_ev: bool,
+            max_per_doc: int = 2,
+            skip_weak_hits: bool = False,
+            min_abs_floor: float | None = None,
+        ) -> list[tuple[Document, float, int, int]]:
+            taken: list[tuple[Document, float, int, int]] = []
+            deferred: list[tuple[Document, float, int, float, bool]] = []
+            for doc, cal_val, rank_idx, abs_s, hit_low in src:
+                if len(taken) >= target_count:
+                    break
+                if skip_weak_hits and (hit_low or (min_abs_floor is not None and abs_s < min_abs_floor)):
+                    continue
+                sig = cls._doc_dedupe_key(doc)
+                if sig in picked_keys:
+                    continue
+                d_key = doc.id or ""
+                cnt = doc_counts_by_source.get((src_id, d_key), 0)
+                if d_key and cnt >= max_per_doc:
+                    deferred.append((doc, cal_val, rank_idx, abs_s, hit_low))
+                    continue
+                picked_keys.add(sig)
+                if d_key:
+                    doc_counts_by_source[(src_id, d_key)] = cnt + 1
+                # Floor guarantees membership, NOT artificial rank promotion over strong hits.
+                # Keep genuine weak/low-evidence rows (tier 3) strictly below confident rows (tier 0/1/2).
+                if hit_low or (is_low_ev and not other_low_ev):
+                    pick_tier = 3
+                elif abs_s < rel_floor:
+                    pick_tier = 2
+                else:
+                    pick_tier = 0
+                taken.append((doc, cal_val, rank_idx, pick_tier))
+            for doc, cal_val, rank_idx, abs_s, hit_low in deferred:
                 if len(taken) >= target_count:
                     break
                 sig = cls._doc_dedupe_key(doc)
                 if sig in picked_keys:
                     continue
                 picked_keys.add(sig)
-                sort_val = (1.0 / (rank_idx + 1)) if use_ranks else float(sc)  # type: ignore[arg-type]
-                taken.append((doc, sort_val, rank_idx))
+                d_key = doc.id or ""
+                if d_key:
+                    doc_counts_by_source[(src_id, d_key)] = doc_counts_by_source.get((src_id, d_key), 0) + 1
+                if hit_low or (is_low_ev and not other_low_ev):
+                    pick_tier = 3
+                elif abs_s < rel_floor:
+                    pick_tier = 2
+                else:
+                    pick_tier = 1
+                taken.append((doc, cal_val, rank_idx, pick_tier))
             return taken
 
-        # For k=1, compare scores whenever both top hits carry finite scores; else prefer user rank 0.
-        if cap == 1:
-            u_top_sc = u_dedup[0][1]
-            s_top_sc = s_dedup[0][1]
-            if u_top_sc is not None and s_top_sc is not None:
-                return [u_dedup[0][0] if float(u_top_sc) >= float(s_top_sc) else s_dedup[0][0]]
-            return [u_dedup[0][0]]
+        base_floor = max(1, cap // 3) if cap >= 3 else 1
+        weak_floor = min(base_floor, max(1, cap // 6))
+        u_strong_count = sum(1 for t in u_cal if not t[4] and t[3] >= rel_floor)
+        u_non_low_count = sum(1 for t in u_cal if not t[4])
+        s_strong_count = sum(1 for t in s_cal if not t[4] and t[3] >= rel_floor)
+        s_non_low_count = sum(1 for t in s_cal if not t[4])
 
-        floor_each = max(1, cap // 3) if cap >= 3 else 1
-        merged = _take_unique(u_dedup, floor_each)
-        merged.extend(_take_unique(s_dedup, floor_each))
+        if user_low_evidence and not shared_low_evidence:
+            u_floor, u_skip_weak, u_min_abs = (0 if s_non_low_count > 0 else weak_floor), False, None
+        elif not user_low_evidence and u_strong_count > 0:
+            u_floor, u_skip_weak, u_min_abs = min(base_floor, u_strong_count), True, rel_floor
+        elif not user_low_evidence and u_non_low_count > 0:
+            u_floor = min(base_floor if shared_low_evidence else weak_floor, u_non_low_count)
+            u_skip_weak, u_min_abs = True, None
+        elif not user_low_evidence and s_non_low_count > 0:
+            u_floor, u_skip_weak, u_min_abs = 0, False, None
+        else:
+            u_floor, u_skip_weak, u_min_abs = base_floor, False, None
 
-        # Fill remaining slots cleanly across both sources (by score if all scored, else alternating RRF rank).
-        remainder: list[tuple[Document, float, int, int]] = []
-        for rank_idx, (d, sc) in enumerate(u_dedup):
-            if cls._doc_dedupe_key(d) not in picked_keys:
-                sort_val = (1.0 / (rank_idx + 1)) if use_ranks else float(sc)  # type: ignore[arg-type]
-                remainder.append((d, sort_val, 0, rank_idx))
-        for rank_idx, (d, sc) in enumerate(s_dedup):
-            if cls._doc_dedupe_key(d) not in picked_keys:
-                sort_val = (1.0 / (rank_idx + 1)) if use_ranks else float(sc)  # type: ignore[arg-type]
-                remainder.append((d, sort_val, 1, rank_idx))
-        remainder.sort(key=lambda t: (-t[1], t[2], t[3]))
-        for d, sv, _, r_idx in remainder:
+        if shared_low_evidence and not user_low_evidence:
+            s_floor, s_skip_weak, s_min_abs = (0 if u_non_low_count > 0 else weak_floor), False, None
+        elif not shared_low_evidence and s_strong_count > 0:
+            s_floor, s_skip_weak, s_min_abs = min(base_floor, s_strong_count), True, rel_floor
+        elif not shared_low_evidence and s_non_low_count > 0:
+            s_floor = min(base_floor if user_low_evidence else weak_floor, s_non_low_count)
+            s_skip_weak, s_min_abs = True, None
+        elif not shared_low_evidence and u_non_low_count > 0:
+            s_floor, s_skip_weak, s_min_abs = 0, False, None
+        else:
+            s_floor, s_skip_weak, s_min_abs = base_floor, False, None
+
+        merged = _take_diverse_floor(
+            0,
+            u_cal,
+            u_floor,
+            is_low_ev=user_low_evidence,
+            other_low_ev=shared_low_evidence,
+            max_per_doc=2,
+            skip_weak_hits=u_skip_weak,
+            min_abs_floor=u_min_abs,
+        )
+        merged.extend(
+            _take_diverse_floor(
+                1,
+                s_cal,
+                s_floor,
+                is_low_ev=shared_low_evidence,
+                other_low_ev=user_low_evidence,
+                max_per_doc=2,
+                skip_weak_hits=s_skip_weak,
+                min_abs_floor=s_min_abs,
+            )
+        )
+
+        rem_strong: list[tuple[float, int, int, Document]] = []
+        rem_weak: list[tuple[int, float, int, int, Document]] = []
+        for src_id, cal_list, is_low_ev, other_low_ev in (
+            (0, u_cal, user_low_evidence, shared_low_evidence),
+            (1, s_cal, shared_low_evidence, user_low_evidence),
+        ):
+            for doc, cal_val, rank_idx, abs_s, hit_low in cal_list:
+                if cls._doc_dedupe_key(doc) in picked_keys:
+                    continue
+                if hit_low or (is_low_ev and not other_low_ev):
+                    rem_weak.append((3, -cal_val, src_id, rank_idx, doc))
+                elif abs_s < rel_floor:
+                    rem_weak.append((2, -cal_val, src_id, rank_idx, doc))
+                else:
+                    rem_strong.append((-cal_val, src_id, rank_idx, doc))
+        rem_strong.sort(key=lambda t: (t[0], t[1], t[2]))
+        rem_weak.sort(key=lambda t: (t[0], t[1], t[2], t[3]))
+
+        # Pass 1 (tier 0): admit diverse strong docs at the same rank tier as strong diverse floor picks
+        # so floor guarantees membership without artificially promoting weaker floor hits over stronger remainder hits.
+        rem_deferred: list[tuple[float, int, int, Document]] = []
+        for neg_sv, src_id, r_idx, d in rem_strong:
+            if len(merged) >= cap:
+                break
+            sig = cls._doc_dedupe_key(d)
+            if sig in picked_keys:
+                continue
+            d_key = d.id or ""
+            cnt = doc_counts_by_source.get((src_id, d_key), 0)
+            if d_key and cnt >= 2:
+                rem_deferred.append((neg_sv, src_id, r_idx, d))
+                continue
+            picked_keys.add(sig)
+            if d_key:
+                doc_counts_by_source[(src_id, d_key)] = cnt + 1
+            merged.append((d, -neg_sv, r_idx, 0))
+
+        # Pass 2 (tier 1): strong overflow chunks still outrank weak/low-evidence noise (tier 3)
+        for neg_sv, src_id, r_idx, d in rem_deferred:
             if len(merged) >= cap:
                 break
             sig = cls._doc_dedupe_key(d)
             if sig in picked_keys:
                 continue
             picked_keys.add(sig)
-            merged.append((d, sv, r_idx))
+            d_key = d.id or ""
+            if d_key:
+                doc_counts_by_source[(src_id, d_key)] = doc_counts_by_source.get((src_id, d_key), 0) + 1
+            merged.append((d, -neg_sv, r_idx, 1))
 
-        merged.sort(key=lambda t: (-t[1], t[2]))
-        return [d for d, _, _ in merged[:cap]]
+        # Pass 3 (tier 2 confident below-rel_floor -> tier 3 weak/low-evidence tail) if slots still remain
+        for row_tier, neg_sv, _, r_idx, d in rem_weak:
+            if len(merged) >= cap:
+                break
+            sig = cls._doc_dedupe_key(d)
+            if sig in picked_keys:
+                continue
+            picked_keys.add(sig)
+            merged.append((d, -neg_sv, r_idx, row_tier))
+
+        merged.sort(key=lambda t: (t[3], -t[1], t[2]))
+        return [d for d, _, _, _ in merged[:cap]]
+
+    @staticmethod
+    def _split_identifier_segments_linear(token: str) -> list[str]:
+        """Split a snake_case / camelCase technical identifier into lowercase whole segments linearly."""
+        segs: list[str] = []
+        buf: list[str] = []
+        for idx, ch in enumerate(token):
+            if ch in ("_", "-"):
+                if buf:
+                    segs.append("".join(buf).lower())
+                    buf.clear()
+            elif ch.isupper() and buf and (buf[-1].islower() or (idx + 1 < len(token) and token[idx + 1].islower())):
+                segs.append("".join(buf).lower())
+                buf = [ch]
+            else:
+                buf.append(ch)
+        if buf:
+            segs.append("".join(buf).lower())
+        return segs
+
+    _BRIDGE_STOPWORDS: frozenset[str] = frozenset({
+        "about", "above", "after", "again", "against", "also", "always", "another", "back",
+        "because", "been", "before", "being", "below", "between", "both", "could", "does",
+        "doing", "down", "during", "each", "either", "every", "first", "from", "have", "having",
+        "here", "into", "just", "like", "make", "many", "more", "most", "much", "must", "need",
+        "never", "next", "none", "note", "only", "other", "over", "page", "please", "same",
+        "should", "since", "some", "still", "such", "than", "that", "their", "them", "then",
+        "there", "these", "they", "this", "those", "through", "time", "under", "until", "upon",
+        "used", "user", "using", "very", "want", "were", "what", "when", "where", "which",
+        "while", "will", "with", "within", "without", "would", "your",
+    })
+    _BRIDGE_SENSITIVE_SEGMENTS: frozenset[str] = frozenset({
+        "secret", "secrets", "password", "passwords", "passwd", "passphrase", "passphrases",
+        "passcode", "passcodes", "pass", "pwd", "apikey", "bearer", "token", "tokens",
+        "private", "credential", "credentials", "redacted", "memory", "ssn", "cvv", "pin",
+        "login", "auth", "key", "keys",
+    })
+    _BRIDGE_SENSITIVE_CUE_WORDS: frozenset[str] = frozenset({
+        "pass", "passes", "password", "passwords", "passphrase", "passphrases",
+        "passcode", "passcodes", "passwd", "pwd", "pw", "psk", "otp", "pincode", "pincodes",
+        "seedphrase", "seedphrases", "mnemonic", "login", "logins", "creds",
+        "secret", "secrets", "token", "tokens", "apikey", "key", "keys",
+        "credential", "credentials", "redacted", "contact", "email", "emails",
+        "phone", "phones", "ssn", "card", "cards", "cvv", "pin", "pins",
+        "username", "usernames", "account", "accounts",
+        "patient", "diagnosis", "diagnosed", "medical", "private",
+        "비밀번호", "패스워드", "비번", "암호", "주민번호", "계좌번호", "인증번호", "카드번호",
+        "보안코드", "접속코드", "도어코드",
+        "연락처", "전화번호", "이메일", "계정", "토큰", "시크릿", "니모닉", "시드",
+    })
+    _BRIDGE_KOREAN_SENSITIVE_PREFIXES: frozenset[str] = frozenset({
+        "비밀번호", "패스워드", "비번", "암호", "주민번호", "계좌번호", "인증번호", "카드번호",
+        "보안코드", "접속코드", "도어코드", "전화번호", "연락처", "이메일", "니모닉", "시드",
+    })
+    _BRIDGE_SENSITIVE_SUBSTRINGS: tuple[str, ...] = (
+        "password", "passphrase", "passcode", "passwd", "seedphrase", "pincode", "mnemonic",
+        "recoverycode", "recoveryphrase", "unlockcode", "unlockphrase", "doorcode", "gatecode",
+        "accesscode", "securityanswer", "securitycode", "securityquestion",
+        "verificationcode", "authcode", "mfacode", "2facode", "backupcode", "safecombination",
+        "비밀번호", "패스워드", "비번", "주민번호", "계좌번호", "인증번호", "카드번호",
+        "보안코드", "접속코드", "도어코드", "전화번호", "니모닉", "시드구문", "복구구문", "복구코드",
+    )
+    _BRIDGE_SENSITIVE_PHRASES: frozenset[tuple[str, str]] = frozenset({
+        ("seed", "phrase"),
+        ("seed", "word"),
+        ("recovery", "phrase"),
+        ("recovery", "code"),
+        ("recovery", "word"),
+        ("backup", "phrase"),
+        ("backup", "code"),
+        ("door", "code"),
+        ("gate", "code"),
+        ("access", "code"),
+        ("unlock", "phrase"),
+        ("unlock", "code"),
+        ("verification", "code"),
+        ("security", "code"),
+        ("2fa", "code"),
+        ("mfa", "code"),
+        ("auth", "code"),
+        ("authentication", "code"),
+        ("pin", "code"),
+        ("pass", "code"),
+        ("secret", "code"),
+        ("safe", "combination"),
+        ("lock", "combination"),
+        ("vault", "combination"),
+        ("security", "answer"),
+        ("security", "question"),
+        ("secret", "phrase"),
+        ("master", "key"),
+        ("api", "key"),
+        ("access", "key"),
+        ("private", "key"),
+        ("시드", "구문"),
+        ("복구", "구문"),
+        ("복구", "코드"),
+        ("인증", "번호"),
+        ("카드", "번호"),
+        ("보안", "코드"),
+    })
+    _SHARED_VOCAB_MAX_MEMBERSHIPS: int = 500_000
+    _BRIDGE_CHECKED_DOCS_MAX: int = 100_000
+
+    @classmethod
+    def _scan_bridge_candidate_tokens_linear(cls, text: str) -> list[tuple[str, str, bool]]:
+        """Strictly O(L) linear scanner returning `(low_tok, orig_form, is_technical_shape)` for
+        safe ASCII tokens (len 4..40, no emails/URLs/dot-hostnames, no digit-heavy tokens, no
+        stopwords or sensitive segments)."""
+        out: list[tuple[str, str, bool]] = []
+        for raw_word in text.split():
+            if "@" in raw_word or "://" in raw_word or "." in raw_word.strip(".,;:!?()[]{}<>\"'`"):
+                continue
+            cleaned = raw_word.strip("()[]{}<>\"'`,;:!?/.")
+            if not cleaned.isascii():
+                continue
+            if len(cleaned) < 4 or len(cleaned) > 40:
+                continue
+            if not cleaned[0].isalpha():
+                continue
+            if not all(c.isalnum() or c in ("_", "-") for c in cleaned):
+                continue
+            if cleaned[0] in ("_", "-") or cleaned[-1] in ("_", "-"):
+                continue
+            digit_cnt = sum(1 for c in cleaned if c.isdigit())
+            if digit_cnt >= 3 or (digit_cnt > 0 and digit_cnt * 4 >= len(cleaned)):
+                continue
+            low = cleaned.lower()
+            if low in cls._BRIDGE_STOPWORDS:
+                continue
+            segments = cls._split_identifier_segments_linear(cleaned)
+            if any(seg in cls._BRIDGE_SENSITIVE_SEGMENTS for seg in segments):
+                continue
+            has_sep = ("_" in cleaned) or ("-" in cleaned)
+            has_lower = any(c.islower() for c in cleaned)
+            has_inner_upper = any(c.isupper() for c in cleaned[1:])
+            is_tech = (has_sep and has_lower) or ((not has_sep) and has_lower and has_inner_upper and cleaned[0].islower())
+            out.append((low, cleaned, is_tech))
+        return out
+
+    def _index_shared_vocab_doc(self, text: str, doc_key: str | None = None) -> None:
+        """Index bounded, deduplicated, canonical public-corpus tokens from acknowledged,
+        redacted shared-mind documents so 2-hop bridging emits ONLY canonical shared terms."""
+        if not text:
+            return
+        safe = _redact_raw_credentials(_sanitize_utf8(text))
+        if len(safe) > 32_000:
+            safe = safe[:32_000]
+        scanned = self._scan_bridge_candidate_tokens_linear(safe)
+        if not scanned:
+            return
+        eff_key = (
+            doc_key.strip()
+            if isinstance(doc_key, str) and doc_key.strip()
+            else f"sha:{hashlib.sha256(safe.encode('utf-8')).hexdigest()[:24]}"
+        )
+        seen_for_doc = self._shared_vocab_doc_terms.get(eff_key)
+        if seen_for_doc is None:
+            if (
+                len(self._shared_vocab_doc_terms) >= 50_000
+                or self._shared_vocab_memberships >= self._SHARED_VOCAB_MAX_MEMBERSHIPS
+            ):
+                return
+            seen_for_doc = set()
+            self._shared_vocab_doc_terms[eff_key] = seen_for_doc
+            self._shared_doc_count = len(self._shared_vocab_doc_terms)
+        for low, orig_form, _ in scanned:
+            if self._shared_vocab_memberships >= self._SHARED_VOCAB_MAX_MEMBERSHIPS:
+                break
+            if low in seen_for_doc or len(seen_for_doc) >= 2_000:
+                continue
+            if low in self._shared_vocab_df:
+                seen_for_doc.add(low)
+                self._shared_vocab_memberships += 1
+                self._shared_vocab_df[low] += 1
+            elif len(self._shared_vocab_df) < 100_000:
+                seen_for_doc.add(low)
+                self._shared_vocab_memberships += 1
+                self._shared_vocab_df[low] = 1
+                self._shared_vocab_canonical[low] = orig_form
+
+    def _index_accepted_shared_items(self, accepted_items: list[dict[str, Any]]) -> None:
+        """Index shared vocabulary strictly AFTER the gateway acknowledges ingest."""
+        for it in accepted_items:
+            content = it.get("content")
+            if not isinstance(content, str) or not content:
+                continue
+            meta = it.get("metadata")
+            raw_doc_id = meta.get("docId") if isinstance(meta, dict) else None
+            self._index_shared_vocab_doc(content, doc_key=str(raw_doc_id) if raw_doc_id else None)
+
+    def _record_user_doc_bridge_safety(self, user_id: str, doc_id: str, *text_parts: str) -> None:
+        """Record a sticky document-level bridge safety decision over the full unchunked user
+        document BEFORE splitting, so a sensitive cue in chunk 0 suppresses bridging from chunk 1+."""
+        clean_uid = user_id.strip()
+        clean_doc_id = doc_id.strip()
+        if not clean_uid or not clean_doc_id:
+            return
+        combined = "\n".join(p for p in text_parts if p)
+        is_safe = (
+            len(combined) <= 64_000
+            and not self._text_has_sensitive_cue_linear(combined)
+            and not self._text_has_sensitive_cue_linear(_redact_raw_credentials(combined))
+        )
+        key = (clean_uid, clean_doc_id)
+        prev = self._bridge_checked_user_docs.get(key)
+        if prev is False or not is_safe:
+            if key in self._bridge_checked_user_docs or len(self._bridge_checked_user_docs) < self._BRIDGE_CHECKED_DOCS_MAX:
+                self._bridge_checked_user_docs[key] = False
+        elif prev is None and len(self._bridge_checked_user_docs) < self._BRIDGE_CHECKED_DOCS_MAX:
+            self._bridge_checked_user_docs[key] = True
+
+    @classmethod
+    def _text_has_sensitive_cue_linear(cls, text: str) -> bool:
+        """O(L) linear heuristic English/Korean sensitive-cue detector across a user document or hit.
+
+        Normalizes with NFKC and strips Unicode format/zero-width characters (`Cf`) before splitting
+        on non-alphanumeric boundaries, checking whole words, camelCase segments, distinctive
+        substrings (`password`, `passphrase`, `seedphrase`, `비밀번호`, `비번`, etc.), Korean
+        prefixes, and two-word phrases (`seed phrase`, `recovery code`, etc.). Short ambiguous words
+        (`pin`, `key`, `pw`, `pass`) match only as whole tokens or identifier segments.
+        """
+        norm = unicodedata.normalize("NFKC", text)
+        if any(unicodedata.category(ch) == "Cf" for ch in norm):
+            norm = "".join(ch for ch in norm if unicodedata.category(ch) != "Cf")
+        n = len(norm)
+        i = 0
+        prev_seg = ""
+        prev_norm = ""
+        while i < n:
+            if not norm[i].isalnum():
+                i += 1
+                continue
+            j = i + 1
+            while j < n and norm[j].isalnum():
+                j += 1
+            tok = norm[i:j]
+            low = tok.lower()
+            if low in cls._BRIDGE_SENSITIVE_CUE_WORDS:
+                return True
+            if any(sub in low for sub in cls._BRIDGE_SENSITIVE_SUBSTRINGS):
+                return True
+            if any(low.startswith(pref) for pref in cls._BRIDGE_KOREAN_SENSITIVE_PREFIXES):
+                return True
+            for seg in cls._split_identifier_segments_linear(tok):
+                if seg in cls._BRIDGE_SENSITIVE_CUE_WORDS:
+                    return True
+                seg_norm = (
+                    seg[:-1]
+                    if seg.isascii() and len(seg) > 3 and seg.endswith("s") and not seg.endswith("ss")
+                    else seg
+                )
+                if prev_seg and (
+                    (prev_seg, seg) in cls._BRIDGE_SENSITIVE_PHRASES
+                    or (prev_norm, seg_norm) in cls._BRIDGE_SENSITIVE_PHRASES
+                ):
+                    return True
+                prev_seg = seg
+                prev_norm = seg_norm
+            i = j
+        return False
+
+    @classmethod
+    def _extract_cross_store_bridge_terms_linear(
+        cls,
+        user_hits: list[tuple[Document, float | None]],
+        query: str,
+        max_terms: int = 8,
+        *,
+        shared_vocab: dict[str, int] | set[str] | frozenset[str] | None = None,
+        shared_doc_count: int = 0,
+        shared_canonical: dict[str, str] | None = None,
+        checked_user_docs: dict[tuple[str, str], bool] | None = None,
+        user_id: str | None = None,
+    ) -> list[str]:
+        """Strictly O(L) zero-LLM extractor for 2-hop cross-store query bridging.
+
+        Guards: returns `[]` unless `shared_vocab` (terms already ingested into the public/shared
+        corpus) is supplied; emits ONLY canonical tokens present in `shared_vocab`; requires a
+        verified document-level safety decision (`checked_user_docs`) when supplied so split chunks
+        whose full source was unchecked or sensitive are skipped; skips hits matching heuristic
+        sensitive cues or exceeding 64k chars; and scrubs all hit IDs before truncation.
+        """
+        if not shared_vocab:
+            return []
+        q_low = _sanitize_utf8(query).lower()
+        q_words: set[str] = set()
+        buf: list[str] = []
+        for ch in q_low:
+            if ch.isalnum() or ch in ("_", "-"):
+                buf.append(ch)
+            else:
+                if buf:
+                    q_words.add("".join(buf).strip("-_"))
+                    buf.clear()
+        if buf:
+            q_words.add("".join(buf).strip("-_"))
+
+        # Scrub FULL text against ALL IDs/source_ids across ALL user_hits before truncating
+        all_ids: list[str] = []
+        for d, _ in user_hits:
+            if d.id:
+                all_ids.append(d.id)
+            for sid in d.source_ids or ():
+                if sid:
+                    all_ids.append(sid)
+        combined_id_doc = Document(id=all_ids[0] if all_ids else "u", content="", source_ids=all_ids)
+        bridge_tokens = cls._collect_doc_scrub_tokens(combined_id_doc)
+        bridge_ac = cls._build_id_scrub_ac(bridge_tokens) if bridge_tokens else None
+
+        max_shared_df = max(2, int(shared_doc_count * 0.35)) if shared_doc_count >= 4 else 0
+        token_scores: dict[str, tuple[int, int, str]] = {}
+        for hit_idx, (doc, _) in enumerate(user_hits[:3], start=1):
+            if checked_user_docs is not None:
+                eff_uid = (user_id or doc.user_id or "").strip()
+                doc_key_id = _sanitize_utf8(doc.id).strip() if doc.id else ""
+                if not eff_uid or not doc_key_id or checked_user_docs.get((eff_uid, doc_key_id)) is not True:
+                    continue
+                if any(
+                    checked_user_docs.get((eff_uid, _sanitize_utf8(sid).strip())) is False
+                    for sid in (doc.source_ids or ())
+                    if sid
+                ):
+                    continue
+            raw_content = _sanitize_utf8(doc.content)
+            if len(raw_content) > 64_000:
+                continue
+            full_scrubbed = (
+                cls._sanitize_llm_context_text(raw_content, combined_id_doc, hit_idx, prebuilt_ac=bridge_ac)
+                if bridge_ac is not None
+                else _redact_raw_credentials(raw_content)
+            )
+            if cls._text_has_sensitive_cue_linear(raw_content) or cls._text_has_sensitive_cue_linear(full_scrubbed):
+                continue
+
+            seen_in_doc: set[str] = set()
+            for low_tok, cleaned_word, is_tech in cls._scan_bridge_candidate_tokens_linear(full_scrubbed[:3_000]):
+                if low_tok in q_words or low_tok in seen_in_doc:
+                    continue
+                if low_tok not in shared_vocab:
+                    continue
+                if isinstance(shared_vocab, dict) and max_shared_df > 0:
+                    if shared_vocab[low_tok] > max_shared_df:
+                        continue
+                seen_in_doc.add(low_tok)
+                # Always emit the canonical shared-corpus spelling (never private user casing)
+                canonical_form = shared_canonical.get(low_tok, low_tok) if shared_canonical else low_tok
+                weight = 5 if is_tech else 3
+                if isinstance(shared_vocab, dict) and shared_vocab[low_tok] <= 2:
+                    weight += 1
+                prev_w, prev_rank, prev_form = token_scores.get(low_tok, (0, hit_idx, canonical_form))
+                token_scores[low_tok] = (prev_w + weight, min(prev_rank, hit_idx), prev_form)
+
+        ranked = sorted(token_scores.values(), key=lambda t: (-t[0], t[1], -len(t[2])))
+        out: list[str] = []
+        total_chars = 0
+        for _, _, form in ranked:
+            if len(out) >= max_terms:
+                break
+            if total_chars + len(form) + 1 > 160:
+                break
+            out.append(form)
+            total_chars += len(form) + 1
+        return out
+
+    @classmethod
+    def _fuse_same_mind_hits_rrf(
+        cls,
+        primary_hits: list[tuple[Document, float | None]],
+        secondary_hits: list[tuple[Document, float | None]],
+        k: int,
+        *,
+        weak_doc_ids: set[int] | frozenset[int] | None = None,
+    ) -> list[tuple[Document, float | None]]:
+        """Fuse two retrieval passes over the same mind with RRF rank order while preserving
+        each hit's best confident original score so downstream score comparisons (e.g. k=1) stay calibrated."""
+        rrf_k = 12.0
+        rrf_scores: dict[tuple[str, str], float] = {}
+        best_raw: dict[tuple[str, str], float | None] = {}
+        best_conf: dict[tuple[str, str], bool] = {}
+        doc_by_key: dict[tuple[str, str], Document] = {}
+        for weight, hits in ((1.0, primary_hits), (0.85, secondary_hits)):
+            seen_in_pass: set[tuple[str, str]] = set()
+            unique_rank = 0
+            for doc, raw_sc in hits:
+                sig = cls._doc_dedupe_key(doc)
+                is_conf = (weak_doc_ids is None or id(doc) not in weak_doc_ids) and (
+                    raw_sc is None or raw_sc >= 0.05
+                )
+                if sig not in doc_by_key:
+                    doc_by_key[sig] = doc
+                    best_raw[sig] = raw_sc
+                    best_conf[sig] = is_conf
+                else:
+                    prev_sc = best_raw.get(sig)
+                    cand_q = (is_conf, float(raw_sc) if raw_sc is not None else -1.0)
+                    prev_q = (best_conf[sig], float(prev_sc) if prev_sc is not None else -1.0)
+                    if cand_q > prev_q:
+                        doc_by_key[sig] = doc
+                        best_raw[sig] = raw_sc
+                        best_conf[sig] = is_conf
+                if sig not in seen_in_pass:
+                    seen_in_pass.add(sig)
+                    rrf_scores[sig] = rrf_scores.get(sig, 0.0) + weight / (rrf_k + unique_rank + 1.0)
+                    unique_rank += 1
+        ordered = sorted(rrf_scores.items(), key=lambda kv: -kv[1])[: max(1, int(k))]
+        return [(doc_by_key[sig], best_raw.get(sig)) for sig, _ in ordered]
+
+    @classmethod
+    def _doc_source_key(cls, doc: Document) -> tuple[bool, str, str]:
+        """Source-qualified key `(is_shared, doc_id, content)` so weak hits in one mind never suppress confident hits in the other."""
+        doc_id, content = cls._doc_dedupe_key(doc)
+        return (doc.user_id is None, doc_id, content)
 
     @classmethod
     def _build_llm_raw_response(
@@ -2509,7 +3763,9 @@ class AmeMemoryProvider(MemoryProvider):
         truncated: bool,
         max_tokens: int | None = None,
         max_items: int | None = None,
+        primary_count: int | None = None,
         summary_fallback_doc_ids: set[int] | None = None,
+        weak_doc_keys: set[tuple[bool, str, str]] | frozenset[tuple[bool, str, str]] | None = None,
     ) -> tuple[dict[str, Any] | None, bool, bool]:
         """Build a neutral, ID-free memory payload for AMB datasets that serialize `_raw_response`.
 
@@ -2529,48 +3785,99 @@ class AmeMemoryProvider(MemoryProvider):
             return None, trunc_tok, trunc_cap
 
         fallback_ids = summary_fallback_doc_ids or set()
+        weak_set = weak_doc_keys or frozenset()
         max_json_chars = cls._max_raw_response_json_chars()
         cap_items = len(docs) if max_items is None else max(0, int(max_items))
+        p_end = min(len(docs), len(docs) if primary_count is None else max(0, int(primary_count)))
         base_chars = len('{"memories": []}')
         tok_flag_chars = len(', "truncatedByMaxTokens": true')
         cap_flag_chars = len(', "truncatedByPayloadCap": true')
 
-        # Prioritize one fitting doc from each source when k>=2 and both sources exist, then fill in rank order.
-        has_user = any(d.user_id is not None for d in docs)
-        has_shared = any(d.user_id is None for d in docs)
-        want_both_sources = cap_items >= 2 and has_user and has_shared
+        # Prioritize one fitting CONFIDENT doc from each source when k>=2 and both sources have confident hits,
+        # then pack primary docs (confident -> weak) before backfill docs (confident -> weak).
+        confident_user_idxs = [
+            idx_c
+            for idx_c, d_c in enumerate(docs)
+            if d_c.user_id is not None and cls._doc_source_key(d_c) not in weak_set
+        ]
+        confident_shared_idxs = [
+            idx_c
+            for idx_c, d_c in enumerate(docs)
+            if d_c.user_id is None and cls._doc_source_key(d_c) not in weak_set
+        ]
+        want_both_sources = cap_items >= 2 and bool(confident_user_idxs) and bool(confident_shared_idxs)
+        # Cache per-doc serialized entry sizes across passes so fallback/pair checks never
+        # repeatedly rebuild or re-serialize the same entries (1 build/doc when memory-1 is absent).
+        size_cache: dict[tuple[int, int], tuple[int, int]] = {}
+        pos1_entry_cache: dict[int, dict[str, Any]] = {}
+        has_idx_scrub_cache: dict[int, bool] = {}
 
-        def _pack(t_tok: bool, t_cap: bool) -> tuple[list[dict[str, Any]], int, bool, bool]:
+        def _entry_size(d_idx: int, pos: int) -> tuple[int, int]:
+            digits = len(str(pos))
+            base = size_cache.get((d_idx, 1))
+            if base is None:
+                d_obj = docs[d_idx]
+                entry1 = cls._build_llm_entry(d_obj, 1, scrub_text=(id(d_obj) in fallback_ids))
+                pos1_entry_cache[d_idx] = entry1
+                has_idx_scrub_cache[d_idx] = any(
+                    "memory-1" in str(v) for k, v in entry1.items() if k != "memory"
+                )
+                base = (
+                    _estimate_passage_tokens_linear(str(entry1.get("text", ""))),
+                    len(json.dumps(entry1, ensure_ascii=True)),
+                )
+                size_cache[(d_idx, 1)] = base
+            if digits == 1 or not has_idx_scrub_cache[d_idx]:
+                return base[0], base[1] + (digits - 1)
+            key = (d_idx, digits)
+            cached = size_cache.get(key)
+            if cached is not None:
+                return cached
+            d_obj = docs[d_idx]
+            entry = cls._build_llm_entry(d_obj, 10 ** (digits - 1), scrub_text=(id(d_obj) in fallback_ids))
+            metrics = (
+                _estimate_passage_tokens_linear(str(entry.get("text", ""))),
+                len(json.dumps(entry, ensure_ascii=True)),
+            )
+            size_cache[key] = metrics
+            return metrics
+
+        def _pack(t_tok: bool, t_cap: bool) -> tuple[list[int], int, bool, bool]:
             flag_chars = (tok_flag_chars if t_tok else 0) + (cap_flag_chars if t_cap else 0)
             out_tok, out_cap = t_tok, t_cap
             picked_indices: list[int] = []
             picked_set: set[int] = set()
 
-            def _measure(indices: list[int]) -> tuple[list[dict[str, Any]], int, int]:
+            def _measure_sizes(indices: list[int]) -> tuple[int, int]:
                 ordered = sorted(indices)
-                entries: list[dict[str, Any]] = []
                 c_toks = 0
                 c_chars = base_chars
                 for pos, d_idx in enumerate(ordered, start=1):
-                    d_obj = docs[d_idx]
-                    e = cls._build_llm_entry(d_obj, pos, scrub_text=(id(d_obj) in fallback_ids))
-                    c_toks += _estimate_passage_tokens_linear(str(e.get("text", "")))
-                    c_chars += len(json.dumps(e, ensure_ascii=True)) + (2 if entries else 0)
-                    entries.append(e)
-                return entries, c_toks, c_chars + flag_chars
+                    e_toks, e_chars = _entry_size(d_idx, pos)
+                    c_toks += e_toks
+                    c_chars += e_chars + (2 if pos > 1 else 0)
+                return c_toks, c_chars + flag_chars
 
             def _fits(c_toks: int, total_chars: int) -> tuple[bool, bool, bool]:
                 tok_over = max_tokens is not None and (c_toks > max_tokens or max(1, (total_chars + 3) // 4) > max_tokens)
                 cap_over = total_chars > max_json_chars
                 return (not tok_over and not cap_over), tok_over, cap_over
 
+            # Exact primary parity fast path: when ALL primary docs fit within cap_items, max_tokens,
+            # and max_json_chars, return them verbatim in rank order (no silent backfill or source swaps).
+            primary_idxs = list(range(min(p_end, cap_items)))
+            if primary_idxs:
+                pt_all, pc_all = _measure_sizes(primary_idxs)
+                ok_all, _, _ = _fits(pt_all, pc_all)
+                if ok_all:
+                    return primary_idxs, pc_all, out_tok, out_cap
+
             if want_both_sources:
-                user_idxs = [idx_c for idx_c, d_c in enumerate(docs) if d_c.user_id is not None]
-                shared_idxs = [idx_c for idx_c, d_c in enumerate(docs) if d_c.user_id is None]
-                # Pre-filter individually fitting candidates for O(U+S) fast path, then select best joint pair.
+                # Pre-filter individually fitting confident candidates for O(U+S) fast path, then select best joint pair
+                # preferring pairs within primary docs (`< p_end`) before consulting backfill candidates.
                 fit_users: list[tuple[int, int, int]] = []
-                for u_i in user_idxs:
-                    _, ut, uc = _measure([u_i])
+                for u_i in confident_user_idxs:
+                    ut, uc = _measure_sizes([u_i])
                     ok, to, co = _fits(ut, uc)
                     if ok:
                         fit_users.append((u_i, ut, uc))
@@ -2578,8 +3885,8 @@ class AmeMemoryProvider(MemoryProvider):
                         out_tok = out_tok or to
                         out_cap = out_cap or co
                 fit_shared: list[tuple[int, int, int]] = []
-                for s_i in shared_idxs:
-                    _, st, sc = _measure([s_i])
+                for s_i in confident_shared_idxs:
+                    st, sc = _measure_sizes([s_i])
                     ok, to, co = _fits(st, sc)
                     if ok:
                         fit_shared.append((s_i, st, sc))
@@ -2587,46 +3894,74 @@ class AmeMemoryProvider(MemoryProvider):
                         out_tok = out_tok or to
                         out_cap = out_cap or co
                 best_pair: tuple[int, int] | None = None
-                for u_i, _, _ in fit_users:
-                    for s_i, _, _ in fit_shared:
-                        _, pt, pc = _measure([u_i, s_i])
-                        ok, to, co = _fits(pt, pc)
-                        if ok:
-                            best_pair = (u_i, s_i)
+                for primary_only in (True, False):
+                    for u_i, _, _ in fit_users:
+                        if primary_only and u_i >= p_end:
+                            continue
+                        for s_i, _, _ in fit_shared:
+                            if primary_only and s_i >= p_end:
+                                continue
+                            if not primary_only and u_i < p_end and s_i < p_end:
+                                continue
+                            pt, pc = _measure_sizes([u_i, s_i])
+                            ok, to, co = _fits(pt, pc)
+                            if ok:
+                                best_pair = (u_i, s_i)
+                                break
+                            out_tok = out_tok or to
+                            out_cap = out_cap or co
+                        if best_pair is not None:
                             break
-                        out_tok = out_tok or to
-                        out_cap = out_cap or co
                     if best_pair is not None:
                         break
                 if best_pair is not None:
                     picked_indices.extend(best_pair)
                     picked_set.update(best_pair)
 
-            for idx_c in range(len(docs)):
-                if len(picked_indices) >= cap_items:
-                    break
-                if idx_c in picked_set:
-                    continue
-                _, ct, cc = _measure([*picked_indices, idx_c])
-                ok, to, co = _fits(ct, cc)
-                if ok:
-                    picked_indices.append(idx_c)
-                    picked_set.add(idx_c)
-                else:
-                    out_tok = out_tok or to
-                    out_cap = out_cap or co
+            # Pack primary `k` docs first (confident -> weak) so payload matches returned `docs` with no budget
+            # pressure, then backfill leftover slots (confident -> weak) ONLY if primary docs were skipped.
+            for range_start, range_end, allow_weak in (
+                (0, p_end, False),
+                (0, p_end, True),
+                (p_end, len(docs), False),
+                (p_end, len(docs), True),
+            ):
+                for idx_c in range(range_start, range_end):
+                    if len(picked_indices) >= cap_items:
+                        break
+                    if idx_c in picked_set:
+                        continue
+                    is_weak = cls._doc_source_key(docs[idx_c]) in weak_set
+                    if is_weak != allow_weak:
+                        continue
+                    ct, cc = _measure_sizes([*picked_indices, idx_c])
+                    ok, to, co = _fits(ct, cc)
+                    if ok:
+                        picked_indices.append(idx_c)
+                        picked_set.add(idx_c)
+                    else:
+                        out_tok = out_tok or to
+                        out_cap = out_cap or co
 
-            packed, _, total_chars = _measure(picked_indices)
-            return packed, total_chars, out_tok, out_cap
+            _, total_chars = _measure_sizes(picked_indices)
+            return picked_indices, total_chars, out_tok, out_cap
 
         # Monotonic fixed-point repack (max 3 passes since trunc_tok/trunc_cap only move False -> True).
-        memories: list[dict[str, Any]] = []
+        final_picked: list[int] = []
         final_len = base_chars
         for _ in range(3):
-            memories, final_len, new_tok, new_cap = _pack(trunc_tok, trunc_cap)
+            final_picked, final_len, new_tok, new_cap = _pack(trunc_tok, trunc_cap)
             if (new_tok, new_cap) == (trunc_tok, trunc_cap):
                 break
             trunc_tok, trunc_cap = new_tok, new_cap
+
+        memories: list[dict[str, Any]] = []
+        for pos, d_idx in enumerate(sorted(final_picked), start=1):
+            if pos == 1 and d_idx in pos1_entry_cache:
+                memories.append(pos1_entry_cache[d_idx])
+            else:
+                d_obj = docs[d_idx]
+                memories.append(cls._build_llm_entry(d_obj, pos, scrub_text=(id(d_obj) in fallback_ids)))
 
         if trunc_tok or trunc_cap:
             log.warning(
@@ -2658,9 +3993,12 @@ class AmeMemoryProvider(MemoryProvider):
         filters: Any | None = None,
         *,
         build_payload: bool = True,
+        default_max_tokens: int | None = None,
+        enable_cross_store_bridge: bool = False,
     ) -> tuple[list[Document], dict[str, Any] | None, dict[str, Any]]:
         self._ensure_initialized()
-        tag_filters, max_tokens = _translate_filters(filters)
+        tag_filters, filter_max_tokens = _translate_filters(filters)
+        max_tokens = filter_max_tokens if filter_max_tokens is not None else default_max_tokens
         validated_uid = _validate_user_id(user_id)
         if validated_uid is None:
             if not self._shared_mind_id:
@@ -2669,7 +4007,14 @@ class AmeMemoryProvider(MemoryProvider):
                 self._shared_mind_id, query, k, None, query_timestamp, tag_filters, max_tokens
             )
             fallback_ids: set[int] = meta.pop("_summary_fallback_doc_ids", set())
+            meta.pop("_weak_doc_ids", None)
+            single_weak_raw: set[tuple[str, str]] = set(meta.pop("_weak_doc_keys", set()))
             docs = [d for d, _ in hits]
+            single_weak: set[tuple[bool, str, str]] = (
+                {self._doc_source_key(d) for d in docs}
+                if meta.get("lowEvidence")
+                else {(True, k[0], k[1]) for k in single_weak_raw}
+            )
             trunc_tok = bool(meta.get("truncatedByMaxTokens"))
             trunc_cap = False
             payload = None
@@ -2680,6 +4025,7 @@ class AmeMemoryProvider(MemoryProvider):
                     truncated=trunc_tok,
                     max_tokens=max_tokens,
                     summary_fallback_doc_ids=fallback_ids,
+                    weak_doc_keys=single_weak or None,
                 )
             compact_meta: dict[str, Any] = {
                 "mindId": self._shared_mind_id,
@@ -2690,6 +4036,10 @@ class AmeMemoryProvider(MemoryProvider):
                 compact_meta["truncatedByMaxTokens"] = True
             if trunc_cap:
                 compact_meta["truncatedByPayloadCap"] = True
+            if meta.get("lowEvidence") or (
+                bool(docs) and all(self._doc_source_key(d) in single_weak for d in docs)
+            ):
+                compact_meta["lowEvidence"] = True
             if fallback_ids:
                 compact_meta["_summary_fallback_doc_ids"] = fallback_ids
             return docs, payload, compact_meta
@@ -2703,7 +4053,14 @@ class AmeMemoryProvider(MemoryProvider):
                 user_mind_id, query, k, validated_uid, query_timestamp, tag_filters, max_tokens
             )
             fallback_ids = meta.pop("_summary_fallback_doc_ids", set())
+            meta.pop("_weak_doc_ids", None)
+            single_weak_raw = set(meta.pop("_weak_doc_keys", set()))
             docs = [d for d, _ in hits]
+            single_weak = (
+                {self._doc_source_key(d) for d in docs}
+                if meta.get("lowEvidence")
+                else {(d.user_id is None, *self._doc_dedupe_key(d)) for d in docs if self._doc_dedupe_key(d) in single_weak_raw}
+            )
             trunc_tok = bool(meta.get("truncatedByMaxTokens"))
             trunc_cap = False
             payload = None
@@ -2714,6 +4071,7 @@ class AmeMemoryProvider(MemoryProvider):
                     truncated=trunc_tok,
                     max_tokens=max_tokens,
                     summary_fallback_doc_ids=fallback_ids,
+                    weak_doc_keys=single_weak or None,
                 )
             compact_meta = {
                 "mindId": user_mind_id,
@@ -2724,6 +4082,10 @@ class AmeMemoryProvider(MemoryProvider):
                 compact_meta["truncatedByMaxTokens"] = True
             if trunc_cap:
                 compact_meta["truncatedByPayloadCap"] = True
+            if meta.get("lowEvidence") or (
+                bool(docs) and all(self._doc_source_key(d) in single_weak for d in docs)
+            ):
+                compact_meta["lowEvidence"] = True
             if fallback_ids:
                 compact_meta["_summary_fallback_doc_ids"] = fallback_ids
             return docs, payload, compact_meta
@@ -2732,7 +4094,14 @@ class AmeMemoryProvider(MemoryProvider):
                 shared_mind_id, query, k, None, query_timestamp, tag_filters, max_tokens
             )
             fallback_ids = meta.pop("_summary_fallback_doc_ids", set())
+            meta.pop("_weak_doc_ids", None)
+            single_weak_raw = set(meta.pop("_weak_doc_keys", set()))
             docs = [d for d, _ in hits]
+            single_weak = (
+                {self._doc_source_key(d) for d in docs}
+                if meta.get("lowEvidence")
+                else {(d.user_id is None, *self._doc_dedupe_key(d)) for d in docs if self._doc_dedupe_key(d) in single_weak_raw}
+            )
             trunc_tok = bool(meta.get("truncatedByMaxTokens"))
             trunc_cap = False
             payload = None
@@ -2743,6 +4112,7 @@ class AmeMemoryProvider(MemoryProvider):
                     truncated=trunc_tok,
                     max_tokens=max_tokens,
                     summary_fallback_doc_ids=fallback_ids,
+                    weak_doc_keys=single_weak or None,
                 )
             compact_meta = {
                 "mindId": shared_mind_id,
@@ -2753,6 +4123,10 @@ class AmeMemoryProvider(MemoryProvider):
                 compact_meta["truncatedByMaxTokens"] = True
             if trunc_cap:
                 compact_meta["truncatedByPayloadCap"] = True
+            if meta.get("lowEvidence") or (
+                bool(docs) and all(self._doc_source_key(d) in single_weak for d in docs)
+            ):
+                compact_meta["lowEvidence"] = True
             if fallback_ids:
                 compact_meta["_summary_fallback_doc_ids"] = fallback_ids
             return docs, payload, compact_meta
@@ -2767,11 +4141,161 @@ class AmeMemoryProvider(MemoryProvider):
         fallback_ids = set(user_meta.pop("_summary_fallback_doc_ids", set())) | set(
             shared_meta.pop("_summary_fallback_doc_ids", set())
         )
+        user_weak_ids: set[int] = set(user_meta.pop("_weak_doc_ids", set()))
+        primary_shared_weak_ids: set[int] = set(shared_meta.pop("_weak_doc_ids", set()))
+        user_weak_keys: set[tuple[str, str]] = set(user_meta.pop("_weak_doc_keys", set()))
+        primary_shared_weak: set[tuple[str, str]] = set(shared_meta.pop("_weak_doc_keys", set()))
+        bridge_used = False
+        primary_s_low = bool(shared_meta.get("lowEvidence")) or len(shared_hits) == 0
+        s_low_ev = primary_s_low
+        if primary_s_low:
+            primary_shared_weak |= {self._doc_dedupe_key(d) for d, _ in shared_hits}
+            primary_shared_weak_ids |= {id(d) for d, _ in shared_hits}
+        shared_weak_keys: set[tuple[str, str]] | None = (
+            primary_shared_weak if (primary_shared_weak and not primary_s_low) else None
+        )
+        shared_weak_ids: set[int] = set(primary_shared_weak_ids)
+        u_low_ev = bool(user_meta.get("lowEvidence")) or len(user_hits) == 0
+        confident_user_hits_for_bridge = (
+            []
+            if u_low_ev
+            else [
+                pair
+                for pair in user_hits
+                if id(pair[0]) not in user_weak_ids
+                and self._doc_dedupe_key(pair[0]) not in user_weak_keys
+                and isinstance(pair[1], (int, float))
+                and not isinstance(pair[1], bool)
+                and math.isfinite(float(pair[1]))
+                and float(pair[1]) >= 0.05
+            ]
+        )
+        if enable_cross_store_bridge and confident_user_hits_for_bridge and self._shared_vocab_df:
+            bridge_terms = self._extract_cross_store_bridge_terms_linear(
+                confident_user_hits_for_bridge,
+                query,
+                max_terms=8,
+                shared_vocab=self._shared_vocab_df,
+                shared_doc_count=self._shared_doc_count,
+                shared_canonical=self._shared_vocab_canonical,
+                checked_user_docs=self._bridge_checked_user_docs,
+                user_id=validated_uid,
+            )
+            if bridge_terms:
+                bridge_suffix = " ".join(bridge_terms)
+                base_q = _sanitize_utf8(query).strip()
+                # Reserve space inside the server's 4,000 UTF-16 code-unit query limit so bridge terms
+                # are never rejected or truncated away even when the query contains emoji surrogate pairs.
+                max_base_units = 4_000 - _utf16_len(bridge_suffix) - 1
+                if max_base_units >= 16:
+                    if _utf16_len(base_q) > max_base_units:
+                        clamped = _clamp_utf16(base_q, max_base_units)
+                        cut_q = clamped.rfind(" ")
+                        base_q = clamped[:cut_q].rstrip() if cut_q >= 16 else clamped.rstrip()
+                    bridged_query = f"{base_q} {bridge_suffix}".strip()
+                    try:
+                        bridged_hits, bridged_meta = self._search_mind(
+                            shared_mind_id, bridged_query, k, None, query_timestamp, tag_filters, max_tokens
+                        )
+                    except Exception as exc:
+                        if any(marker in str(exc) for marker in _FAIL_CLOSED_MARKERS):
+                            raise
+                        _LOG.warning("AME optional 2-hop cross-store bridge failed gracefully: %s", exc)
+                        bridged_hits, bridged_meta = [], {}
+                    fallback_ids |= set(bridged_meta.pop("_summary_fallback_doc_ids", set()))
+                    bridged_weak_ids: set[int] = set(bridged_meta.pop("_weak_doc_ids", set()))
+                    bridged_weak: set[tuple[str, str]] = set(bridged_meta.pop("_weak_doc_keys", set()))
+                    bridged_low = bool(bridged_meta.get("lowEvidence")) or len(bridged_hits) == 0
+                    if bridged_hits:
+                        if bridged_low and not primary_s_low:
+                            # Never let low-evidence bridge noise dilute confident primary shared hits.
+                            pass
+                        elif primary_s_low and not bridged_low:
+                            # Prefer confident bridged hits strictly ahead of low-evidence primary hits,
+                            # while keeping non-bridged weak primary hits AND sub-floor bridge tail hits
+                            # marked weak so ONLY confident bridge hits claim reserved shared floor slots.
+                            bridged_keys = {self._doc_dedupe_key(pair[0]) for pair in bridged_hits}
+                            primary_keys = {self._doc_dedupe_key(pair[0]) for pair in shared_hits}
+                            weak_combined = (primary_keys - bridged_keys) | bridged_weak
+                            shared_weak_keys = weak_combined or None
+                            shared_weak_ids = primary_shared_weak_ids | bridged_weak_ids
+                            best_s_by_sig: dict[
+                                tuple[str, str],
+                                tuple[tuple[bool, float, int], tuple[Document, float | None], int],
+                            ] = {}
+                            for idx_b, pair in enumerate((*bridged_hits, *shared_hits)):
+                                doc_b, sc_b = pair
+                                sig = self._doc_dedupe_key(doc_b)
+                                is_conf_b = (id(doc_b) not in shared_weak_ids) and (
+                                    sc_b is None or float(sc_b) >= 0.05
+                                )
+                                q_b = (is_conf_b, float(sc_b) if sc_b is not None else -1.0, -idx_b)
+                                prev_b = best_s_by_sig.get(sig)
+                                if prev_b is None or q_b > prev_b[0]:
+                                    best_s_by_sig[sig] = (q_b, pair, idx_b)
+                            shared_hits = [
+                                item[1] for item in sorted(best_s_by_sig.values(), key=lambda x: x[2])
+                            ]
+                            bridge_used = True
+                            s_low_ev = False
+                            shared_meta.pop("lowEvidence", None)
+                            shared_meta["totalMatches"] = max(
+                                int(shared_meta.get("totalMatches") or 0),
+                                int(bridged_meta.get("totalMatches") or 0),
+                                len(shared_hits),
+                            )
+                        else:
+                            # Equal confidence: fuse full union so _merge_scored_docs performs final k cutting.
+                            primary_keys = {self._doc_dedupe_key(pair[0]) for pair in shared_hits}
+                            bridged_keys = {self._doc_dedupe_key(pair[0]) for pair in bridged_hits}
+                            combined_weak_ids = primary_shared_weak_ids | bridged_weak_ids
+                            shared_weak_ids = combined_weak_ids
+                            if not primary_s_low and not bridged_low:
+                                confident_primary = primary_keys - primary_shared_weak
+                                confident_bridged = bridged_keys - bridged_weak
+                                combined_weak = (primary_shared_weak - confident_bridged) | (
+                                    bridged_weak - confident_primary
+                                )
+                                shared_weak_keys = combined_weak or None
+                            shared_hits = self._fuse_same_mind_hits_rrf(
+                                shared_hits,
+                                bridged_hits,
+                                len(shared_hits) + len(bridged_hits),
+                                weak_doc_ids=combined_weak_ids or None,
+                            )
+                            bridge_used = True
+                            shared_meta["totalMatches"] = max(
+                                int(shared_meta.get("totalMatches") or 0),
+                                int(bridged_meta.get("totalMatches") or 0),
+                                len(shared_hits),
+                            )
+        if len(shared_hits) == 0:
+            s_low_ev = True
         # Preserve per-source floor in primary `k` results; append remaining ranked candidates for payload backfill only.
         k_cap = max(1, int(k))
-        primary = self._merge_scored_docs(user_hits, shared_hits, k_cap)
+        primary = self._merge_scored_docs(
+            user_hits,
+            shared_hits,
+            k_cap,
+            user_low_evidence=u_low_ev,
+            shared_low_evidence=s_low_ev,
+            user_weak_keys=user_weak_keys or None,
+            shared_weak_keys=shared_weak_keys,
+            user_weak_ids=user_weak_ids or None,
+            shared_weak_ids=shared_weak_ids or None,
+        )
         picked_keys = {self._doc_dedupe_key(d) for d in primary}
-        full_candidates = self._merge_scored_docs(user_hits, shared_hits, max(1, len(user_hits) + len(shared_hits)))
+        full_candidates = self._merge_scored_docs(
+            user_hits,
+            shared_hits,
+            max(1, len(user_hits) + len(shared_hits)),
+            user_low_evidence=u_low_ev,
+            shared_low_evidence=s_low_ev,
+            user_weak_keys=user_weak_keys or None,
+            shared_weak_keys=shared_weak_keys,
+            user_weak_ids=user_weak_ids or None,
+            shared_weak_ids=shared_weak_ids or None,
+        )
         all_merged_docs = primary + [d for d in full_candidates if self._doc_dedupe_key(d) not in picked_keys]
         docs = primary
         locally_truncated = False
@@ -2782,23 +4306,57 @@ class AmeMemoryProvider(MemoryProvider):
         )
         trunc_cap = False
         payload = None
+        combined_total_matches = max(
+            int(user_meta.get("totalMatches") or 0) + int(shared_meta.get("totalMatches") or 0),
+            len(all_merged_docs),
+        )
         if build_payload:
+            payload_weak_keys: set[tuple[bool, str, str]] = set()
+            for d_m in all_merged_docs:
+                sig_m = self._doc_dedupe_key(d_m)
+                if d_m.user_id is not None:
+                    if u_low_ev or id(d_m) in user_weak_ids or sig_m in user_weak_keys:
+                        payload_weak_keys.add((False, sig_m[0], sig_m[1]))
+                else:
+                    if (
+                        s_low_ev
+                        or id(d_m) in shared_weak_ids
+                        or (shared_weak_keys is not None and sig_m in shared_weak_keys)
+                    ):
+                        payload_weak_keys.add((True, sig_m[0], sig_m[1]))
             payload, trunc_tok, trunc_cap = self._build_llm_raw_response(
                 all_merged_docs,
-                total_matches=user_meta["totalMatches"] + shared_meta["totalMatches"],
+                total_matches=combined_total_matches,
                 truncated=trunc_tok,
                 max_tokens=max_tokens,
                 max_items=k_cap,
+                primary_count=len(primary),
                 summary_fallback_doc_ids=fallback_ids,
+                weak_doc_keys=payload_weak_keys or None,
             )
         compact_meta = {
             "mindId": user_mind_id,
             "sharedMindId": shared_mind_id,
-            "totalMatches": user_meta["totalMatches"] + shared_meta["totalMatches"],
+            "totalMatches": combined_total_matches,
             "resultCount": len(docs),
             "userResultCount": len(user_hits),
             "sharedResultCount": len(shared_hits),
         }
+        if bridge_used:
+            compact_meta["crossStoreBridge"] = True
+
+        def _is_final_doc_weak(d_obj: Document) -> bool:
+            sig_f = self._doc_dedupe_key(d_obj)
+            if d_obj.user_id is not None:
+                return bool(u_low_ev or id(d_obj) in user_weak_ids or sig_f in user_weak_keys)
+            return bool(
+                s_low_ev
+                or id(d_obj) in shared_weak_ids
+                or (shared_weak_keys is not None and sig_f in shared_weak_keys)
+            )
+
+        if (u_low_ev and s_low_ev) or (bool(docs) and all(_is_final_doc_weak(d_obj) for d_obj in docs)):
+            compact_meta["lowEvidence"] = True
         if trunc_tok:
             compact_meta["truncatedByMaxTokens"] = True
         if trunc_cap:
@@ -2810,15 +4368,40 @@ class AmeMemoryProvider(MemoryProvider):
     def retrieve(
         self,
         query: str,
-        k: int = 10,
+        k: int | None = None,
         user_id: str | None = None,
         query_timestamp: str | None = None,
         filters: Any | None = None,
     ) -> tuple[list[Document], dict[str, Any] | None]:
+        explicit_k = k is not None
+        effective_k = int(k) if explicit_k else _resolve_default_retrieve_top_k()
+        default_max_tok = None if explicit_k else _resolve_default_rag_max_tokens()
         docs, payload, _ = self._retrieve_with_meta(
-            query, k=k, user_id=user_id, query_timestamp=query_timestamp, filters=filters
+            query,
+            k=effective_k,
+            user_id=user_id,
+            query_timestamp=query_timestamp,
+            filters=filters,
+            default_max_tokens=default_max_tok,
         )
         return docs, payload
+
+    async def async_retrieve(
+        self,
+        query: str,
+        k: int | None = None,
+        user_id: str | None = None,
+        query_timestamp: str | None = None,
+        filters: Any | None = None,
+    ) -> tuple[list[Document], dict[str, Any] | None]:
+        return await asyncio.to_thread(
+            self.retrieve,
+            query,
+            k=k,
+            user_id=user_id,
+            query_timestamp=query_timestamp,
+            filters=filters,
+        )
 
     def _resolve_answer_llm_and_schema(self) -> tuple[Any, Any]:
         if self._explicit_answer_llm is not None:
@@ -2855,10 +4438,19 @@ class AmeMemoryProvider(MemoryProvider):
             except ValueError:
                 pass
         docs, _, compact_meta = self._retrieve_with_meta(
-            query, k=top_k, user_id=user_id, query_timestamp=query_timestamp, build_payload=False
+            query,
+            k=top_k,
+            user_id=user_id,
+            query_timestamp=query_timestamp,
+            build_payload=False,
+            enable_cross_store_bridge=True,
         )
         fallback_ids: set[int] = compact_meta.pop("_summary_fallback_doc_ids", set())
         blocks: list[str] = []
+        if compact_meta.get("lowEvidence"):
+            blocks.append(
+                "[Note: retrieval confidence was low across stored records; do not assume unsupported facts.]"
+            )
         for idx, doc in enumerate(docs, start=1):
             source_label = "shared" if doc.user_id is None else "user"
             header_parts = [f"Document {idx}", f"source={source_label}"]
@@ -2939,8 +4531,16 @@ class AmeMemoryProvider(MemoryProvider):
         if succeeded:
             self._created_mind_ids = [m for m in self._created_mind_ids if m not in succeeded]
             self._minds_by_user = {u: m for u, m in self._minds_by_user.items() if m not in succeeded}
+            self._bridge_checked_user_docs = {
+                k: v for k, v in self._bridge_checked_user_docs.items() if k[0] in self._minds_by_user
+            }
             if self._shared_mind_id in succeeded:
                 self._shared_mind_id = None
+                self._shared_vocab_df.clear()
+                self._shared_vocab_canonical.clear()
+                self._shared_vocab_doc_terms.clear()
+                self._shared_vocab_memberships = 0
+                self._shared_doc_count = 0
             for mid in succeeded:
                 self._doc_id_aliases_by_mind.pop(mid, None)
                 self._orig_to_alias_by_mind.pop(mid, None)
